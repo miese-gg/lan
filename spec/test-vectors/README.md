@@ -32,6 +32,7 @@ rejects it.
 | File | Coverage |
 |---|---|
 | `release-manifest-v1.json` | JSON Schema structure, required fields, encodings, path constraints, reserved client ID, and detached-signature exclusion |
+| `release-manifest-semantics-v1.json` | Unique targets/paths, portable path collisions, launch and working-directory consistency, and raw-artifact invariants |
 | `release-manifest-signing-v1.json` | RFC 8785 canonical bytes, domain-separated digests, BIP-340 verification, tampering, and encoding failures |
 
 Structural schema vectors do not prove cryptographic correctness, cross-field semantic

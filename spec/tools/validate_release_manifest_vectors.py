@@ -13,6 +13,7 @@ import rfc8785
 import yaml
 from embit import ec
 from jsonschema import Draft202012Validator, FormatChecker
+from release_manifest_semantics import validate_manifest as semantic_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = b"miese.gg/release-manifest/v1"
@@ -64,7 +65,23 @@ def validate_structural(validator: Draft202012Validator) -> None:
         errors = list(validator.iter_errors(case["manifest"]))
         actual = not errors
         assert actual == case["valid"], f"{case['name']}: expected {case['valid']}, got {actual}: {errors}"
+        if case["valid"]:
+            assert not semantic_errors(case["manifest"]), f"{case['name']}: valid fixture has semantic errors"
     print(f"PASS {len(vectors['cases'])}/{len(vectors['cases'])} structural vector outcomes")
+
+
+def validate_semantics(validator: Draft202012Validator) -> None:
+    vectors = load_json(ROOT / "test-vectors" / "release-manifest-semantics-v1.json")
+    for case in vectors["cases"]:
+        schema_errors = list(validator.iter_errors(case["manifest"]))
+        assert not schema_errors, f"{case['name']}: fixture is not schema-valid: {schema_errors}"
+        actual_errors = semantic_errors(case["manifest"])
+        assert actual_errors == case["expected_errors"], (
+            f"{case['name']}: expected {case['expected_errors']}, got {actual_errors}"
+        )
+        assert (not actual_errors) == case["valid"], case["name"]
+        print(f"PASS {case['name']}: {', '.join(actual_errors) or 'semantics accepted'}")
+    print(f"PASS {len(vectors['cases'])}/{len(vectors['cases'])} semantic vector outcomes")
 
 
 def rejection_reason(case: dict[str, Any], validator: Draft202012Validator) -> str | None:
@@ -79,6 +96,8 @@ def rejection_reason(case: dict[str, Any], validator: Draft202012Validator) -> s
         return "submitted_manifest_mismatch"
     if list(validator.iter_errors(parsed)):
         return "schema_invalid"
+    if semantic_errors(parsed):
+        return "semantic_invalid"
     if case["submitted_json"].encode("utf-8") != canonical(case["manifest"]):
         return "noncanonical_json"
 
@@ -125,6 +144,7 @@ def main() -> None:
     validate_openapi()
     validator = schema_validator()
     validate_structural(validator)
+    validate_semantics(validator)
     validate_signing(validator)
     print("PASS all protocol validation checks")
 

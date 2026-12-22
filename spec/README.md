@@ -30,13 +30,14 @@ protocol/
 │   └── hub-v1.yaml          # REST API contract
 ├── schemas/                 # JSON Schema 2020-12 documents
 ├── signing/                 # Canonical bytes and signature profiles
+├── validation/              # Cross-field semantic rules
 ├── test-vectors/            # Language-neutral valid and invalid examples
 └── tools/                   # Vector generation and validation
 ```
 
-Current contracts cover public hub discovery, release-manifest structure, and release-manifest
-signing. Other directories are introduced with their corresponding contracts and tests rather
-than as empty placeholders.
+Current contracts cover public hub discovery, release-manifest structure, cross-field release
+semantics, and release-manifest signing. Other directories are introduced with their
+corresponding contracts and tests rather than as empty placeholders.
 
 ## Contract rules
 

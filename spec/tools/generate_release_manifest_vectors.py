@@ -93,7 +93,7 @@ def main() -> None:
                     {
                         "path": "quake3",
                         "size": 1000,
-                        "sha256": "bb" * 32,
+                        "sha256": "aa" * 32,
                         "executable": True,
                     }
                 ],
