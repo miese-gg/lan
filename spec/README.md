@@ -2,9 +2,9 @@
 
 Canonical, language-neutral contracts for the miese.gg hub and client.
 
-This directory contains specifications and golden test vectors only. It does not contain Go
-or Rust implementation libraries. The hub and client implement these contracts independently
-and prove compatible behaviour with the same vectors.
+This directory contains specifications, golden test vectors, and reproducible validation
+tooling. It does not contain Go or Rust implementation libraries. The hub and client implement
+these contracts independently and prove compatible behaviour with the same vectors.
 
 The product design and rationale live in [`../conceptv2.md`](../conceptv2.md). This directory
 is normative for wire formats and signature behaviour; where a summary in the concept differs
@@ -23,16 +23,20 @@ protocol/
 ├── VERSION
 ├── README.md
 ├── COMPATIBILITY.md
+├── pyproject.toml           # uv-managed validation tools
+├── uv.lock                  # Reproducible dependency lock
+├── .python-version          # Python 3.12
 ├── openapi/
 │   └── hub-v1.yaml          # REST API contract
 ├── schemas/                 # JSON Schema 2020-12 documents
-├── signing/                 # Canonical bytes and signature profiles (next step)
-└── test-vectors/            # Language-neutral valid and invalid examples
+├── signing/                 # Canonical bytes and signature profiles
+├── test-vectors/            # Language-neutral valid and invalid examples
+└── tools/                   # Vector generation and validation
 ```
 
-Current contracts cover public hub discovery and the release-manifest structure. Other
-directories are introduced with their corresponding contracts and tests rather than as empty
-placeholders.
+Current contracts cover public hub discovery, release-manifest structure, and release-manifest
+signing. Other directories are introduced with their corresponding contracts and tests rather
+than as empty placeholders.
 
 ## Contract rules
 
@@ -44,6 +48,24 @@ placeholders.
 - Examples contain synthetic keys, passwords, invites, and artifacts only.
 - Every contract change includes consumer-facing documentation and appropriate valid and
   invalid vectors.
+
+## Tooling
+
+The Python environment is managed entirely by uv. `.venv/` and local uv caches are untracked;
+`.python-version`, `pyproject.toml`, and `uv.lock` are tracked so another host can recreate the
+same environment:
+
+```bash
+uv sync --frozen
+uv run python tools/validate_release_manifest_vectors.py
+```
+
+To regenerate the deterministic signing vectors after an intentional contract change:
+
+```bash
+uv run python tools/generate_release_manifest_vectors.py
+uv run python tools/validate_release_manifest_vectors.py
+```
 
 ## Consumer workflow
 

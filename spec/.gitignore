@@ -1,5 +1,7 @@
 .DS_Store
 *~
 .venv/
+.uv/
+__pycache__/
 dist/
 coverage/
