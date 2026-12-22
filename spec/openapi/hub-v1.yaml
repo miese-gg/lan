@@ -37,6 +37,16 @@ paths:
         "503":
           description: Hub is not ready to serve discovery metadata
 components:
+  securitySchemes:
+    NIP98:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: >-
+        Authorization: Nostr <standard-base64-kind-27235-event>. The miese strict
+        profile requires NIP-01 event verification, a 60-second timestamp window,
+        exact canonical URL/method binding, raw-body SHA-256, and replay protection.
+        See auth/nip98.md and schemas/nip98-event-v1.schema.json.
   schemas:
     HubMeta:
       type: object

@@ -34,6 +34,7 @@ rejects it.
 | `release-manifest-v1.json` | JSON Schema structure, required fields, encodings, path constraints, reserved client ID, and detached-signature exclusion |
 | `release-manifest-semantics-v1.json` | Unique targets/paths, portable path collisions, launch and working-directory consistency, and raw-artifact invariants |
 | `release-manifest-signing-v1.json` | RFC 8785 canonical bytes, domain-separated digests, BIP-340 verification, tampering, and encoding failures |
+| `nip98-v1.json` | Full authorization headers, NIP-01 IDs/signatures, request binding, time windows, endpoint key policy, and replay |
 
 Structural schema vectors do not prove cryptographic correctness, cross-field semantic
 validation, archive safety, or release sequencing. Those receive separate vector families and
@@ -47,5 +48,7 @@ The signing file is generated deterministically. Regenerate it and run every out
 ```bash
 uv sync --frozen
 uv run python tools/generate_release_manifest_vectors.py
+uv run python tools/generate_nip98_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
+uv run python tools/validate_nip98_vectors.py
 ```

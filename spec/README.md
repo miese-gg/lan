@@ -28,6 +28,7 @@ protocol/
 ├── .python-version          # Python 3.12
 ├── openapi/
 │   └── hub-v1.yaml          # REST API contract
+├── auth/                    # HTTP authentication profiles
 ├── schemas/                 # JSON Schema 2020-12 documents
 ├── signing/                 # Canonical bytes and signature profiles
 ├── validation/              # Cross-field semantic rules
@@ -35,9 +36,9 @@ protocol/
 └── tools/                   # Vector generation and validation
 ```
 
-Current contracts cover public hub discovery, release-manifest structure, cross-field release
-semantics, and release-manifest signing. Other directories are introduced with their
-corresponding contracts and tests rather than as empty placeholders.
+Current contracts cover public hub discovery, strict NIP-98 authentication, release-manifest
+structure, cross-field release semantics, and release-manifest signing. Other directories are
+introduced with their corresponding contracts and tests rather than as empty placeholders.
 
 ## Contract rules
 
@@ -59,13 +60,16 @@ same environment:
 ```bash
 uv sync --frozen
 uv run python tools/validate_release_manifest_vectors.py
+uv run python tools/validate_nip98_vectors.py
 ```
 
-To regenerate the deterministic signing vectors after an intentional contract change:
+To regenerate deterministic vectors after an intentional contract change:
 
 ```bash
 uv run python tools/generate_release_manifest_vectors.py
+uv run python tools/generate_nip98_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
+uv run python tools/validate_nip98_vectors.py
 ```
 
 ## Consumer workflow

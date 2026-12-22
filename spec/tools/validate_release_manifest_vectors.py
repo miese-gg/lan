@@ -56,6 +56,8 @@ def validate_openapi() -> None:
     assert document["openapi"] == "3.1.0"
     assert document["info"]["version"] == version
     assert "/api/meta" in document["paths"]
+    assert document["paths"]["/api/meta"]["get"]["security"] == []
+    assert document["components"]["securitySchemes"]["NIP98"]["name"] == "Authorization"
     print(f"PASS OpenAPI discovery contract and VERSION={version}")
 
 
