@@ -1,0 +1,289 @@
+{
+  "vector_version": 1,
+  "schema": "../schemas/release-manifest-v1.schema.json",
+  "description": "Structural JSON Schema vectors. These cases do not test signatures, cross-field semantic rules, archive safety, or release sequencing.",
+  "cases": [
+    {
+      "name": "valid-minecraft-zip",
+      "valid": true,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "minecraft-modpack",
+        "version": "1.4.2",
+        "version_seq": 17,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "changelog_md": "- fix world spawn\n- update Fabric to 0.16",
+        "artifacts": [
+          {
+            "os": "windows",
+            "arch": "x86_64",
+            "filename": "modpack-1.4.2.zip",
+            "format": "zip",
+            "size": 182938471,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {
+              "path": "bin/game.exe",
+              "args": ["--lan", "lanbox.local"],
+              "working_dir": "."
+            },
+            "files": [
+              {
+                "path": "bin/game.exe",
+                "size": 73400320,
+                "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "executable": true
+              },
+              {
+                "path": "config/server.json",
+                "size": 284,
+                "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "executable": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "valid-reserved-client-raw",
+      "valid": true,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "@miese-client",
+        "version": "0.8.2",
+        "version_seq": 9,
+        "created_at": "2026-12-22T19:30:00.123Z",
+        "signer_pubkey": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "miese-client",
+            "format": "raw",
+            "size": 24891392,
+            "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "launch": {
+              "path": "miese-client",
+              "args": [],
+              "working_dir": "."
+            },
+            "files": [
+              {
+                "path": "miese-client",
+                "size": 24891392,
+                "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+                "executable": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-unsupported-manifest-version",
+      "valid": false,
+      "manifest": {
+        "manifest_version": 2,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3",
+            "format": "raw",
+            "size": 1000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-uppercase-signer-pubkey",
+      "valid": false,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3",
+            "format": "raw",
+            "size": 1000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-missing-launch",
+      "valid": false,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3",
+            "format": "raw",
+            "size": 1000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-absolute-launch-path",
+      "valid": false,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3",
+            "format": "raw",
+            "size": 1000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "/usr/bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-parent-file-path",
+      "valid": false,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 1000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 900, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "../outside", "size": 100, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-unexpected-detached-signature-field",
+      "valid": false,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "manifest_sig": "detached-signatures-do-not-belong-in-the-manifest",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3",
+            "format": "raw",
+            "size": 1000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-empty-artifacts",
+      "valid": false,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": []
+      }
+    },
+    {
+      "name": "invalid-non-utc-created-at",
+      "valid": false,
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00+01:00",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3",
+            "format": "raw",
+            "size": 1000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

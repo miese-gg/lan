@@ -25,13 +25,14 @@ protocol/
 ├── COMPATIBILITY.md
 ├── openapi/
 │   └── hub-v1.yaml          # REST API contract
-├── schemas/                 # JSON Schema 2020-12 documents (next step)
-├── signing/                 # Canonical bytes and signature profiles
+├── schemas/                 # JSON Schema 2020-12 documents
+├── signing/                 # Canonical bytes and signature profiles (next step)
 └── test-vectors/            # Language-neutral valid and invalid examples
 ```
 
-Only `openapi/hub-v1.yaml` has an initial contract so far. Other directories are introduced
-with their corresponding contracts and tests rather than as empty placeholders.
+Current contracts cover public hub discovery and the release-manifest structure. Other
+directories are introduced with their corresponding contracts and tests rather than as empty
+placeholders.
 
 ## Contract rules
 
