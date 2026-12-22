@@ -1,0 +1,77 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: miese.gg Hub API
+  version: 0.1.0-dev.0
+  description: >-
+    Initial development contract. Only GET /api/meta is defined at this stage.
+    Desktop member endpoints will use the miese strict NIP-98 profile; browser
+    endpoints use the session contract documented in later protocol revisions.
+servers:
+  - url: http://lanbox.local:8080
+    description: Default LAN development hub
+paths:
+  /api/meta:
+    get:
+      operationId: getHubMeta
+      summary: Read public hub and protocol discovery metadata
+      description: >-
+        Public endpoint used before authentication. Clients use canonical_public_url
+        as the exact origin in subsequent NIP-98 URL tags and server_time to diagnose
+        request-signing clock skew.
+      security: []
+      responses:
+        "200":
+          description: Hub metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubMeta"
+              example:
+                hub_version: 0.1.0-dev.0
+                protocol_versions:
+                  - "1.0"
+                canonical_public_url: http://lanbox.local:8080
+                server_time: 2026-12-22T18:00:00Z
+                mumble_url: lanbox.local:64738
+        "503":
+          description: Hub is not ready to serve discovery metadata
+components:
+  schemas:
+    HubMeta:
+      type: object
+      required:
+        - hub_version
+        - protocol_versions
+        - canonical_public_url
+        - server_time
+        - mumble_url
+      properties:
+        hub_version:
+          type: string
+          description: Independent hub implementation version
+          example: 0.1.0-dev.0
+        protocol_versions:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            pattern: '^[1-9][0-9]*\.(0|[1-9][0-9]*)$'
+          description: Supported wire versions as major.minor strings
+          example: "1.0"
+        canonical_public_url:
+          type: string
+          format: uri
+          pattern: '^https?://[^/]+(?:/.*)?$'
+          description: Canonical external origin, optionally with a deployment path prefix
+          example: http://lanbox.local:8080
+        server_time:
+          type: string
+          format: date-time
+          description: Current hub time for NIP-98 clock-skew diagnostics
+        mumble_url:
+          type: string
+          pattern: '^[^\s/]+:[0-9]{1,5}$'
+          description: Mumble host and port without a URL scheme
+          example: lanbox.local:64738
