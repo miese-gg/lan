@@ -11,6 +11,9 @@ versioned contracts and prove compatibility with the shared test vectors.
 ```text
 spec/
 ├── README.md
+├── design/               # Accepted human-readable designs
+├── proposals/            # Miese Improvement Proposals
+├── decisions/            # Architecture Decision Records
 └── protocol/             # Versioned wire contracts and executable test tooling
     ├── VERSION
     ├── COMPATIBILITY.md
@@ -25,15 +28,19 @@ spec/
     └── uv.lock
 ```
 
-The following companion areas are introduced separately:
+## Specification areas
 
-- `design/` — accepted human-readable subsystem designs and cross-component invariants.
-- `proposals/` — numbered Miese Improvement Proposals (MIPs) under discussion or review.
-- `decisions/` — Architecture Decision Records (ADRs) explaining significant decisions and
-  their context.
+- [`protocol/`](./protocol/README.md) — normative wire contracts, schemas, signing rules,
+  compatibility requirements, and executable test vectors.
+- [`design/`](./design/README.md) — accepted subsystem designs and cross-component invariants.
+- [`proposals/`](./proposals/README.md) — numbered Miese Improvement Proposals (MIPs), from
+  draft through implementation or rejection.
+- [`decisions/`](./decisions/README.md) — Architecture Decision Records (ADRs) explaining
+  significant choices and their consequences.
 
-These boundaries prevent draft ideas, accepted designs, and normative wire contracts from
-silently diverging.
+Draft proposals are not normative. An accepted MIP still requires the relevant design and
+protocol updates before it changes current system behavior. These boundaries prevent draft
+ideas, accepted designs, and normative wire contracts from silently diverging.
 
 ## Protocol validation
 
