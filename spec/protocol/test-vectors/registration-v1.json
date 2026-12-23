@@ -1,0 +1,106 @@
+{
+  "vector_version": 1,
+  "schema": "../openapi/hub-v1.yaml#/components/schemas/RegisterRequest",
+  "description": "Structural registration-request vectors only. They do not validate invites, NIP-98, NIP-49 cryptographic decryption, account uniqueness, or voice registration.",
+  "cases": [
+    {
+      "name": "valid-official-nip49-test-key",
+      "valid": true,
+      "request": {
+        "invite_code": "LAN-7K2Q-9F",
+        "pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
+        "nickname": "flo",
+        "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+        "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "name": "valid-unicode-nickname",
+      "valid": true,
+      "request": {
+        "invite_code": "LAN-7K2Q-9F",
+        "pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
+        "nickname": "flo-ä",
+        "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+        "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "name": "invalid-missing-invite",
+      "valid": false,
+      "request": {
+        "pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
+        "nickname": "flo",
+        "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+        "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "name": "invalid-uppercase-pubkey",
+      "valid": false,
+      "request": {
+        "invite_code": "LAN-7K2Q-9F",
+        "pubkey": "672A31BFC59D3F04548EC9B7DAEEBA2F61814E8CCC40448045007F5479F693A3",
+        "nickname": "flo",
+        "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+        "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "name": "invalid-ncryptsec-character",
+      "valid": false,
+      "request": {
+        "invite_code": "LAN-7K2Q-9F",
+        "pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
+        "nickname": "flo",
+        "ncryptsec": "ncryptsec1invalid!",
+        "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "name": "invalid-mumble-secret-length",
+      "valid": false,
+      "request": {
+        "invite_code": "LAN-7K2Q-9F",
+        "pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
+        "nickname": "flo",
+        "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+        "mumble_secret": "short"
+      }
+    },
+    {
+      "name": "invalid-nickname-mention-prefix",
+      "valid": false,
+      "request": {
+        "invite_code": "LAN-7K2Q-9F",
+        "pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
+        "nickname": "@flo",
+        "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+        "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "name": "invalid-unexpected-password-field",
+      "valid": false,
+      "request": {
+        "invite_code": "LAN-7K2Q-9F",
+        "pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
+        "nickname": "flo",
+        "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+        "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "password": "plaintext-passwords-are-forbidden"
+      }
+    },
+    {
+      "name": "invalid-short-invite",
+      "valid": false,
+      "request": {
+        "invite_code": "SHORT",
+        "pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
+        "nickname": "flo",
+        "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+        "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    }
+  ]
+}

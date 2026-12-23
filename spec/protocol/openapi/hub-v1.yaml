@@ -4,9 +4,9 @@ info:
   title: miese.gg Hub API
   version: 0.1.0-dev.0
   description: >-
-    Initial development contract. Only GET /api/meta is defined at this stage.
-    Desktop member endpoints will use the miese strict NIP-98 profile; browser
-    endpoints use the session contract documented in later protocol revisions.
+    Initial development contract covering public discovery, invite-only registration,
+    and current identity. Desktop member endpoints use the miese strict NIP-98
+    profile; browser endpoints use the session contract documented in later revisions.
 servers:
   - url: http://lanbox.local:8080
     description: Default LAN development hub
@@ -36,6 +36,77 @@ paths:
                 mumble_url: lanbox.local:64738
         "503":
           description: Hub is not ready to serve discovery metadata
+  /api/v1/auth/register:
+    post:
+      operationId: registerUser
+      summary: Register a new user with an invite and a client-generated key
+      description: >-
+        Registration uses the NIP-98 new-key exception: the request must be signed by
+        the key in pubkey even though that key is not yet an active user key. The
+        invite, ncryptsec backup, Mumble secret, and request-body hash are verified
+        before the account is committed. Voice failure does not roll back registration;
+        it produces voice_status=pending instead. See auth/registration.md for the full
+        flow, secrecy requirements, and non-enumerating error rules.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+            example:
+              invite_code: LAN-7K2Q-9F
+              pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+              nickname: flo
+              ncryptsec: ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p
+              mumble_secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterResponse"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                active_pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+                nickname: flo
+                role: member
+                voice_status: registered
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/RegistrationRejected"
+        "409":
+          $ref: "#/components/responses/RegistrationRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/RegistrationUnavailable"
+  /api/v1/auth/me:
+    get:
+      operationId: getCurrentIdentity
+      summary: Read the authenticated user's current identity
+      description: >-
+        Returns the stable user ID, currently active publishing key, nickname, and
+        role. The active key must be used for NIP-98; revoked or historical keys fail.
+      security:
+        - NIP98: []
+      responses:
+        "200":
+          description: Current authenticated identity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthIdentity"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                active_pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+                nickname: flo
+                role: member
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
 components:
   securitySchemes:
     NIP98:
@@ -47,6 +118,59 @@ components:
         profile requires NIP-01 event verification, a 60-second timestamp window,
         exact canonical URL/method binding, raw-body SHA-256, and replay protection.
         See auth/nip98.md and schemas/nip98-event-v1.schema.json.
+  responses:
+    InvalidRequest:
+      description: >-
+        Malformed JSON or a request that fails public schema validation. No secret
+        values, validation details, or account state are returned.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: invalid_request
+    RegistrationRejected:
+      description: >-
+        Generic registration rejection. The response never identifies whether the
+        invite was invalid/expired/used, NIP-98 failed, or a nickname/pubkey uniqueness
+        check failed. 401 covers authentication/invite rejection; 409 covers conflicts.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: registration_rejected
+    RegistrationUnavailable:
+      description: Registration cannot be committed because the hub is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: registration_unavailable
+    AuthenticationRequired:
+      description: Generic NIP-98 authentication or active-key failure
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: authentication_required
+    RateLimited:
+      description: Too many authentication or registration attempts
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema:
+            type: integer
+            minimum: 1
+          example: 30
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: rate_limited
   schemas:
     HubMeta:
       type: object
@@ -85,3 +209,95 @@ components:
           pattern: '^[^\s/]+:[0-9]{1,5}$'
           description: Mumble host and port without a URL scheme
           example: lanbox.local:64738
+    Pubkey:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+      description: 32-byte x-only secp256k1 public key as lowercase hex
+    Nickname:
+      type: string
+      minLength: 1
+      maxLength: 32
+      pattern: '^[^\s@/\\]+$'
+      description: >-
+        Display nickname without whitespace, @, slash, or backslash. The hub applies
+        NFC plus case-fold uniqueness while preserving the submitted display form.
+    Ncryptsec:
+      type: string
+      minLength: 32
+      maxLength: 256
+      pattern: '^ncryptsec1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$'
+      writeOnly: true
+      description: NIP-49 encrypted private-key backup; full bech32/NIP-49 decoding is also required
+    MumbleSecret:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{43}$'
+      writeOnly: true
+      description: >-
+        Base64url-encoded 32-byte Mumble secret without padding. The all-zero example
+        is synthetic; clients must generate cryptographically random secrets.
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - invite_code
+        - pubkey
+        - nickname
+        - ncryptsec
+        - mumble_secret
+      properties:
+        invite_code:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{8,128}$'
+          writeOnly: true
+          description: Single-use, unexpired invite code
+        pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        ncryptsec:
+          $ref: "#/components/schemas/Ncryptsec"
+        mumble_secret:
+          $ref: "#/components/schemas/MumbleSecret"
+    AuthIdentity:
+      type: object
+      required:
+        - user_id
+        - active_pubkey
+        - nickname
+        - role
+      properties:
+        user_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{8,64}$'
+          description: Stable opaque user identifier; not a public key
+          example: user_01J3MIESE7K2Q9F4
+        active_pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        role:
+          type: string
+          enum: [member, admin]
+    RegisterResponse:
+      allOf:
+        - $ref: "#/components/schemas/AuthIdentity"
+        - type: object
+          required:
+            - voice_status
+          properties:
+            voice_status:
+              type: string
+              enum: [registered, pending]
+              description: >-
+                registered means Mumble registration completed; pending means account
+                creation succeeded and voice registration must be retried.
+    ApiError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Generic machine-readable error; no secret or account-state details

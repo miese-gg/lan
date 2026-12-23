@@ -36,9 +36,10 @@ protocol/
 └── tools/                   # Vector generation and validation
 ```
 
-Current contracts cover public hub discovery, strict NIP-98 authentication, release-manifest
-structure, cross-field release semantics, and release-manifest signing. Other directories are
-introduced with their corresponding contracts and tests rather than as empty placeholders.
+Current contracts cover public hub discovery, invite registration and current identity, strict
+NIP-98 authentication, release-manifest structure, cross-field release semantics, and
+release-manifest signing. Other directories are introduced with their corresponding contracts
+and tests rather than as empty placeholders.
 
 ## Contract rules
 
@@ -61,6 +62,7 @@ same environment:
 uv sync --frozen
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
+uv run python tools/validate_registration_vectors.py
 ```
 
 To regenerate deterministic vectors after an intentional contract change:
@@ -68,8 +70,10 @@ To regenerate deterministic vectors after an intentional contract change:
 ```bash
 uv run python tools/generate_release_manifest_vectors.py
 uv run python tools/generate_nip98_vectors.py
+uv run python tools/generate_registration_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
+uv run python tools/validate_registration_vectors.py
 ```
 
 ## Consumer workflow
