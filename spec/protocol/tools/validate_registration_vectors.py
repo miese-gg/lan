@@ -58,8 +58,10 @@ def main() -> None:
 
     assert register["responses"]["401"]["$ref"] == register["responses"]["409"]["$ref"]
     for name, response in document["components"]["responses"].items():
-        example = response["content"]["application/json"]["example"]
-        assert_valid(document, "ApiError", example, f"{name} error example")
+        content = response["content"]["application/json"]
+        examples = [content["example"]] if "example" in content else [item["value"] for item in content["examples"].values()]
+        for example in examples:
+            assert_valid(document, "ApiError", example, f"{name} error example")
     assert document["components"]["responses"]["RegistrationRejected"]["content"]["application/json"]["example"] == {
         "error": "registration_rejected"
     }

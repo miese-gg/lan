@@ -60,6 +60,8 @@ uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py
+uv run python tools/validate_release_publication_vectors.py
+uv run python tools/validate_release_publication_state.py
 ```
 
 See [`protocol/README.md`](./protocol/README.md) and

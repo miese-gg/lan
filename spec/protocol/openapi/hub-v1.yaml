@@ -4,8 +4,8 @@ info:
   title: miese.gg Hub API
   version: 0.1.0-dev.0
   description: >-
-    Initial development contract covering public discovery, invite-only registration,
-    account recovery, current identity, browser sessions, and artifact transfer. Desktop member endpoints use the miese strict NIP-98
+    Initial development contract covering public discovery, identity, browser sessions,
+    artifact transfer, and release publication. Desktop member endpoints use the miese strict NIP-98
     profile; browser endpoints use the session contract documented in later revisions.
 servers:
   - url: http://lanbox.local:8080
@@ -578,6 +578,101 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/ArtifactUnavailable"
+  /api/v1/games/{game_id}/releases:
+    post:
+      operationId: publishGameRelease
+      summary: Finalize and publish a signed immutable release
+      description: >-
+        The request contains the exact RFC 8785 canonical manifest as a JSON string
+        plus its detached BIP-340 signature. NIP-98 and the release signature must use
+        the same active key, which must belong to the game's owner. The hub verifies
+        schema/semantic rules, canonical bytes, artifact hashes/sizes, and the next
+        version_seq in one transaction. Exact retries return the existing release.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishReleaseRequest"
+            example:
+              manifest_json: '{"artifacts":[{"arch":"x86_64","filename":"quake3","files":[{"executable":true,"path":"quake3","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"format":"raw","launch":{"args":[],"path":"quake3","working_dir":"."},"os":"linux","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"changelog_md":"initial LAN release","created_at":"2026-12-22T18:00:00Z","game_id":"quake-iii","manifest_version":1,"signer_pubkey":"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa","version":"lan-2026.3","version_seq":1}'
+              manifest_sig: f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a
+      responses:
+        "201":
+          description: Release published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+              example:
+                release_id: release_01J3RELEASE7K2Q
+                game_id: quake-iii
+                version: lan-2026.3
+                version_seq: 1
+                signer_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                published_at: "2026-12-23T12:00:00Z"
+                manifest_json: '{"artifacts":[{"arch":"x86_64","filename":"quake3","files":[{"executable":true,"path":"quake3","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"format":"raw","launch":{"args":[],"path":"quake3","working_dir":"."},"os":"linux","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"changelog_md":"initial LAN release","created_at":"2026-12-22T18:00:00Z","game_id":"quake-iii","manifest_version":1,"signer_pubkey":"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa","version":"lan-2026.3","version_seq":1}'
+                manifest_sig: f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a
+                yanked_at: null
+        "200":
+          description: Identical manifest was already published; existing release returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/ReleaseOwnershipRejected"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "409":
+          $ref: "#/components/responses/ReleaseConflict"
+        "422":
+          $ref: "#/components/responses/ReleaseInvalid"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ReleaseUnavailable"
+  /api/v1/releases/{release_id}:
+    get:
+      operationId: getGameRelease
+      summary: Read an immutable published or yanked release
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/ReleaseId"
+      responses:
+        "200":
+          description: Published or yanked release with its original canonical manifest and signature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+              example:
+                release_id: release_01J3RELEASE7K2Q
+                game_id: quake-iii
+                version: lan-2026.3
+                version_seq: 1
+                signer_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                published_at: "2026-12-23T12:00:00Z"
+                manifest_json: '{"artifacts":[{"arch":"x86_64","filename":"quake3","files":[{"executable":true,"path":"quake3","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"format":"raw","launch":{"args":[],"path":"quake3","working_dir":"."},"os":"linux","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"changelog_md":"initial LAN release","created_at":"2026-12-22T18:00:00Z","game_id":"quake-iii","manifest_version":1,"signer_pubkey":"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa","version":"lan-2026.3","version_seq":1}'
+                manifest_sig: f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a
+                yanked_at: null
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/ReleaseNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ReleaseUnavailable"
 components:
   parameters:
     Origin:
@@ -614,6 +709,23 @@ components:
       schema:
         $ref: "#/components/schemas/Sha256"
       example: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    GameId:
+      name: game_id
+      in: path
+      required: true
+      description: Game slug or the reserved @miese-client identifier
+      schema:
+        $ref: "#/components/schemas/GameId"
+      example: quake-iii
+    ReleaseId:
+      name: release_id
+      in: path
+      required: true
+      description: Opaque immutable release identifier
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{12,64}$'
+      example: release_01J3RELEASE7K2Q
     Range:
       name: Range
       in: header
@@ -677,6 +789,82 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: registration_unavailable
+    GameNotFound:
+      description: No game exists with the requested identifier
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: game_not_found
+    ReleaseNotFound:
+      description: No release exists with the requested identifier
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: release_not_found
+    ReleaseOwnershipRejected:
+      description: NIP-98 signer does not match the manifest signer or is not authorized for the game owner
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: release_ownership_rejected
+    ReleaseConflict:
+      description: >-
+        Sequence, duplicate-version, path-game, yanked-game, or publication-race conflict.
+        expected_version_seq is included only when useful for recovery.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ReleaseConflictError"
+          examples:
+            sequence:
+              value:
+                error: release_sequence_conflict
+                expected_version_seq: 1
+            version:
+              value:
+                error: release_version_conflict
+            game_mismatch:
+              value:
+                error: release_game_mismatch
+            yanked_game:
+              value:
+                error: release_state_rejected
+    ReleaseInvalid:
+      description: Canonicalization, schema, semantic, signature, or artifact validation failure
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            noncanonical:
+              value:
+                error: release_noncanonical_manifest
+            manifest:
+              value:
+                error: release_manifest_invalid
+            signature:
+              value:
+                error: release_signature_invalid
+            artifacts_missing:
+              value:
+                error: release_artifacts_missing
+            artifacts_mismatch:
+              value:
+                error: release_artifacts_mismatch
+    ReleaseUnavailable:
+      description: Release publication cannot be committed; no partial release or sequence update is visible
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: release_unavailable
     ArtifactNotFound:
       description: No artifact exists with the requested content hash
       content:
@@ -1178,6 +1366,85 @@ components:
           pattern: '^[^\s/]+/[^\s/]+$'
         status:
           const: complete
+    GameId:
+      anyOf:
+        - type: string
+          minLength: 1
+          maxLength: 64
+          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+        - const: '@miese-client'
+    PublishReleaseRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - manifest_json
+        - manifest_sig
+      properties:
+        manifest_json:
+          type: string
+          minLength: 2
+          maxLength: 16777216
+          description: Exact RFC 8785 canonical manifest JSON text, not a nested object
+        manifest_sig:
+          type: string
+          pattern: '^[0-9a-f]{128}$'
+          description: Detached 64-byte BIP-340 signature as lowercase hex
+    ReleaseConflictError:
+      allOf:
+        - $ref: "#/components/schemas/ApiError"
+        - type: object
+          properties:
+            expected_version_seq:
+              type: integer
+              minimum: 1
+              description: Next accepted sequence when the conflict is sequence-related
+    Release:
+      type: object
+      required:
+        - release_id
+        - game_id
+        - version
+        - version_seq
+        - signer_pubkey
+        - published_at
+        - manifest_json
+        - manifest_sig
+        - yanked_at
+      properties:
+        release_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{12,64}$'
+        game_id:
+          $ref: "#/components/schemas/GameId"
+        version:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$'
+        version_seq:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        signer_pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        published_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        manifest_json:
+          type: string
+          minLength: 2
+          maxLength: 16777216
+          readOnly: true
+          description: Original canonical manifest text stored immutably with the release
+        manifest_sig:
+          type: string
+          pattern: '^[0-9a-f]{128}$'
+          readOnly: true
+          description: Original detached signature; never rewritten during rotation or yanks
+        yanked_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+          description: Tombstone timestamp when yanked, otherwise null
     ApiError:
       type: object
       required:

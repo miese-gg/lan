@@ -48,6 +48,8 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `artifact-uploads-v1.json` | Upload declaration structure, hashes, sizes, filenames, MIME types, and invalid fields |
 | `artifact-upload-state-v1.json` | Durable offsets, real content hashes, retries, races, expiry, hash mismatch, deduplication, and commit failures |
 | `artifact-download-state-v1.json` | Full/ranged downloads, suffixes, clamping, malformed/multiple/unsatisfiable ranges, ETags, and Content-Range |
+| `release-publication-v1.json` | Canonical manifest/signature wrapper structure, encodings, and invalid fields |
+| `release-publication-state-v1.json` | Signed publication, ownership, artifact links, sequencing, retries, races, and immutable lookup |
 
 Structural schema vectors do not prove cryptographic correctness, cross-field semantic
 validation, archive safety, or release sequencing. Those receive separate vector families and
@@ -70,6 +72,8 @@ uv run python tools/generate_browser_auth_state_vectors.py
 uv run python tools/generate_upload_vectors.py
 uv run python tools/generate_artifact_upload_state_vectors.py
 uv run python tools/generate_artifact_download_state_vectors.py
+uv run python tools/generate_release_publication_vectors.py
+uv run python tools/generate_release_publication_state_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
 uv run python tools/validate_registration_vectors.py
@@ -80,4 +84,6 @@ uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py
+uv run python tools/validate_release_publication_vectors.py
+uv run python tools/validate_release_publication_state.py
 ```
