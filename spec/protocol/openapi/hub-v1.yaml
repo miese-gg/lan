@@ -5,7 +5,7 @@ info:
   version: 0.1.0-dev.0
   description: >-
     Initial development contract covering public discovery, invite-only registration,
-    account recovery, current identity, and browser sessions. Desktop member endpoints use the miese strict NIP-98
+    account recovery, current identity, browser sessions, and artifact uploads. Desktop member endpoints use the miese strict NIP-98
     profile; browser endpoints use the session contract documented in later revisions.
 servers:
   - url: http://lanbox.local:8080
@@ -317,6 +317,189 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/BrowserAuthUnavailable"
+  /api/v1/artifact-uploads:
+    post:
+      operationId: createArtifactUpload
+      summary: Create or resume a resumable artifact upload
+      description: >-
+        Declares the expected content hash, size, filename, and MIME type. If the
+        content-addressed object already exists, returns complete without creating a
+        session. Repeating the same declaration returns the caller's existing active
+        session; conflicting declarations fail without replacing durable progress.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUploadRequest"
+            example:
+              expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+              expected_size: 1000
+              filename: quake3.zip
+              mime: application/zip
+      responses:
+        "201":
+          description: Upload session created or active session resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadStatus"
+              example:
+                upload_id: upload_01J3UPLOAD7K2Q9F4
+                status: receiving
+                offset: 0
+                expected_size: 1000
+                expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                expires_at: "2026-12-24T12:00:00Z"
+        "200":
+          description: Content-addressed artifact already exists or upload is complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadStatus"
+              example:
+                upload_id: upload_01J3UPLOAD7K2Q9F4
+                status: complete
+                offset: 1000
+                expected_size: 1000
+                expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                expires_at: "2026-12-24T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "409":
+          $ref: "#/components/responses/UploadDeclarationConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/UploadUnavailable"
+  /api/v1/artifact-uploads/{upload_id}:
+    get:
+      operationId: getArtifactUploadStatus
+      summary: Read the durable upload offset and status
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/UploadId"
+      responses:
+        "200":
+          description: Durable upload state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadStatus"
+              example:
+                upload_id: upload_01J3UPLOAD7K2Q9F4
+                status: receiving
+                offset: 512
+                expected_size: 1000
+                expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                expires_at: "2026-12-24T12:00:00Z"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/UploadNotFound"
+        "410":
+          $ref: "#/components/responses/UploadExpired"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/UploadUnavailable"
+    patch:
+      operationId: appendArtifactUploadChunk
+      summary: Append one raw chunk at the declared durable offset
+      description: >-
+        Upload-Offset must equal the session's durable offset. The raw request body is
+        hashed by strict NIP-98 and streamed to the temporary file. Empty chunks,
+        overlaps, gaps, declaration overflow, and chunks above the configured maximum
+        are rejected without changing durable bytes. Successful activity extends the
+        session expiry to 24 hours after the latest chunk.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/UploadId"
+        - $ref: "#/components/parameters/UploadOffset"
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+            example: "chunk-0"
+      responses:
+        "200":
+          description: Chunk committed and new durable offset returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadStatus"
+              example:
+                upload_id: upload_01J3UPLOAD7K2Q9F4
+                status: awaiting_completion
+                offset: 1000
+                expected_size: 1000
+                expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                expires_at: "2026-12-24T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/UploadNotFound"
+        "409":
+          $ref: "#/components/responses/UploadOffsetConflict"
+        "410":
+          $ref: "#/components/responses/UploadExpired"
+        "413":
+          $ref: "#/components/responses/UploadChunkTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/UploadUnavailable"
+    post:
+      operationId: completeArtifactUpload
+      summary: Verify and finalize a complete artifact upload
+      description: >-
+        Requires offset == expected_size. The hub verifies the complete SHA-256, then
+        atomically moves bytes to artifacts/<sha256>, deduplicates metadata, and marks
+        the session complete. Completion is idempotent. Hash mismatch fails the
+        session and removes temporary bytes; a transient commit failure preserves them
+        for retry.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/UploadId"
+      responses:
+        "200":
+          description: Artifact verified and complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artifact"
+              example:
+                sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                size: 1000
+                filename: quake3.zip
+                mime: application/zip
+                status: complete
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/UploadNotFound"
+        "409":
+          $ref: "#/components/responses/UploadIncomplete"
+        "410":
+          $ref: "#/components/responses/UploadExpired"
+        "422":
+          $ref: "#/components/responses/UploadHashMismatch"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/UploadUnavailable"
 components:
   parameters:
     Origin:
@@ -327,6 +510,24 @@ components:
       schema:
         type: string
       example: http://lanbox.local:8080
+    UploadId:
+      name: upload_id
+      in: path
+      required: true
+      description: Opaque upload session identifier; only its owner may access it
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{12,64}$'
+      example: upload_01J3UPLOAD7K2Q9F4
+    UploadOffset:
+      name: Upload-Offset
+      in: header
+      required: true
+      description: Client-declared byte offset, which must equal the durable session offset
+      schema:
+        type: integer
+        minimum: 0
+      example: 0
   securitySchemes:
     MemberSessionCookie:
       type: apiKey
@@ -382,6 +583,76 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: registration_unavailable
+    UploadDeclarationConflict:
+      description: Declaration conflicts with an existing active upload session; durable progress is unchanged
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_declaration_conflict
+    UploadOffsetConflict:
+      description: Client offset does not equal the durable offset; no bytes are appended
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UploadStatusError"
+          example:
+            error: upload_offset_mismatch
+            upload_id: upload_01J3UPLOAD7K2Q9F4
+            offset: 512
+            expected_size: 1000
+    UploadIncomplete:
+      description: Completion was requested before offset equals expected_size
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UploadStatusError"
+          example:
+            error: upload_incomplete
+            upload_id: upload_01J3UPLOAD7K2Q9F4
+            offset: 512
+            expected_size: 1000
+    UploadHashMismatch:
+      description: Complete bytes do not match expected_sha256; temporary bytes are discarded and the session fails
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_hash_mismatch
+    UploadExpired:
+      description: Upload session expired; temporary bytes may be reclaimed and no artifact is created
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_expired
+    UploadNotFound:
+      description: Upload is unknown, expired beyond cleanup, or not owned by the authenticated user
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_not_found
+    UploadChunkTooLarge:
+      description: Chunk exceeds the configured maximum chunk size; durable progress is unchanged
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_chunk_too_large
+    UploadUnavailable:
+      description: Upload state cannot be committed; durable bytes are preserved for retry unless the upload is expired
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_unavailable
     BrowserAuthRejected:
       description: >-
         Generic browser-code/session rejection. Does not identify wrong, expired,
@@ -686,6 +957,103 @@ components:
               pattern: '^[A-Za-z0-9_-]{43}$'
               readOnly: true
               description: Independent CSRF secret; not the session token and never stored as plaintext
+    Sha256:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+      description: 32-byte SHA-256 digest as lowercase hex
+    ArtifactSize:
+      type: integer
+      minimum: 1
+      maximum: 9007199254740991
+    CreateUploadRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - expected_sha256
+        - expected_size
+        - filename
+        - mime
+      properties:
+        expected_sha256:
+          $ref: "#/components/schemas/Sha256"
+        expected_size:
+          $ref: "#/components/schemas/ArtifactSize"
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: '^[^\u0000-\u001f/\\]+$'
+        mime:
+          type: string
+          maxLength: 128
+          pattern: '^[^\s/]+/[^\s/]+$'
+    UploadStatus:
+      type: object
+      required:
+        - upload_id
+        - status
+        - offset
+        - expected_size
+        - expected_sha256
+        - expires_at
+      properties:
+        upload_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{12,64}$'
+        status:
+          type: string
+          enum: [receiving, awaiting_completion, complete, failed, expired]
+        offset:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        expected_size:
+          $ref: "#/components/schemas/ArtifactSize"
+        expected_sha256:
+          $ref: "#/components/schemas/Sha256"
+        expires_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+    UploadStatusError:
+      allOf:
+        - $ref: "#/components/schemas/ApiError"
+        - type: object
+          required:
+            - upload_id
+            - offset
+            - expected_size
+          properties:
+            upload_id:
+              type: string
+              pattern: '^[A-Za-z0-9_-]{12,64}$'
+            offset:
+              type: integer
+              minimum: 0
+            expected_size:
+              $ref: "#/components/schemas/ArtifactSize"
+    Artifact:
+      type: object
+      required:
+        - sha256
+        - size
+        - filename
+        - mime
+        - status
+      properties:
+        sha256:
+          $ref: "#/components/schemas/Sha256"
+        size:
+          $ref: "#/components/schemas/ArtifactSize"
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: '^[^\u0000-\u001f/\\]+$'
+        mime:
+          type: string
+          maxLength: 128
+          pattern: '^[^\s/]+/[^\s/]+$'
+        status:
+          const: complete
     ApiError:
       type: object
       required:

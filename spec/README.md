@@ -20,6 +20,7 @@ spec/
     ├── openapi/
     ├── schemas/
     ├── auth/
+    ├── distribution/
     ├── signing/
     ├── validation/
     ├── test-vectors/
@@ -56,6 +57,8 @@ uv run python tools/validate_recovery_vectors.py
 uv run python tools/validate_recovery_state.py
 uv run python tools/validate_browser_auth_vectors.py
 uv run python tools/validate_browser_auth_state.py
+uv run python tools/validate_upload_vectors.py
+uv run python tools/validate_artifact_upload_state.py
 ```
 
 See [`protocol/README.md`](./protocol/README.md) and

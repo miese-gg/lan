@@ -45,6 +45,8 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `recovery-state-v1.json` | Wrong codes, user/kind binding, expiry, replay, races, NIP-98 failure, duplicate keys, and final state mutations |
 | `browser-auth-v1.json` | Browser-code issue/exchange structure, purpose values, session responses, and invalid fields |
 | `browser-auth-state-v1.json` | Browser-code/session state, role changes, cookies, CSRF/Origin, replay/races, logout, and commit atomicity |
+| `artifact-uploads-v1.json` | Upload declaration structure, hashes, sizes, filenames, MIME types, and invalid fields |
+| `artifact-upload-state-v1.json` | Durable offsets, real content hashes, retries, races, expiry, hash mismatch, deduplication, and commit failures |
 
 Structural schema vectors do not prove cryptographic correctness, cross-field semantic
 validation, archive safety, or release sequencing. Those receive separate vector families and
@@ -64,6 +66,8 @@ uv run python tools/generate_recovery_vectors.py
 uv run python tools/generate_recovery_state_vectors.py
 uv run python tools/generate_browser_auth_vectors.py
 uv run python tools/generate_browser_auth_state_vectors.py
+uv run python tools/generate_upload_vectors.py
+uv run python tools/generate_artifact_upload_state_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
 uv run python tools/validate_registration_vectors.py
@@ -71,4 +75,6 @@ uv run python tools/validate_recovery_vectors.py
 uv run python tools/validate_recovery_state.py
 uv run python tools/validate_browser_auth_vectors.py
 uv run python tools/validate_browser_auth_state.py
+uv run python tools/validate_upload_vectors.py
+uv run python tools/validate_artifact_upload_state.py
 ```
