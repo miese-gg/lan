@@ -1,0 +1,959 @@
+{
+  "vector_version": 1,
+  "description": "Stateful recovery-code behavior. Symbolic keys/backups are assumed schema-valid; error reasons are test labels, while every rejection maps to recovery_rejected.",
+  "fixtures": {
+    "accounts": {
+      "user_flo_1234": {
+        "nickname": "flo",
+        "role": "member",
+        "active_pubkey": "key-flo-v1",
+        "revoked_pubkeys": [],
+        "backup_id": "backup-flo-v1"
+      },
+      "user_anni_1234": {
+        "nickname": "anni",
+        "role": "admin",
+        "active_pubkey": "key-anni-v1",
+        "revoked_pubkeys": [],
+        "backup_id": "backup-anni-v1"
+      }
+    },
+    "codes": [
+      {
+        "id": "fetch-flo-valid",
+        "secret": "fetch_flo_correct_01",
+        "kind": "fetch-backup",
+        "user_id": "user_flo_1234",
+        "expires_at": 2000,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "fetch-anni-valid",
+        "secret": "fetch_anni_correct_01",
+        "kind": "fetch-backup",
+        "user_id": "user_anni_1234",
+        "expires_at": 2000,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "fetch-flo-expired",
+        "secret": "fetch_flo_expired_01",
+        "kind": "fetch-backup",
+        "user_id": "user_flo_1234",
+        "expires_at": 1400,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "fetch-flo-boundary",
+        "secret": "fetch_flo_boundary_01",
+        "kind": "fetch-backup",
+        "user_id": "user_flo_1234",
+        "expires_at": 1500,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "fetch-flo-used",
+        "secret": "fetch_flo_used_01",
+        "kind": "fetch-backup",
+        "user_id": "user_flo_1234",
+        "expires_at": 2000,
+        "redeemed_at": 1200,
+        "revoked_at": null
+      },
+      {
+        "id": "fetch-flo-revoked",
+        "secret": "fetch_flo_revoked_01",
+        "kind": "fetch-backup",
+        "user_id": "user_flo_1234",
+        "expires_at": 2000,
+        "redeemed_at": null,
+        "revoked_at": 1200
+      },
+      {
+        "id": "replace-flo-valid",
+        "secret": "replace_flo_correct_01",
+        "kind": "replace-key",
+        "user_id": "user_flo_1234",
+        "expires_at": 2000,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "replace-flo-expired",
+        "secret": "replace_flo_expired_01",
+        "kind": "replace-key",
+        "user_id": "user_flo_1234",
+        "expires_at": 1400,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "replace-flo-used",
+        "secret": "replace_flo_used_01",
+        "kind": "replace-key",
+        "user_id": "user_flo_1234",
+        "expires_at": 2000,
+        "redeemed_at": 1200,
+        "revoked_at": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "valid-fetch",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_correct_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "backup_id": "backup-flo-v1",
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "fetch-flo-valid",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "valid-replace-voice-online",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_correct_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "backup_id": null,
+          "voice_status": "registered"
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v2",
+        "backup_id": "backup-flo-v2",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used",
+          "replace-flo-valid"
+        ],
+        "revoked_pubkeys": [
+          "key-flo-v1"
+        ]
+      }
+    },
+    {
+      "name": "valid-replace-voice-pending",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": false,
+          "request": {
+            "recovery_code": "replace_flo_correct_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "backup_id": null,
+          "voice_status": "pending"
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v2",
+        "backup_id": "backup-flo-v2",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used",
+          "replace-flo-valid"
+        ],
+        "revoked_pubkeys": [
+          "key-flo-v1"
+        ]
+      }
+    },
+    {
+      "name": "invalid-fetch-wellformed-wrong-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "wrong_but_wellformed_123"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "wrong_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-replace-wellformed-wrong-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "wrong_but_wellformed_123",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "wrong_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-fetch-unknown-nickname",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "unknown",
+            "recovery_code": "fetch_flo_correct_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "unknown_nickname",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-fetch-code-bound-to-other-user",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_anni_correct_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "wrong_user",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-fetch-expired-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_expired_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "expired_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "valid-fetch-just-before-expiry",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1499,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_boundary_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "backup_id": "backup-flo-v1",
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-boundary",
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-fetch-at-expiry-boundary",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_boundary_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "expired_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-fetch-used-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_used_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "used_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-fetch-revoked-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_revoked_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "revoked_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-fetch-wrong-code-kind",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "replace_flo_correct_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "wrong_kind",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-replace-wrong-code-kind",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "fetch_flo_correct_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "wrong_kind",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-replace-expired-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_expired_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "expired_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-replace-used-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_used_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "used_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-replace-nip98-does-not-redeem",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": false,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_correct_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "invalid_nip98",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "invalid-replace-duplicate-pubkey",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_correct_01",
+            "pubkey": "key-anni-v1",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 409,
+          "reason": "duplicate_pubkey",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "stateful-fetch-replay",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_correct_01"
+          }
+        },
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_correct_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "backup_id": "backup-flo-v1",
+          "voice_status": null
+        },
+        {
+          "status": 401,
+          "reason": "used_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "fetch-flo-valid",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "stateful-replace-replay",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_correct_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        },
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_correct_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "backup_id": null,
+          "voice_status": "registered"
+        },
+        {
+          "status": 401,
+          "reason": "used_code",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v2",
+        "backup_id": "backup-flo-v2",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used",
+          "replace-flo-valid"
+        ],
+        "revoked_pubkeys": [
+          "key-flo-v1"
+        ]
+      }
+    },
+    {
+      "name": "concurrent-fetch-redemption",
+      "mode": "race",
+      "operations": [
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_correct_01"
+          }
+        },
+        {
+          "action": "fetch",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "nickname": "flo",
+            "recovery_code": "fetch_flo_correct_01"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "backup_id": "backup-flo-v1",
+          "voice_status": null
+        },
+        {
+          "status": 401,
+          "reason": "redemption_race",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v1",
+        "backup_id": "backup-flo-v1",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "fetch-flo-valid",
+          "replace-flo-used"
+        ],
+        "revoked_pubkeys": []
+      }
+    },
+    {
+      "name": "concurrent-replace-redemption",
+      "mode": "race",
+      "operations": [
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_correct_01",
+            "pubkey": "key-flo-v2",
+            "ncryptsec": "backup-flo-v2",
+            "mumble_secret": "mumble-flo-v2"
+          }
+        },
+        {
+          "action": "replace",
+          "now": 1500,
+          "nip98_valid": true,
+          "voice_available": true,
+          "request": {
+            "recovery_code": "replace_flo_correct_01",
+            "pubkey": "key-flo-v3",
+            "ncryptsec": "backup-flo-v3",
+            "mumble_secret": "mumble-flo-v3"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "backup_id": null,
+          "voice_status": "registered"
+        },
+        {
+          "status": 409,
+          "reason": "redemption_race",
+          "backup_id": null,
+          "voice_status": null
+        }
+      ],
+      "final": {
+        "user_id": "user_flo_1234",
+        "active_pubkey": "key-flo-v2",
+        "backup_id": "backup-flo-v2",
+        "redeemed_codes": [
+          "fetch-flo-used",
+          "replace-flo-used",
+          "replace-flo-valid"
+        ],
+        "revoked_pubkeys": [
+          "key-flo-v1"
+        ]
+      }
+    }
+  ]
+}

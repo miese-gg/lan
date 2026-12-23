@@ -5,7 +5,7 @@ info:
   version: 0.1.0-dev.0
   description: >-
     Initial development contract covering public discovery, invite-only registration,
-    and current identity. Desktop member endpoints use the miese strict NIP-98
+    account recovery, and current identity. Desktop member endpoints use the miese strict NIP-98
     profile; browser endpoints use the session contract documented in later revisions.
 servers:
   - url: http://lanbox.local:8080
@@ -107,6 +107,89 @@ paths:
                 role: member
         "401":
           $ref: "#/components/responses/AuthenticationRequired"
+  /api/v1/auth/recovery/fetch:
+    post:
+      operationId: fetchRecoveryBackup
+      summary: Fetch an encrypted key backup with a one-time recovery code
+      description: >-
+        Uses a fetch-backup recovery code instead of NIP-98, which cannot be created
+        before the key is recovered. The code is bound to a user and its kind, is
+        single-use and short-lived, and is redeemed atomically with the audit record.
+        Invalid nickname/code combinations receive the same generic response.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FetchRecoveryRequest"
+            example:
+              nickname: flo
+              recovery_code: recovery_fetch_7K2Q9F4X8M
+      responses:
+        "200":
+          description: Encrypted backup retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryBackup"
+              example:
+                ncryptsec: ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/RecoveryRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/RecoveryUnavailable"
+  /api/v1/auth/recovery/replace-key:
+    post:
+      operationId: replaceLostKey
+      summary: Replace a lost key with an admin-issued recovery code
+      description: >-
+        Requires both a replace-key recovery code and NIP-98 signed by the new key
+        using the key_replacement policy. The hub atomically revokes the old key,
+        activates the new key, replaces the ncryptsec backup, and records the recovery.
+        Stable user/game ownership is preserved; historical releases are not re-signed.
+        Mumble rotation is best-effort and voice_status=pending means it remains pending.
+        See auth/recovery.md for code binding, secrecy, and non-enumerating error rules.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplaceKeyRequest"
+            example:
+              recovery_code: recovery_replace_7K2Q9F4X8M
+              pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+              ncryptsec: ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p
+              mumble_secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Key replaced and account recovered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryResponse"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                active_pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+                nickname: flo
+                role: member
+                voice_status: pending
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/RecoveryRejected"
+        "409":
+          $ref: "#/components/responses/RecoveryRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/RecoveryUnavailable"
 components:
   securitySchemes:
     NIP98:
@@ -148,6 +231,25 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: registration_unavailable
+    RecoveryRejected:
+      description: >-
+        Generic recovery rejection. The response never identifies whether the nickname
+        exists, a code was invalid/expired/used/wrong-kind, NIP-98 failed, or a
+        new-key/state conflict occurred. 401 covers rejection; 409 covers conflicts.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: recovery_rejected
+    RecoveryUnavailable:
+      description: Recovery cannot be completed because the hub is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: recovery_unavailable
     AuthenticationRequired:
       description: Generic NIP-98 authentication or active-key failure
       content:
@@ -157,7 +259,7 @@ components:
           example:
             error: authentication_required
     RateLimited:
-      description: Too many authentication or registration attempts
+      description: Too many authentication, registration, or recovery attempts
       headers:
         Retry-After:
           description: Seconds to wait before retrying
@@ -221,13 +323,22 @@ components:
       description: >-
         Display nickname without whitespace, @, slash, or backslash. The hub applies
         NFC plus case-fold uniqueness while preserving the submitted display form.
-    Ncryptsec:
+    NcryptsecValue:
       type: string
       minLength: 32
       maxLength: 256
       pattern: '^ncryptsec1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$'
-      writeOnly: true
       description: NIP-49 encrypted private-key backup; full bech32/NIP-49 decoding is also required
+    Ncryptsec:
+      allOf:
+        - $ref: "#/components/schemas/NcryptsecValue"
+      writeOnly: true
+      description: Write-only NIP-49 backup for registration and key replacement
+    RecoveryCode:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{12,128}$'
+      writeOnly: true
+      description: Single-use recovery code whose kind and user binding are verified by the hub
     MumbleSecret:
       type: string
       pattern: '^[A-Za-z0-9_-]{43}$'
@@ -258,6 +369,34 @@ components:
           $ref: "#/components/schemas/Ncryptsec"
         mumble_secret:
           $ref: "#/components/schemas/MumbleSecret"
+    FetchRecoveryRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - nickname
+        - recovery_code
+      properties:
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        recovery_code:
+          $ref: "#/components/schemas/RecoveryCode"
+    ReplaceKeyRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - recovery_code
+        - pubkey
+        - ncryptsec
+        - mumble_secret
+      properties:
+        recovery_code:
+          $ref: "#/components/schemas/RecoveryCode"
+        pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        ncryptsec:
+          $ref: "#/components/schemas/Ncryptsec"
+        mumble_secret:
+          $ref: "#/components/schemas/MumbleSecret"
     AuthIdentity:
       type: object
       required:
@@ -278,7 +417,7 @@ components:
         role:
           type: string
           enum: [member, admin]
-    RegisterResponse:
+    AccountWithVoice:
       allOf:
         - $ref: "#/components/schemas/AuthIdentity"
         - type: object
@@ -289,8 +428,22 @@ components:
               type: string
               enum: [registered, pending]
               description: >-
-                registered means Mumble registration completed; pending means account
-                creation succeeded and voice registration must be retried.
+                registered means Mumble registration/rotation completed; pending means
+                the account operation succeeded and voice synchronization must be retried.
+    RegisterResponse:
+      $ref: "#/components/schemas/AccountWithVoice"
+    RecoveryResponse:
+      $ref: "#/components/schemas/AccountWithVoice"
+    RecoveryBackup:
+      type: object
+      required:
+        - ncryptsec
+      properties:
+        ncryptsec:
+          allOf:
+            - $ref: "#/components/schemas/NcryptsecValue"
+          readOnly: true
+          description: Stored encrypted backup returned only after one-time recovery-code redemption
     ApiError:
       type: object
       required:

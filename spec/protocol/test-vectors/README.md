@@ -5,7 +5,7 @@ synthetic identities, hashes, artifacts, and credentials.
 
 ## File format
 
-Each vector file has this envelope:
+Structural vector files typically have this envelope:
 
 ```json
 {
@@ -27,6 +27,11 @@ the vector family. `valid` is the required outcome for the whole test described 
 Consumers must not skip invalid cases: an invalid case passes the test only when the consumer
 rejects it.
 
+Stateful families may instead provide `fixtures` plus `operations`, `expected`, and `final`.
+These cases compare each operation's outcome and the final code/account mutations. Expected
+final redemption lists include both codes redeemed by operations and codes already redeemed in
+the initial fixtures. Internal reasons are test labels; public error bodies stay generic.
+
 ## Current families
 
 | File | Coverage |
@@ -36,6 +41,8 @@ rejects it.
 | `release-manifest-signing-v1.json` | RFC 8785 canonical bytes, domain-separated digests, BIP-340 verification, tampering, and encoding failures |
 | `nip98-v1.json` | Full authorization headers, NIP-01 IDs/signatures, request binding, time windows, endpoint key policy, and replay |
 | `registration-v1.json` | Invite-registration request structure, NIP-49/Unicode examples, sensitive encodings, and invalid fields |
+| `recovery-v1.json` | Backup-fetch and lost-key replacement request structure, recovery codes, new-key material, and invalid fields |
+| `recovery-state-v1.json` | Wrong codes, user/kind binding, expiry, replay, races, NIP-98 failure, duplicate keys, and final state mutations |
 
 Structural schema vectors do not prove cryptographic correctness, cross-field semantic
 validation, archive safety, or release sequencing. Those receive separate vector families and
@@ -51,7 +58,11 @@ uv sync --frozen
 uv run python tools/generate_release_manifest_vectors.py
 uv run python tools/generate_nip98_vectors.py
 uv run python tools/generate_registration_vectors.py
+uv run python tools/generate_recovery_vectors.py
+uv run python tools/generate_recovery_state_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
 uv run python tools/validate_registration_vectors.py
+uv run python tools/validate_recovery_vectors.py
+uv run python tools/validate_recovery_state.py
 ```

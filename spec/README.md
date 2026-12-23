@@ -52,6 +52,8 @@ uv sync --frozen
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
 uv run python tools/validate_registration_vectors.py
+uv run python tools/validate_recovery_vectors.py
+uv run python tools/validate_recovery_state.py
 ```
 
 See [`protocol/README.md`](./protocol/README.md) and
