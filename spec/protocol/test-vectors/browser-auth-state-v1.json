@@ -1,0 +1,1582 @@
+{
+  "vector_version": 1,
+  "description": "Stateful browser-code/session behavior with symbolic secrets and exact final state checks.",
+  "fixtures": {
+    "accounts": {
+      "user_flo_1234": {
+        "nickname": "flo",
+        "role": "member"
+      },
+      "user_anni_1234": {
+        "nickname": "anni",
+        "role": "admin"
+      }
+    },
+    "codes": [
+      {
+        "id": "member-valid",
+        "secret": "member-code-valid",
+        "user_id": "user_flo_1234",
+        "purpose": "member",
+        "expires_at": 2000,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "member-boundary",
+        "secret": "member-code-boundary",
+        "user_id": "user_flo_1234",
+        "purpose": "member",
+        "expires_at": 1500,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "member-expired",
+        "secret": "member-code-expired",
+        "user_id": "user_flo_1234",
+        "purpose": "member",
+        "expires_at": 1400,
+        "redeemed_at": null,
+        "revoked_at": null
+      },
+      {
+        "id": "member-used",
+        "secret": "member-code-used",
+        "user_id": "user_flo_1234",
+        "purpose": "member",
+        "expires_at": 2000,
+        "redeemed_at": 1200,
+        "revoked_at": null
+      },
+      {
+        "id": "member-revoked",
+        "secret": "member-code-revoked",
+        "user_id": "user_flo_1234",
+        "purpose": "member",
+        "expires_at": 2000,
+        "redeemed_at": null,
+        "revoked_at": 1200
+      },
+      {
+        "id": "admin-valid",
+        "secret": "admin-code-valid",
+        "user_id": "user_anni_1234",
+        "purpose": "admin",
+        "expires_at": 2000,
+        "redeemed_at": null,
+        "revoked_at": null
+      }
+    ],
+    "sessions": [
+      {
+        "id": "member-valid",
+        "token": "member-token-valid",
+        "csrf_token": "csrf-member-valid",
+        "user_id": "user_flo_1234",
+        "purpose": "member",
+        "expires_at": 2000,
+        "revoked_at": null
+      },
+      {
+        "id": "member-expired",
+        "token": "member-token-expired",
+        "csrf_token": "csrf-member-expired",
+        "user_id": "user_flo_1234",
+        "purpose": "member",
+        "expires_at": 1400,
+        "revoked_at": null
+      },
+      {
+        "id": "member-revoked",
+        "token": "member-token-revoked",
+        "csrf_token": "csrf-member-revoked",
+        "user_id": "user_flo_1234",
+        "purpose": "member",
+        "expires_at": 2000,
+        "revoked_at": 1200
+      },
+      {
+        "id": "admin-valid",
+        "token": "admin-token-valid",
+        "csrf_token": "csrf-admin-valid",
+        "user_id": "user_anni_1234",
+        "purpose": "admin",
+        "expires_at": 2000,
+        "revoked_at": null
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "valid-member-issue",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "issue",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "purpose": "member"
+          },
+          "code": {
+            "id": "issued-member",
+            "secret": "issued-member-secret"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "purpose": "member",
+          "cookie": null,
+          "code_id": "issued-member",
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [
+          "issued-member"
+        ],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-admin-issue-by-member",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "issue",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "purpose": "admin"
+          },
+          "code": {
+            "id": "issued-admin",
+            "secret": "issued-admin-secret"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "purpose_role",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-admin-issue-by-admin",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "issue",
+          "user_id": "user_anni_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "purpose": "admin"
+          },
+          "code": {
+            "id": "issued-admin",
+            "secret": "issued-admin-secret"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "purpose": "admin",
+          "cookie": null,
+          "code_id": "issued-admin",
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [
+          "issued-admin"
+        ],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-member-issue-by-admin",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "issue",
+          "user_id": "user_anni_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "purpose": "member"
+          },
+          "code": {
+            "id": "issued-member-by-admin",
+            "secret": "issued-member-by-admin-secret"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "purpose": "member",
+          "cookie": null,
+          "code_id": "issued-member-by-admin",
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [
+          "issued-member-by-admin"
+        ],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-member-exchange-http",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-valid"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "purpose": "member",
+          "cookie": "miese_member_session=session-new-1-token; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800",
+          "code_id": "member-valid",
+          "session_id": "session-new-1"
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used",
+          "member-valid"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [
+          "session-new-1"
+        ],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-admin-exchange-https",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_anni_1234",
+          "now": 1500,
+          "https": true,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "admin-code-valid"
+          },
+          "session": {
+            "id": "admin-session-new",
+            "token": "admin-session-new-token",
+            "csrf_token": "admin-session-new-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "purpose": "admin",
+          "cookie": "__Host-miese_admin_session=admin-session-new-token; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800; Secure",
+          "code_id": "admin-valid",
+          "session_id": "admin-session-new"
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "admin-valid",
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [
+          "admin-session-new"
+        ],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-exchange-wellformed-wrong-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "wrong-but-wellformed-code"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "wrong_code",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-exchange-expired-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-expired"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "expired_code",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-exchange-just-before-expiry",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1499,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-boundary"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "purpose": "member",
+          "cookie": "miese_member_session=session-new-1-token; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800",
+          "code_id": "member-boundary",
+          "session_id": "session-new-1"
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-boundary",
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [
+          "session-new-1"
+        ],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-exchange-at-expiry",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-boundary"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "expired_code",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-exchange-used-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-used"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "used_code",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-exchange-revoked-code",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-revoked"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "revoked_code",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-exchange-origin",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": false,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-valid"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "origin",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-admin-exchange-after-role-downgrade",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_anni_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": "member",
+          "request": {
+            "code": "admin-code-valid"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "purpose_role",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "member"
+        }
+      }
+    },
+    {
+      "name": "invalid-exchange-commit-failure",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": false,
+          "role_override": null,
+          "request": {
+            "code": "member-code-valid"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 503,
+          "reason": "commit_failed",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "stateful-exchange-replay",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-valid"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        },
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-valid"
+          },
+          "session": {
+            "id": "session-new-1",
+            "token": "session-new-1-token",
+            "csrf_token": "session-new-1-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "purpose": "member",
+          "cookie": "miese_member_session=session-new-1-token; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800",
+          "code_id": "member-valid",
+          "session_id": "session-new-1"
+        },
+        {
+          "status": 401,
+          "reason": "used_code",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used",
+          "member-valid"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [
+          "session-new-1"
+        ],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "concurrent-exchange-redemption",
+      "mode": "race",
+      "operations": [
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-valid"
+          },
+          "session": {
+            "id": "race-winner",
+            "token": "race-winner-token",
+            "csrf_token": "race-winner-csrf"
+          }
+        },
+        {
+          "action": "exchange",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "code": "member-code-valid"
+          },
+          "session": {
+            "id": "race-loser",
+            "token": "race-loser-token",
+            "csrf_token": "race-loser-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "purpose": "member",
+          "cookie": "miese_member_session=race-winner-token; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800",
+          "code_id": "member-valid",
+          "session_id": "race-winner"
+        },
+        {
+          "status": 409,
+          "reason": "redemption_race",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used",
+          "member-valid"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [
+          "race-winner"
+        ],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-member-logout-http",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "logout",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-valid",
+            "csrf": "csrf-member-valid"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 204,
+          "reason": "ok",
+          "purpose": "member",
+          "cookie": "miese_member_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
+          "code_id": null,
+          "session_id": "member-valid"
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked",
+          "member-valid"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-admin-logout-https",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "logout",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": true,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "admin-token-valid",
+            "csrf": "csrf-admin-valid"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 204,
+          "reason": "ok",
+          "purpose": "admin",
+          "cookie": "__Host-miese_admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0; Secure",
+          "code_id": null,
+          "session_id": "admin-valid"
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "admin-valid",
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-logout-wrong-csrf",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "logout",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-valid",
+            "csrf": "wrong-csrf"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "csrf",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-logout-missing-csrf",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "logout",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-valid",
+            "csrf": null
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "csrf",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-logout-origin",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "logout",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": false,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-valid",
+            "csrf": "csrf-member-valid"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "origin",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-logout-expired-session",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "logout",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-expired",
+            "csrf": "csrf-member-expired"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "session_rejected",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-authorize-expired-session",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "authorize",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-expired",
+            "access": "member"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "session_rejected",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-authorize-revoked-session",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "authorize",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-revoked",
+            "access": "member"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "session_rejected",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-admin-authorize-with-member-session",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "authorize",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-valid",
+            "access": "admin"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "purpose_role",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-admin-authorize-after-role-downgrade",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "authorize",
+          "user_id": "user_anni_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": "member",
+          "request": {
+            "token": "admin-token-valid",
+            "access": "admin"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "purpose_role",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "member"
+        }
+      }
+    },
+    {
+      "name": "invalid-authorize-origin",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "authorize",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": false,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-valid",
+            "access": "member"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "origin",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-member-authorize",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "authorize",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "member-token-valid",
+            "access": "member"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "purpose": "member",
+          "cookie": null,
+          "code_id": null,
+          "session_id": "member-valid"
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "valid-admin-authorize",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "authorize",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": true,
+          "role_override": null,
+          "request": {
+            "token": "admin-token-valid",
+            "access": "admin"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "purpose": "admin",
+          "cookie": null,
+          "code_id": null,
+          "session_id": "admin-valid"
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    },
+    {
+      "name": "invalid-logout-commit-failure",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "logout",
+          "user_id": "user_flo_1234",
+          "now": 1500,
+          "https": false,
+          "origin": true,
+          "commit_ok": false,
+          "role_override": null,
+          "request": {
+            "token": "member-token-valid",
+            "csrf": "csrf-member-valid"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 503,
+          "reason": "commit_failed",
+          "purpose": null,
+          "cookie": null,
+          "code_id": null,
+          "session_id": null
+        }
+      ],
+      "final": {
+        "redeemed_codes": [
+          "member-used"
+        ],
+        "revoked_sessions": [
+          "member-revoked"
+        ],
+        "issued_codes": [],
+        "created_sessions": [],
+        "roles": {
+          "user_flo_1234": "member",
+          "user_anni_1234": "admin"
+        }
+      }
+    }
+  ]
+}

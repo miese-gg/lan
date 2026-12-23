@@ -43,6 +43,8 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `registration-v1.json` | Invite-registration request structure, NIP-49/Unicode examples, sensitive encodings, and invalid fields |
 | `recovery-v1.json` | Backup-fetch and lost-key replacement request structure, recovery codes, new-key material, and invalid fields |
 | `recovery-state-v1.json` | Wrong codes, user/kind binding, expiry, replay, races, NIP-98 failure, duplicate keys, and final state mutations |
+| `browser-auth-v1.json` | Browser-code issue/exchange structure, purpose values, session responses, and invalid fields |
+| `browser-auth-state-v1.json` | Browser-code/session state, role changes, cookies, CSRF/Origin, replay/races, logout, and commit atomicity |
 
 Structural schema vectors do not prove cryptographic correctness, cross-field semantic
 validation, archive safety, or release sequencing. Those receive separate vector families and
@@ -60,9 +62,13 @@ uv run python tools/generate_nip98_vectors.py
 uv run python tools/generate_registration_vectors.py
 uv run python tools/generate_recovery_vectors.py
 uv run python tools/generate_recovery_state_vectors.py
+uv run python tools/generate_browser_auth_vectors.py
+uv run python tools/generate_browser_auth_state_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
 uv run python tools/validate_registration_vectors.py
 uv run python tools/validate_recovery_vectors.py
 uv run python tools/validate_recovery_state.py
+uv run python tools/validate_browser_auth_vectors.py
+uv run python tools/validate_browser_auth_state.py
 ```
