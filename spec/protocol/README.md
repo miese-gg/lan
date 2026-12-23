@@ -39,7 +39,7 @@ protocol/
 
 Current contracts cover public hub discovery, invite registration and current identity, backup
 recovery and lost-key replacement, browser login codes and sessions, resumable artifact
-uploads, strict NIP-98 authentication, release-manifest structure, cross-field release
+uploads and ranged downloads, strict NIP-98 authentication, release-manifest structure, cross-field release
 semantics, and release-manifest signing. Other directories are introduced with their
 corresponding contracts and tests rather than as empty placeholders.
 
@@ -71,6 +71,7 @@ uv run python tools/validate_browser_auth_vectors.py
 uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
+uv run python tools/validate_artifact_download_state.py
 ```
 
 To regenerate deterministic vectors after an intentional contract change:
@@ -85,6 +86,7 @@ uv run python tools/generate_browser_auth_vectors.py
 uv run python tools/generate_browser_auth_state_vectors.py
 uv run python tools/generate_upload_vectors.py
 uv run python tools/generate_artifact_upload_state_vectors.py
+uv run python tools/generate_artifact_download_state_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
 uv run python tools/validate_registration_vectors.py
@@ -94,6 +96,7 @@ uv run python tools/validate_browser_auth_vectors.py
 uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
+uv run python tools/validate_artifact_download_state.py
 ```
 
 ## Consumer workflow

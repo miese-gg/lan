@@ -5,7 +5,7 @@ info:
   version: 0.1.0-dev.0
   description: >-
     Initial development contract covering public discovery, invite-only registration,
-    account recovery, current identity, browser sessions, and artifact uploads. Desktop member endpoints use the miese strict NIP-98
+    account recovery, current identity, browser sessions, and artifact transfer. Desktop member endpoints use the miese strict NIP-98
     profile; browser endpoints use the session contract documented in later revisions.
 servers:
   - url: http://lanbox.local:8080
@@ -500,6 +500,84 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/UploadUnavailable"
+  /api/v1/artifacts/{sha256}:
+    get:
+      operationId: downloadArtifact
+      summary: Download a complete artifact or one byte range
+      description: >-
+        Returns immutable content-addressed bytes. Full downloads use 200; a valid
+        single range uses 206 with Content-Range. End positions are clamped to the
+        artifact size, and suffix ranges larger than the artifact return the entire
+        representation with 206. Malformed/multiple ranges use 400; unsatisfiable
+        ranges use 416 with Content-Range: bytes */size.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/ArtifactSha256"
+        - $ref: "#/components/parameters/Range"
+      responses:
+        "200":
+          description: Complete artifact representation
+          headers:
+            Content-Length:
+              schema:
+                type: integer
+                minimum: 1
+              example: 1000
+            Accept-Ranges:
+              schema:
+                type: string
+                enum: [bytes]
+              example: bytes
+            ETag:
+              schema:
+                type: string
+              example: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "abcdefgh"
+        "206":
+          description: One partial artifact range
+          headers:
+            Content-Length:
+              schema:
+                type: integer
+                minimum: 1
+              example: 3
+            Content-Range:
+              schema:
+                type: string
+              example: bytes 3-5/1000
+            Accept-Ranges:
+              schema:
+                type: string
+                enum: [bytes]
+              example: bytes
+            ETag:
+              schema:
+                type: string
+              example: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "def"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/ArtifactNotFound"
+        "416":
+          $ref: "#/components/responses/RangeNotSatisfiable"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ArtifactUnavailable"
 components:
   parameters:
     Origin:
@@ -528,6 +606,22 @@ components:
         type: integer
         minimum: 0
       example: 0
+    ArtifactSha256:
+      name: sha256
+      in: path
+      required: true
+      description: Lowercase content-addressed SHA-256 identifier
+      schema:
+        $ref: "#/components/schemas/Sha256"
+      example: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    Range:
+      name: Range
+      in: header
+      required: false
+      description: Optional single bytes=start-end, bytes=start-, or bytes=-suffix range; multiple ranges are rejected
+      schema:
+        type: string
+      example: bytes=3-5
   securitySchemes:
     MemberSessionCookie:
       type: apiKey
@@ -583,6 +677,36 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: registration_unavailable
+    ArtifactNotFound:
+      description: No artifact exists with the requested content hash
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: artifact_not_found
+    RangeNotSatisfiable:
+      description: Requested range is syntactically valid but cannot be satisfied by the artifact size
+      headers:
+        Content-Range:
+          description: Unsatisfied range and known artifact size
+          schema:
+            type: string
+          example: bytes */1000
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: range_not_satisfiable
+    ArtifactUnavailable:
+      description: Artifact bytes cannot be read; no partial response is fabricated
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: artifact_unavailable
     UploadDeclarationConflict:
       description: Declaration conflicts with an existing active upload session; durable progress is unchanged
       content:
