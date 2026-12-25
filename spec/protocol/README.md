@@ -6,10 +6,10 @@ This directory contains specifications, golden test vectors, and reproducible va
 tooling. It does not contain Go or Rust implementation libraries. The hub and client implement
 these contracts independently and prove compatible behaviour with the same vectors.
 
-The product design and rationale live in [`../../concept.md`](../../concept.md). This directory
-is normative for wire formats and signature behaviour; where a summary in the concept differs
-from a versioned contract here, the contract and its ADR/changelog must make the change
-explicit rather than silently diverging.
+The product concept is maintained outside this repository. This directory is normative for wire
+formats and signature behaviour; where a summary in the concept differs from a versioned
+contract here, the contract and its ADR/changelog must make the change explicit rather than
+silently diverging.
 
 ## Status
 
@@ -38,11 +38,11 @@ protocol/
 ```
 
 Current contracts cover public hub discovery, invite registration and current identity, backup
-recovery and lost-key replacement, browser login codes and sessions, resumable artifact
-uploads and ranged downloads, signed release publication, strict NIP-98 authentication,
-release-manifest structure, cross-field release
-semantics, and release-manifest signing. Other directories are introduced with their
-corresponding contracts and tests rather than as empty placeholders.
+recovery and lost-key replacement, browser login codes and sessions, resumable artifact uploads
+and ranged downloads, game creation and catalogue reads, signed release publication, strict
+NIP-98 authentication, release-manifest structure, cross-field release semantics, and
+release-manifest signing. Other directories are introduced with their corresponding contracts
+and tests rather than as empty placeholders.
 
 ## Contract rules
 
@@ -73,6 +73,8 @@ uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py
+uv run python tools/validate_game_vectors.py
+uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
 ```
@@ -90,6 +92,8 @@ uv run python tools/generate_browser_auth_state_vectors.py
 uv run python tools/generate_upload_vectors.py
 uv run python tools/generate_artifact_upload_state_vectors.py
 uv run python tools/generate_artifact_download_state_vectors.py
+uv run python tools/generate_game_vectors.py
+uv run python tools/generate_game_state_vectors.py
 uv run python tools/generate_release_publication_vectors.py
 uv run python tools/generate_release_publication_state_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
@@ -102,6 +106,8 @@ uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py
+uv run python tools/validate_game_vectors.py
+uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
 ```

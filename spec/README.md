@@ -60,18 +60,14 @@ uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py
+uv run python tools/validate_game_vectors.py
+uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
 ```
 
 See [`protocol/README.md`](./protocol/README.md) and
 [`protocol/COMPATIBILITY.md`](./protocol/COMPATIBILITY.md) for contract and versioning rules.
-
-## Related documents
-
-- [`../concept.md`](../concept.md) — current product concept and v1 scope
-- [`../vision.md`](../vision.md) — exploratory long-term vision
-- [`../manifesto.html`](../manifesto.html) — public-facing values and call to action
 
 This repository was previously rooted at `protocol/`. Existing contracts, vectors, tooling,
 and Git history were preserved during the move into this umbrella.

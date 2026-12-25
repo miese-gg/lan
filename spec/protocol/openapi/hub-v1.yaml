@@ -5,7 +5,7 @@ info:
   version: 0.1.0-dev.0
   description: >-
     Initial development contract covering public discovery, identity, browser sessions,
-    artifact transfer, and release publication. Desktop member endpoints use the miese strict NIP-98
+    artifact transfer, the game catalogue, and release publication. Desktop member endpoints use the miese strict NIP-98
     profile; browser endpoints use the session contract documented in later revisions.
 servers:
   - url: http://lanbox.local:8080
@@ -578,6 +578,162 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/ArtifactUnavailable"
+  /api/v1/games:
+    get:
+      operationId: listGames
+      summary: List the game catalogue
+      description: >-
+        Returns non-yanked games in ascending game_id order, including games without a
+        release. The reserved @miese-client game is never listed. Filters combine with
+        AND. See distribution/game-catalogue.md for matching and pagination rules.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameQuery"
+        - $ref: "#/components/parameters/GameTagFilter"
+        - $ref: "#/components/parameters/GameAfter"
+        - $ref: "#/components/parameters/GameLimit"
+      responses:
+        "200":
+          description: One catalogue page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameList"
+              example:
+                games:
+                  - game_id: quake-iii
+                    title: Quake III
+                    description_md: ioquake3 with the clan map pack.
+                    tags: [arena, shooter]
+                    owner:
+                      user_id: user_01J3MIESE7K2Q9F4
+                      nickname: flo
+                      active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                    created_at: "2026-12-22T17:00:00Z"
+                    yanked_at: null
+                    next_version_seq: 2
+                    latest_release:
+                      release_id: release_01J3RELEASE7K2Q
+                      version: lan-2026.3
+                      version_seq: 1
+                      published_at: "2026-12-23T12:00:00Z"
+                      targets:
+                        - os: linux
+                          arch: x86_64
+                          size: 1000
+                next_after: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+    post:
+      operationId: createGame
+      summary: Create a game owned by the authenticated user
+      description: >-
+        Any user with an active key may create a game. The owner is always the
+        authenticated user and is never taken from the body. A game_id is claimed
+        permanently. An exact retry by the owner returns the existing game. See
+        distribution/game-catalogue.md.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGameRequest"
+            example:
+              game_id: quake-iii
+              title: Quake III
+              description_md: ioquake3 with the clan map pack.
+              tags: [arena, shooter]
+      responses:
+        "201":
+          description: Game created without any release
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                next_version_seq: 1
+                latest_release: null
+        "200":
+          description: Exact retry by the owner; existing game returned in its current state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "409":
+          $ref: "#/components/responses/GameIdConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+  /api/v1/games/{game_id}:
+    get:
+      operationId: getGame
+      summary: Read one game, including a yanked game or @miese-client
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameId"
+      responses:
+        "200":
+          description: Current game state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                next_version_seq: 2
+                latest_release:
+                  release_id: release_01J3RELEASE7K2Q
+                  version: lan-2026.3
+                  version_seq: 1
+                  published_at: "2026-12-23T12:00:00Z"
+                  targets:
+                    - os: linux
+                      arch: x86_64
+                      size: 1000
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
   /api/v1/games/{game_id}/releases:
     post:
       operationId: publishGameRelease
@@ -717,6 +873,39 @@ components:
       schema:
         $ref: "#/components/schemas/GameId"
       example: quake-iii
+    GameQuery:
+      name: q
+      in: query
+      required: false
+      description: Case-insensitive literal substring matched against title and game_id
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+    GameTagFilter:
+      name: tag
+      in: query
+      required: false
+      description: Exact tag; may be given once
+      schema:
+        $ref: "#/components/schemas/GameTag"
+    GameAfter:
+      name: after
+      in: query
+      required: false
+      description: Return only game IDs strictly greater than this value; use next_after from the previous page
+      schema:
+        $ref: "#/components/schemas/GameSlug"
+    GameLimit:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of games in this page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
     ReleaseId:
       name: release_id
       in: path
@@ -789,6 +978,24 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: registration_unavailable
+    GameIdConflict:
+      description: >-
+        The game_id is already claimed by another user, by a yanked game, or by the
+        same owner with different metadata. The existing game is unchanged.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: game_id_conflict
+    GameUnavailable:
+      description: Catalogue state cannot be read or committed; no partial game is visible
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: game_unavailable
     GameNotFound:
       description: No game exists with the requested identifier
       content:
@@ -1366,13 +1573,167 @@ components:
           pattern: '^[^\s/]+/[^\s/]+$'
         status:
           const: complete
+    GameSlug:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+      description: Permanent user-chosen game identifier; excludes the reserved @miese-client
     GameId:
       anyOf:
-        - type: string
+        - $ref: "#/components/schemas/GameSlug"
+        - const: '@miese-client'
+    GameTag:
+      type: string
+      minLength: 1
+      maxLength: 32
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+    GameTitle:
+      type: string
+      minLength: 1
+      maxLength: 80
+      pattern: '^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?$'
+      description: Display title without control characters or surrounding whitespace; not unique
+    GameDescription:
+      type: string
+      maxLength: 65536
+      description: Untrusted Markdown source; may be empty
+    GameTags:
+      type: array
+      maxItems: 10
+      uniqueItems: true
+      items:
+        $ref: "#/components/schemas/GameTag"
+      description: Unordered set in requests; always sorted ascending in responses
+    CreateGameRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - game_id
+        - title
+        - description_md
+        - tags
+      properties:
+        game_id:
+          $ref: "#/components/schemas/GameSlug"
+        title:
+          $ref: "#/components/schemas/GameTitle"
+        description_md:
+          $ref: "#/components/schemas/GameDescription"
+        tags:
+          $ref: "#/components/schemas/GameTags"
+    GameOwner:
+      type: object
+      required:
+        - user_id
+        - nickname
+        - active_pubkey
+      properties:
+        user_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{8,64}$'
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        active_pubkey:
+          oneOf:
+            - $ref: "#/components/schemas/Pubkey"
+            - type: 'null'
+          description: Owner's current key, or null if revoked without replacement; not proof of who signed old releases
+    LatestRelease:
+      type: object
+      required:
+        - release_id
+        - version
+        - version_seq
+        - published_at
+        - targets
+      properties:
+        release_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{12,64}$'
+        version:
+          type: string
           minLength: 1
           maxLength: 64
-          pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
-        - const: '@miese-client'
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$'
+        version_seq:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        published_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        targets:
+          type: array
+          minItems: 1
+          description: Unsigned summary copied from the manifest artifacts, for display only
+          items:
+            type: object
+            required: [os, arch, size]
+            properties:
+              os:
+                type: string
+              arch:
+                type: string
+              size:
+                $ref: "#/components/schemas/ArtifactSize"
+    Game:
+      type: object
+      required:
+        - game_id
+        - title
+        - description_md
+        - tags
+        - owner
+        - created_at
+        - yanked_at
+        - next_version_seq
+        - latest_release
+      properties:
+        game_id:
+          $ref: "#/components/schemas/GameId"
+        title:
+          $ref: "#/components/schemas/GameTitle"
+        description_md:
+          $ref: "#/components/schemas/GameDescription"
+        tags:
+          $ref: "#/components/schemas/GameTags"
+        owner:
+          $ref: "#/components/schemas/GameOwner"
+        created_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        yanked_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+        next_version_seq:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          description: >-
+            Internal release counter for the next publication, filled in by the publishing
+            client; yanked releases still count. It is not the version name, which is
+            always chosen by the publisher.
+        latest_release:
+          oneOf:
+            - $ref: "#/components/schemas/LatestRelease"
+            - type: 'null'
+          description: Highest-sequence non-yanked release, or null
+    GameList:
+      type: object
+      required:
+        - games
+        - next_after
+      properties:
+        games:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/Game"
+        next_after:
+          oneOf:
+            - $ref: "#/components/schemas/GameSlug"
+            - type: 'null'
+          description: Last returned game_id when more results exist, otherwise null
     PublishReleaseRequest:
       type: object
       additionalProperties: false
