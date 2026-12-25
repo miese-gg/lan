@@ -1,0 +1,72 @@
+:root {
+  color-scheme: dark;
+  --bg: #03050a;
+  --screen: #070b15;
+  --side: #080d17;
+  --panel: #0a101d;
+  --bar: #0e1524;
+  --field: #050911;
+  --amber: #ffb000;
+  --amber-soft: #ffd074;
+  --amber-dim: #b88a35;
+  --on-amber: #1b0e00;
+  --line: #4a3200;
+  --cyan: #63d7ff;
+  --cyan-dim: #4fa3bd;
+  --ink: #ffe9bf;
+  --muted: #a8946f;
+  --green: #77e69a;
+  --red: #ff7b7b;
+  --hair: #24303f;
+  --small: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(100% 80% at 50% 0, #0b1423 0, var(--bg) 75%) fixed;
+  color: var(--ink);
+  font: 400 14px/1.45 ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Consolas, monospace;
+  font-variant-ligatures: none;
+}
+
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--on-amber);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
