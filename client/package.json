@@ -1,0 +1,31 @@
+{
+  "name": "miesegg-client",
+  "version": "0.1.0-dev.0",
+  "description": "miese.gg LAN desktop client",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "npm run protocol:check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run",
+    "protocol:types": "openapi-typescript protocol/hub-v1.yaml -o src/api/schema.d.ts",
+    "protocol:check": "node scripts/protocol.mjs check && openapi-typescript protocol/hub-v1.yaml -o src/api/schema.d.ts --check",
+    "protocol:update": "node scripts/protocol.mjs update"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@testing-library/svelte": "5.4.2",
+    "jsdom": "31.3.0",
+    "openapi-typescript": "7.13.0",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,2423 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: miese.gg Hub API
+  version: 0.1.0-dev.0
+  description: >-
+    Initial development contract covering public discovery, identity, browser sessions, admin codes,
+    artifact transfer, the game catalogue, and release publication. Desktop member endpoints use the miese strict NIP-98
+    profile; browser endpoints use the session contract documented in later revisions.
+servers:
+  - url: http://lanbox.local:8080
+    description: Default LAN development hub
+paths:
+  /api/meta:
+    get:
+      operationId: getHubMeta
+      summary: Read public hub and protocol discovery metadata
+      description: >-
+        Public endpoint used before authentication. Clients use canonical_public_url
+        as the exact origin in subsequent NIP-98 URL tags and server_time to diagnose
+        request-signing clock skew.
+      security: []
+      responses:
+        "200":
+          description: Hub metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubMeta"
+              example:
+                hub_version: 0.1.0-dev.0
+                protocol_versions:
+                  - "1.0"
+                canonical_public_url: http://lanbox.local:8080
+                server_time: "2026-12-22T18:00:00Z"
+                mumble_url: lanbox.local:64738
+        "503":
+          description: Hub is not ready to serve discovery metadata
+  /api/v1/auth/register:
+    post:
+      operationId: registerUser
+      summary: Register a new user with an invite and a client-generated key
+      description: >-
+        Registration uses the NIP-98 new-key exception: the request must be signed by
+        the key in pubkey even though that key is not yet an active user key. The
+        invite, ncryptsec backup, Mumble secret, and request-body hash are verified
+        before the account is committed. Voice failure does not roll back registration;
+        it produces voice_status=pending instead. See auth/registration.md for the full
+        flow, secrecy requirements, and non-enumerating error rules.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+            example:
+              invite_code: LAN-7K2Q-9F
+              pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+              nickname: flo
+              ncryptsec: ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p
+              mumble_secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterResponse"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                active_pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+                nickname: flo
+                role: member
+                voice_status: registered
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/RegistrationRejected"
+        "409":
+          $ref: "#/components/responses/RegistrationRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/RegistrationUnavailable"
+  /api/v1/auth/me:
+    get:
+      operationId: getCurrentIdentity
+      summary: Read the authenticated user's current identity
+      description: >-
+        Returns the stable user ID, currently active publishing key, nickname, and
+        role. The active key must be used for NIP-98; revoked or historical keys fail.
+      security:
+        - NIP98: []
+      responses:
+        "200":
+          description: Current authenticated identity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthIdentity"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                active_pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+                nickname: flo
+                role: member
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+  /api/v1/auth/recovery/fetch:
+    post:
+      operationId: fetchRecoveryBackup
+      summary: Fetch an encrypted key backup with a one-time recovery code
+      description: >-
+        Uses a fetch-backup recovery code instead of NIP-98, which cannot be created
+        before the key is recovered. The code is bound to a user and its kind, is
+        single-use and short-lived, and is redeemed atomically with the audit record.
+        Invalid nickname/code combinations receive the same generic response.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FetchRecoveryRequest"
+            example:
+              nickname: flo
+              recovery_code: recovery_fetch_7K2Q9F4X8M
+      responses:
+        "200":
+          description: Encrypted backup retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryBackup"
+              example:
+                ncryptsec: ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/RecoveryRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/RecoveryUnavailable"
+  /api/v1/auth/recovery/replace-key:
+    post:
+      operationId: replaceLostKey
+      summary: Replace a lost key with an admin-issued recovery code
+      description: >-
+        Requires both a replace-key recovery code and NIP-98 signed by the new key
+        using the key_replacement policy. The hub atomically revokes the old key,
+        activates the new key, replaces the ncryptsec backup, and records the recovery.
+        Stable user/game ownership is preserved; historical releases are not re-signed.
+        Mumble rotation is best-effort and voice_status=pending means it remains pending.
+        See auth/recovery.md for code binding, secrecy, and non-enumerating error rules.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplaceKeyRequest"
+            example:
+              recovery_code: recovery_replace_7K2Q9F4X8M
+              pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+              ncryptsec: ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p
+              mumble_secret: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Key replaced and account recovered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryResponse"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                active_pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+                nickname: flo
+                role: member
+                voice_status: pending
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/RecoveryRejected"
+        "409":
+          $ref: "#/components/responses/RecoveryRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/RecoveryUnavailable"
+  /api/v1/auth/browser-codes:
+    post:
+      operationId: issueBrowserLoginCode
+      summary: Issue a short-lived browser login code for the current user
+      description: >-
+        Desktop-only NIP-98 operation. Members may issue member codes; admins may
+        issue member or admin codes, subject to their current role. Codes are bound
+        to user and purpose, expire after five minutes, are single-use, and are shown
+        once. The hub stores only their hash. Omitting the body defaults to member.
+      security:
+        - NIP98: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrowserCodeRequest"
+            example:
+              purpose: member
+      responses:
+        "201":
+          description: Browser login code issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrowserCodeIssue"
+              example:
+                code: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+                purpose: member
+                expires_at: "2026-12-23T12:05:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/BrowserRequestRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/BrowserAuthUnavailable"
+  /api/v1/auth/browser/exchange:
+    post:
+      operationId: exchangeBrowserLoginCode
+      summary: Exchange a one-time browser code for an opaque session cookie
+      description: >-
+        Public browser bootstrap. The code determines user and purpose; no purpose is
+        accepted in the request. Requires an exact canonical Origin header, rate
+        limiting, and an atomic code/session transaction. The session token and CSRF
+        token are independent 32-byte secrets. Only their hashes are stored.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BrowserExchangeRequest"
+            example:
+              code: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      responses:
+        "200":
+          description: Browser session established
+          headers:
+            Set-Cookie:
+              description: >-
+                HTTP example. HTTPS uses __Host-miese_member_session and adds Secure;
+                admin purposes use the separate admin cookie name.
+              schema:
+                type: string
+              example: miese_member_session=<opaque>; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BrowserSession"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                active_pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
+                nickname: flo
+                role: member
+                purpose: member
+                session_expires_at: "2026-12-23T20:00:00Z"
+                csrf_token: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/BrowserAuthRejected"
+        "403":
+          $ref: "#/components/responses/BrowserRequestRejected"
+        "409":
+          $ref: "#/components/responses/BrowserAuthRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/BrowserAuthUnavailable"
+  /api/v1/auth/browser/logout:
+    post:
+      operationId: logoutBrowserSession
+      summary: Revoke the current browser session and expire its cookie
+      description: >-
+        Requires a valid member or admin browser session, matching CSRF token, and
+        exact canonical Origin. The session is revoked atomically and only the cookie
+        matching its purpose is expired. NIP-98 is not used for this browser operation.
+      security:
+        - MemberSessionCookie: []
+          CsrfToken: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/Origin"
+      responses:
+        "204":
+          description: Session revoked and purpose-matched cookie expired
+          headers:
+            Set-Cookie:
+              description: HTTP member example; HTTPS uses the __Host- prefix and Secure
+              schema:
+                type: string
+              example: miese_member_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0
+        "401":
+          $ref: "#/components/responses/BrowserAuthRejected"
+        "403":
+          $ref: "#/components/responses/BrowserRequestRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/BrowserAuthUnavailable"
+  /api/v1/admin/users:
+    get:
+      operationId: listUsers
+      summary: List users for administration
+      description: >-
+        Requires a current admin through desktop NIP-98 or an admin browser session.
+        Never returns key backups or other credentials. See auth/admin-codes.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/UserQuery"
+        - $ref: "#/components/parameters/UserAfter"
+        - $ref: "#/components/parameters/AdminLimit"
+      responses:
+        "200":
+          description: One page of users in ascending user_id order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserList"
+              example:
+                users:
+                  - user_id: user_01J3MIESE7K2Q9F4
+                    nickname: flo
+                    role: member
+                    active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                    created_at: "2026-12-22T17:00:00Z"
+                    last_seen_at: "2026-12-25T11:58:00Z"
+                next_after: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/invites:
+    get:
+      operationId: listInvites
+      summary: List invites, newest first
+      description: >-
+        Codes of open member invites are included for the kiosk display. Codes of admin
+        invites are never listed.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/InviteStatusFilter"
+        - $ref: "#/components/parameters/InviteAfter"
+        - $ref: "#/components/parameters/AdminLimit"
+      responses:
+        "200":
+          description: One page of invites
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteList"
+              example:
+                invites:
+                  - invite_id: invite_01J3INVITE8M4X
+                    role: admin
+                    status: open
+                    code: null
+                    created_by: user_01J3ADMIN7K2Q9F4
+                    created_at: "2026-12-25T12:00:00Z"
+                    expires_at: "2026-12-26T12:00:00Z"
+                    used_at: null
+                    used_by: null
+                    revoked_at: null
+                  - invite_id: invite_01J3INVITE7K2Q
+                    role: member
+                    status: open
+                    code: LAN-7K2Q-9F4X-8M
+                    created_by: user_01J3ADMIN7K2Q9F4
+                    created_at: "2026-12-25T12:00:00Z"
+                    expires_at: "2026-12-26T12:00:00Z"
+                    used_at: null
+                    used_by: null
+                    revoked_at: null
+                next_after: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+    post:
+      operationId: createInvite
+      summary: Create a single-use invite
+      description: >-
+        Member invites can be created from the desktop or the panel. An admin invite
+        requires desktop NIP-98; a panel request for one receives admin_desktop_required.
+        Creation is not idempotent.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/PanelOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInviteRequest"
+            example:
+              role: member
+              expires_in_seconds: 86400
+      responses:
+        "201":
+          description: Invite created; the only response that contains an admin invite code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedInvite"
+              example:
+                invite_id: invite_01J3INVITE7K2Q
+                role: member
+                status: open
+                code: LAN-7K2Q-9F4X-8M
+                created_by: user_01J3ADMIN7K2Q9F4
+                created_at: "2026-12-25T12:00:00Z"
+                expires_at: "2026-12-26T12:00:00Z"
+                used_at: null
+                used_by: null
+                revoked_at: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/invites/{invite_id}/revoke:
+    post:
+      operationId: revokeInvite
+      summary: Revoke an unused invite
+      description: Takes no request body. Repeating a revocation returns the same result.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/InviteId"
+        - $ref: "#/components/parameters/PanelOrigin"
+      responses:
+        "200":
+          description: Invite is revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+              example:
+                invite_id: invite_01J3INVITE7K2Q
+                role: member
+                status: revoked
+                code: null
+                created_by: user_01J3ADMIN7K2Q9F4
+                created_at: "2026-12-25T12:00:00Z"
+                expires_at: "2026-12-26T12:00:00Z"
+                used_at: null
+                used_by: null
+                revoked_at: "2026-12-25T13:00:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/InviteNotFound"
+        "409":
+          $ref: "#/components/responses/CodeAlreadyUsed"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/recovery-codes:
+    post:
+      operationId: createRecoveryCode
+      summary: Create a recovery code for a user
+      description: >-
+        Requires desktop NIP-98. A panel session receives admin_desktop_required. Revokes
+        every earlier unused recovery code of either kind for the same user in the same
+        transaction. The code is returned once and expires after 15 minutes.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRecoveryCodeRequest"
+            example:
+              user_id: user_01J3MIESE7K2Q9F4
+              kind: replace-key
+      responses:
+        "201":
+          description: Recovery code created; it cannot be shown again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedRecoveryCode"
+              example:
+                recovery_id: recovery_01J3RECOVER7K
+                user_id: user_01J3MIESE7K2Q9F4
+                nickname: flo
+                kind: replace-key
+                code: recovery_replace_7K2Q9F4X8MPA3TWZ
+                created_at: "2026-12-25T12:00:00Z"
+                expires_at: "2026-12-25T12:15:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/UserNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/recovery-codes/{recovery_id}/revoke:
+    post:
+      operationId: revokeRecoveryCode
+      summary: Revoke an unused recovery code
+      description: Takes no request body. Repeating a revocation returns the same result.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/RecoveryId"
+        - $ref: "#/components/parameters/PanelOrigin"
+      responses:
+        "200":
+          description: Recovery code is revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokedRecoveryCode"
+              example:
+                recovery_id: recovery_01J3RECOVER7K
+                user_id: user_01J3MIESE7K2Q9F4
+                kind: replace-key
+                revoked_at: "2026-12-25T12:05:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/RecoveryCodeNotFound"
+        "409":
+          $ref: "#/components/responses/CodeAlreadyUsed"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/artifact-uploads:
+    post:
+      operationId: createArtifactUpload
+      summary: Create or resume a resumable artifact upload
+      description: >-
+        Declares the expected content hash, size, filename, and MIME type. If the
+        content-addressed object already exists, returns complete without creating a
+        session. Repeating the same declaration returns the caller's existing active
+        session; conflicting declarations fail without replacing durable progress.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUploadRequest"
+            example:
+              expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+              expected_size: 1000
+              filename: quake3.zip
+              mime: application/zip
+      responses:
+        "201":
+          description: Upload session created or active session resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadStatus"
+              example:
+                upload_id: upload_01J3UPLOAD7K2Q9F4
+                status: receiving
+                offset: 0
+                expected_size: 1000
+                expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                expires_at: "2026-12-24T12:00:00Z"
+        "200":
+          description: Content-addressed artifact already exists or upload is complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadStatus"
+              example:
+                upload_id: upload_01J3UPLOAD7K2Q9F4
+                status: complete
+                offset: 1000
+                expected_size: 1000
+                expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                expires_at: "2026-12-24T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "409":
+          $ref: "#/components/responses/UploadDeclarationConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/UploadUnavailable"
+  /api/v1/artifact-uploads/{upload_id}:
+    get:
+      operationId: getArtifactUploadStatus
+      summary: Read the durable upload offset and status
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/UploadId"
+      responses:
+        "200":
+          description: Durable upload state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadStatus"
+              example:
+                upload_id: upload_01J3UPLOAD7K2Q9F4
+                status: receiving
+                offset: 512
+                expected_size: 1000
+                expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                expires_at: "2026-12-24T12:00:00Z"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/UploadNotFound"
+        "410":
+          $ref: "#/components/responses/UploadExpired"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/UploadUnavailable"
+    patch:
+      operationId: appendArtifactUploadChunk
+      summary: Append one raw chunk at the declared durable offset
+      description: >-
+        Upload-Offset must equal the session's durable offset. The raw request body is
+        hashed by strict NIP-98 and streamed to the temporary file. Empty chunks,
+        overlaps, gaps, declaration overflow, and chunks above the configured maximum
+        are rejected without changing durable bytes. Successful activity extends the
+        session expiry to 24 hours after the latest chunk.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/UploadId"
+        - $ref: "#/components/parameters/UploadOffset"
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+            example: "chunk-0"
+      responses:
+        "200":
+          description: Chunk committed and new durable offset returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadStatus"
+              example:
+                upload_id: upload_01J3UPLOAD7K2Q9F4
+                status: awaiting_completion
+                offset: 1000
+                expected_size: 1000
+                expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                expires_at: "2026-12-24T12:00:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/UploadNotFound"
+        "409":
+          $ref: "#/components/responses/UploadOffsetConflict"
+        "410":
+          $ref: "#/components/responses/UploadExpired"
+        "413":
+          $ref: "#/components/responses/UploadChunkTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/UploadUnavailable"
+    post:
+      operationId: completeArtifactUpload
+      summary: Verify and finalize a complete artifact upload
+      description: >-
+        Requires offset == expected_size. The hub verifies the complete SHA-256, then
+        atomically moves bytes to artifacts/<sha256>, deduplicates metadata, and marks
+        the session complete. Completion is idempotent. Hash mismatch fails the
+        session and removes temporary bytes; a transient commit failure preserves them
+        for retry.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/UploadId"
+      responses:
+        "200":
+          description: Artifact verified and complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artifact"
+              example:
+                sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                size: 1000
+                filename: quake3.zip
+                mime: application/zip
+                status: complete
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/UploadNotFound"
+        "409":
+          $ref: "#/components/responses/UploadIncomplete"
+        "410":
+          $ref: "#/components/responses/UploadExpired"
+        "422":
+          $ref: "#/components/responses/UploadHashMismatch"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/UploadUnavailable"
+  /api/v1/artifacts/{sha256}:
+    get:
+      operationId: downloadArtifact
+      summary: Download a complete artifact or one byte range
+      description: >-
+        Returns immutable content-addressed bytes. Full downloads use 200; a valid
+        single range uses 206 with Content-Range. End positions are clamped to the
+        artifact size, and suffix ranges larger than the artifact return the entire
+        representation with 206. Malformed/multiple ranges use 400; unsatisfiable
+        ranges use 416 with Content-Range: bytes */size.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/ArtifactSha256"
+        - $ref: "#/components/parameters/Range"
+      responses:
+        "200":
+          description: Complete artifact representation
+          headers:
+            Content-Length:
+              schema:
+                type: integer
+                minimum: 1
+              example: 1000
+            Accept-Ranges:
+              schema:
+                type: string
+                enum: [bytes]
+              example: bytes
+            ETag:
+              schema:
+                type: string
+              example: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "abcdefgh"
+        "206":
+          description: One partial artifact range
+          headers:
+            Content-Length:
+              schema:
+                type: integer
+                minimum: 1
+              example: 3
+            Content-Range:
+              schema:
+                type: string
+              example: bytes 3-5/1000
+            Accept-Ranges:
+              schema:
+                type: string
+                enum: [bytes]
+              example: bytes
+            ETag:
+              schema:
+                type: string
+              example: '"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: "def"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/ArtifactNotFound"
+        "416":
+          $ref: "#/components/responses/RangeNotSatisfiable"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ArtifactUnavailable"
+  /api/v1/games:
+    get:
+      operationId: listGames
+      summary: List the game catalogue
+      description: >-
+        Returns non-yanked games in ascending game_id order, including games without a
+        release. The reserved @miese-client game is never listed. Filters combine with
+        AND. See distribution/game-catalogue.md for matching and pagination rules.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameQuery"
+        - $ref: "#/components/parameters/GameTagFilter"
+        - $ref: "#/components/parameters/GameAfter"
+        - $ref: "#/components/parameters/GameLimit"
+      responses:
+        "200":
+          description: One catalogue page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameList"
+              example:
+                games:
+                  - game_id: quake-iii
+                    title: Quake III
+                    description_md: ioquake3 with the clan map pack.
+                    tags: [arena, shooter]
+                    owner:
+                      user_id: user_01J3MIESE7K2Q9F4
+                      nickname: flo
+                      active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                    created_at: "2026-12-22T17:00:00Z"
+                    yanked_at: null
+                    next_version_seq: 2
+                    latest_release:
+                      release_id: release_01J3RELEASE7K2Q
+                      version: lan-2026.3
+                      version_seq: 1
+                      published_at: "2026-12-23T12:00:00Z"
+                      targets:
+                        - os: linux
+                          arch: x86_64
+                          size: 1000
+                next_after: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+    post:
+      operationId: createGame
+      summary: Create a game owned by the authenticated user
+      description: >-
+        Any user with an active key may create a game. The owner is always the
+        authenticated user and is never taken from the body. A game_id is claimed
+        permanently. An exact retry by the owner returns the existing game. See
+        distribution/game-catalogue.md.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGameRequest"
+            example:
+              game_id: quake-iii
+              title: Quake III
+              description_md: ioquake3 with the clan map pack.
+              tags: [arena, shooter]
+      responses:
+        "201":
+          description: Game created without any release
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                next_version_seq: 1
+                latest_release: null
+        "200":
+          description: Exact retry by the owner; existing game returned in its current state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "409":
+          $ref: "#/components/responses/GameIdConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+  /api/v1/games/{game_id}:
+    get:
+      operationId: getGame
+      summary: Read one game, including a yanked game or @miese-client
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameId"
+      responses:
+        "200":
+          description: Current game state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                next_version_seq: 2
+                latest_release:
+                  release_id: release_01J3RELEASE7K2Q
+                  version: lan-2026.3
+                  version_seq: 1
+                  published_at: "2026-12-23T12:00:00Z"
+                  targets:
+                    - os: linux
+                      arch: x86_64
+                      size: 1000
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+  /api/v1/games/{game_id}/releases:
+    post:
+      operationId: publishGameRelease
+      summary: Finalize and publish a signed immutable release
+      description: >-
+        The request contains the exact RFC 8785 canonical manifest as a JSON string
+        plus its detached BIP-340 signature. NIP-98 and the release signature must use
+        the same active key, which must belong to the game's owner. The hub verifies
+        schema/semantic rules, canonical bytes, artifact hashes/sizes, and the next
+        version_seq in one transaction. Exact retries return the existing release.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishReleaseRequest"
+            example:
+              manifest_json: '{"artifacts":[{"arch":"x86_64","filename":"quake3","files":[{"executable":true,"path":"quake3","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"format":"raw","launch":{"args":[],"path":"quake3","working_dir":"."},"os":"linux","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"changelog_md":"initial LAN release","created_at":"2026-12-22T18:00:00Z","game_id":"quake-iii","manifest_version":1,"signer_pubkey":"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa","version":"lan-2026.3","version_seq":1}'
+              manifest_sig: f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a
+      responses:
+        "201":
+          description: Release published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+              example:
+                release_id: release_01J3RELEASE7K2Q
+                game_id: quake-iii
+                version: lan-2026.3
+                version_seq: 1
+                signer_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                published_at: "2026-12-23T12:00:00Z"
+                manifest_json: '{"artifacts":[{"arch":"x86_64","filename":"quake3","files":[{"executable":true,"path":"quake3","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"format":"raw","launch":{"args":[],"path":"quake3","working_dir":"."},"os":"linux","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"changelog_md":"initial LAN release","created_at":"2026-12-22T18:00:00Z","game_id":"quake-iii","manifest_version":1,"signer_pubkey":"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa","version":"lan-2026.3","version_seq":1}'
+                manifest_sig: f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a
+                yanked_at: null
+        "200":
+          description: Identical manifest was already published; existing release returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/ReleaseOwnershipRejected"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "409":
+          $ref: "#/components/responses/ReleaseConflict"
+        "422":
+          $ref: "#/components/responses/ReleaseInvalid"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ReleaseUnavailable"
+  /api/v1/releases/{release_id}:
+    get:
+      operationId: getGameRelease
+      summary: Read an immutable published or yanked release
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/ReleaseId"
+      responses:
+        "200":
+          description: Published or yanked release with its original canonical manifest and signature
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Release"
+              example:
+                release_id: release_01J3RELEASE7K2Q
+                game_id: quake-iii
+                version: lan-2026.3
+                version_seq: 1
+                signer_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                published_at: "2026-12-23T12:00:00Z"
+                manifest_json: '{"artifacts":[{"arch":"x86_64","filename":"quake3","files":[{"executable":true,"path":"quake3","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"format":"raw","launch":{"args":[],"path":"quake3","working_dir":"."},"os":"linux","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"changelog_md":"initial LAN release","created_at":"2026-12-22T18:00:00Z","game_id":"quake-iii","manifest_version":1,"signer_pubkey":"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa","version":"lan-2026.3","version_seq":1}'
+                manifest_sig: f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a
+                yanked_at: null
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/ReleaseNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/ReleaseUnavailable"
+components:
+  parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Exact browser Origin matching MIESE_PUBLIC_URL scheme, host, and port; null is rejected
+      schema:
+        type: string
+      example: http://lanbox.local:8080
+    InviteId:
+      name: invite_id
+      in: path
+      required: true
+      description: Opaque invite identifier; not the invite code
+      schema:
+        $ref: "#/components/schemas/AdminObjectId"
+      example: invite_01J3INVITE7K2Q
+    RecoveryId:
+      name: recovery_id
+      in: path
+      required: true
+      description: Opaque recovery-code identifier; not the code
+      schema:
+        $ref: "#/components/schemas/AdminObjectId"
+      example: recovery_01J3RECOVER7K
+    PanelOrigin:
+      name: Origin
+      in: header
+      required: false
+      description: >-
+        Required for browser-session requests and must equal the canonical hub origin;
+        not used for desktop NIP-98 requests.
+      schema:
+        type: string
+      example: http://lanbox.local:8080
+    UserQuery:
+      name: q
+      in: query
+      required: false
+      description: Literal nickname substring compared after NFC and case folding
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 32
+    UserAfter:
+      name: after
+      in: query
+      required: false
+      description: Return only user IDs strictly greater than this value
+      schema:
+        $ref: "#/components/schemas/UserId"
+    InviteStatusFilter:
+      name: status
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/InviteStatus"
+    InviteAfter:
+      name: after
+      in: query
+      required: false
+      description: Last invite ID of the previous page
+      schema:
+        $ref: "#/components/schemas/AdminObjectId"
+    AdminLimit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    UploadId:
+      name: upload_id
+      in: path
+      required: true
+      description: Opaque upload session identifier; only its owner may access it
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{12,64}$'
+      example: upload_01J3UPLOAD7K2Q9F4
+    UploadOffset:
+      name: Upload-Offset
+      in: header
+      required: true
+      description: Client-declared byte offset, which must equal the durable session offset
+      schema:
+        type: integer
+        minimum: 0
+      example: 0
+    ArtifactSha256:
+      name: sha256
+      in: path
+      required: true
+      description: Lowercase content-addressed SHA-256 identifier
+      schema:
+        $ref: "#/components/schemas/Sha256"
+      example: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    GameId:
+      name: game_id
+      in: path
+      required: true
+      description: Game slug or the reserved @miese-client identifier
+      schema:
+        $ref: "#/components/schemas/GameId"
+      example: quake-iii
+    GameQuery:
+      name: q
+      in: query
+      required: false
+      description: Case-insensitive literal substring matched against title and game_id
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+    GameTagFilter:
+      name: tag
+      in: query
+      required: false
+      description: Exact tag; may be given once
+      schema:
+        $ref: "#/components/schemas/GameTag"
+    GameAfter:
+      name: after
+      in: query
+      required: false
+      description: Return only game IDs strictly greater than this value; use next_after from the previous page
+      schema:
+        $ref: "#/components/schemas/GameSlug"
+    GameLimit:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of games in this page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    ReleaseId:
+      name: release_id
+      in: path
+      required: true
+      description: Opaque immutable release identifier
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{12,64}$'
+      example: release_01J3RELEASE7K2Q
+    Range:
+      name: Range
+      in: header
+      required: false
+      description: Optional single bytes=start-end, bytes=start-, or bytes=-suffix range; multiple ranges are rejected
+      schema:
+        type: string
+      example: bytes=3-5
+  securitySchemes:
+    MemberSessionCookie:
+      type: apiKey
+      in: cookie
+      name: miese_member_session
+      description: HTTP member cookie; under HTTPS the name is __Host-miese_member_session and Secure is required
+    AdminSessionCookie:
+      type: apiKey
+      in: cookie
+      name: miese_admin_session
+      description: HTTP admin cookie; under HTTPS the name is __Host-miese_admin_session and Secure is required
+    CsrfToken:
+      type: apiKey
+      in: header
+      name: X-Miese-CSRF
+      description: Per-session CSRF secret required for every cookie-authenticated mutation
+    NIP98:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: >-
+        Authorization: Nostr <standard-base64-kind-27235-event>. The miese strict
+        profile requires NIP-01 event verification, a 60-second timestamp window,
+        exact canonical URL/method binding, raw-body SHA-256, and replay protection.
+        See auth/nip98.md and schemas/nip98-event-v1.schema.json.
+  responses:
+    InvalidRequest:
+      description: >-
+        Malformed JSON or a request that fails public schema validation. No secret
+        values, validation details, or account state are returned.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: invalid_request
+    RegistrationRejected:
+      description: >-
+        Generic registration rejection. The response never identifies whether the
+        invite was invalid/expired/used, NIP-98 failed, or a nickname/pubkey uniqueness
+        check failed. 401 covers authentication/invite rejection; 409 covers conflicts.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: registration_rejected
+    RegistrationUnavailable:
+      description: Registration cannot be committed because the hub is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: registration_unavailable
+    AdminRejected:
+      description: Not a current admin, not allowed from the panel, or a failed panel CSRF/Origin check
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            role:
+              value:
+                error: admin_required
+            desktop:
+              value:
+                error: admin_desktop_required
+            browser:
+              value:
+                error: browser_request_rejected
+    UserNotFound:
+      description: No user has this ID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: user_not_found
+    InviteNotFound:
+      description: No invite has this ID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: invite_not_found
+    RecoveryCodeNotFound:
+      description: No recovery code has this ID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: recovery_code_not_found
+    CodeAlreadyUsed:
+      description: The code was already redeemed and cannot be revoked
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: code_already_used
+    AdminUnavailable:
+      description: Admin state cannot be read or committed; nothing partial is visible
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: admin_unavailable
+    GameIdConflict:
+      description: >-
+        The game_id is already claimed by another user, by a yanked game, or by the
+        same owner with different metadata. The existing game is unchanged.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: game_id_conflict
+    GameUnavailable:
+      description: Catalogue state cannot be read or committed; no partial game is visible
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: game_unavailable
+    GameNotFound:
+      description: No game exists with the requested identifier
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: game_not_found
+    ReleaseNotFound:
+      description: No release exists with the requested identifier
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: release_not_found
+    ReleaseOwnershipRejected:
+      description: NIP-98 signer does not match the manifest signer or is not authorized for the game owner
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: release_ownership_rejected
+    ReleaseConflict:
+      description: >-
+        Sequence, duplicate-version, path-game, yanked-game, or publication-race conflict.
+        expected_version_seq is included only when useful for recovery.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ReleaseConflictError"
+          examples:
+            sequence:
+              value:
+                error: release_sequence_conflict
+                expected_version_seq: 1
+            version:
+              value:
+                error: release_version_conflict
+            game_mismatch:
+              value:
+                error: release_game_mismatch
+            yanked_game:
+              value:
+                error: release_state_rejected
+    ReleaseInvalid:
+      description: Canonicalization, schema, semantic, signature, or artifact validation failure
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            noncanonical:
+              value:
+                error: release_noncanonical_manifest
+            manifest:
+              value:
+                error: release_manifest_invalid
+            signature:
+              value:
+                error: release_signature_invalid
+            artifacts_missing:
+              value:
+                error: release_artifacts_missing
+            artifacts_mismatch:
+              value:
+                error: release_artifacts_mismatch
+    ReleaseUnavailable:
+      description: Release publication cannot be committed; no partial release or sequence update is visible
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: release_unavailable
+    ArtifactNotFound:
+      description: No artifact exists with the requested content hash
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: artifact_not_found
+    RangeNotSatisfiable:
+      description: Requested range is syntactically valid but cannot be satisfied by the artifact size
+      headers:
+        Content-Range:
+          description: Unsatisfied range and known artifact size
+          schema:
+            type: string
+          example: bytes */1000
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: range_not_satisfiable
+    ArtifactUnavailable:
+      description: Artifact bytes cannot be read; no partial response is fabricated
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: artifact_unavailable
+    UploadDeclarationConflict:
+      description: Declaration conflicts with an existing active upload session; durable progress is unchanged
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_declaration_conflict
+    UploadOffsetConflict:
+      description: Client offset does not equal the durable offset; no bytes are appended
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UploadStatusError"
+          example:
+            error: upload_offset_mismatch
+            upload_id: upload_01J3UPLOAD7K2Q9F4
+            offset: 512
+            expected_size: 1000
+    UploadIncomplete:
+      description: Completion was requested before offset equals expected_size
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UploadStatusError"
+          example:
+            error: upload_incomplete
+            upload_id: upload_01J3UPLOAD7K2Q9F4
+            offset: 512
+            expected_size: 1000
+    UploadHashMismatch:
+      description: Complete bytes do not match expected_sha256; temporary bytes are discarded and the session fails
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_hash_mismatch
+    UploadExpired:
+      description: Upload session expired; temporary bytes may be reclaimed and no artifact is created
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_expired
+    UploadNotFound:
+      description: Upload is unknown, expired beyond cleanup, or not owned by the authenticated user
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_not_found
+    UploadChunkTooLarge:
+      description: Chunk exceeds the configured maximum chunk size; durable progress is unchanged
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_chunk_too_large
+    UploadUnavailable:
+      description: Upload state cannot be committed; durable bytes are preserved for retry unless the upload is expired
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: upload_unavailable
+    BrowserAuthRejected:
+      description: >-
+        Generic browser-code/session rejection. Does not identify wrong, expired,
+        used, revoked, or wrong-purpose codes, session state, or redemption races.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: browser_auth_rejected
+    BrowserRequestRejected:
+      description: Generic Origin, CSRF, or browser-purpose authorization rejection
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: browser_request_rejected
+    BrowserAuthUnavailable:
+      description: Browser authentication state cannot be committed or read
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: browser_auth_unavailable
+    RecoveryRejected:
+      description: >-
+        Generic recovery rejection. The response never identifies whether the nickname
+        exists, a code was invalid/expired/used/wrong-kind, NIP-98 failed, or a
+        new-key/state conflict occurred. 401 covers rejection; 409 covers conflicts.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: recovery_rejected
+    RecoveryUnavailable:
+      description: Recovery cannot be completed because the hub is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: recovery_unavailable
+    AuthenticationRequired:
+      description: Generic NIP-98 authentication or active-key failure
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: authentication_required
+    RateLimited:
+      description: Too many authentication, registration, or recovery attempts
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema:
+            type: integer
+            minimum: 1
+          example: 30
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: rate_limited
+  schemas:
+    HubMeta:
+      type: object
+      required:
+        - hub_version
+        - protocol_versions
+        - canonical_public_url
+        - server_time
+        - mumble_url
+      properties:
+        hub_version:
+          type: string
+          description: Independent hub implementation version
+          example: 0.1.0-dev.0
+        protocol_versions:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            pattern: '^[1-9][0-9]*\.(0|[1-9][0-9]*)$'
+          description: Supported wire versions as major.minor strings
+          example: "1.0"
+        canonical_public_url:
+          type: string
+          format: uri
+          pattern: '^https?://[^/]+(?:/.*)?$'
+          description: Canonical external origin, optionally with a deployment path prefix
+          example: http://lanbox.local:8080
+        server_time:
+          type: string
+          format: date-time
+          description: Current hub time for NIP-98 clock-skew diagnostics
+        mumble_url:
+          type: string
+          pattern: '^[^\s/]+:[0-9]{1,5}$'
+          description: Mumble host and port without a URL scheme
+          example: lanbox.local:64738
+    Pubkey:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+      description: 32-byte x-only secp256k1 public key as lowercase hex
+    Nickname:
+      type: string
+      minLength: 1
+      maxLength: 32
+      pattern: '^[^\s@/\\]+$'
+      description: >-
+        Display nickname without whitespace, @, slash, or backslash. The hub applies
+        NFC plus case-fold uniqueness while preserving the submitted display form.
+    NcryptsecValue:
+      type: string
+      minLength: 32
+      maxLength: 256
+      pattern: '^ncryptsec1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$'
+      description: NIP-49 encrypted private-key backup; full bech32/NIP-49 decoding is also required
+    Ncryptsec:
+      allOf:
+        - $ref: "#/components/schemas/NcryptsecValue"
+      writeOnly: true
+      description: Write-only NIP-49 backup for registration and key replacement
+    RecoveryCode:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{12,128}$'
+      writeOnly: true
+      description: Single-use recovery code whose kind and user binding are verified by the hub
+    MumbleSecret:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{43}$'
+      writeOnly: true
+      description: >-
+        Base64url-encoded 32-byte Mumble secret without padding. The all-zero example
+        is synthetic; clients must generate cryptographically random secrets.
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - invite_code
+        - pubkey
+        - nickname
+        - ncryptsec
+        - mumble_secret
+      properties:
+        invite_code:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{8,128}$'
+          writeOnly: true
+          description: Single-use, unexpired invite code
+        pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        ncryptsec:
+          $ref: "#/components/schemas/Ncryptsec"
+        mumble_secret:
+          $ref: "#/components/schemas/MumbleSecret"
+    FetchRecoveryRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - nickname
+        - recovery_code
+      properties:
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        recovery_code:
+          $ref: "#/components/schemas/RecoveryCode"
+    ReplaceKeyRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - recovery_code
+        - pubkey
+        - ncryptsec
+        - mumble_secret
+      properties:
+        recovery_code:
+          $ref: "#/components/schemas/RecoveryCode"
+        pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        ncryptsec:
+          $ref: "#/components/schemas/Ncryptsec"
+        mumble_secret:
+          $ref: "#/components/schemas/MumbleSecret"
+    AuthIdentity:
+      type: object
+      required:
+        - user_id
+        - active_pubkey
+        - nickname
+        - role
+      properties:
+        user_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{8,64}$'
+          description: Stable opaque user identifier; not a public key
+          example: user_01J3MIESE7K2Q9F4
+        active_pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        role:
+          type: string
+          enum: [member, admin]
+    AccountWithVoice:
+      allOf:
+        - $ref: "#/components/schemas/AuthIdentity"
+        - type: object
+          required:
+            - voice_status
+          properties:
+            voice_status:
+              type: string
+              enum: [registered, pending]
+              description: >-
+                registered means Mumble registration/rotation completed; pending means
+                the account operation succeeded and voice synchronization must be retried.
+    RegisterResponse:
+      $ref: "#/components/schemas/AccountWithVoice"
+    RecoveryResponse:
+      $ref: "#/components/schemas/AccountWithVoice"
+    RecoveryBackup:
+      type: object
+      required:
+        - ncryptsec
+      properties:
+        ncryptsec:
+          allOf:
+            - $ref: "#/components/schemas/NcryptsecValue"
+          readOnly: true
+          description: Stored encrypted backup returned only after one-time recovery-code redemption
+    UtcTimestamp:
+      type: string
+      format: date-time
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$'
+    BrowserPurpose:
+      type: string
+      enum: [member, admin]
+    BrowserCodeValue:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{43}$'
+      description: Base64url-encoded 32-byte secret without padding
+    BrowserCode:
+      allOf:
+        - $ref: "#/components/schemas/BrowserCodeValue"
+      writeOnly: true
+      description: One-time browser login code bound to a user and purpose
+    BrowserCodeRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        purpose:
+          $ref: "#/components/schemas/BrowserPurpose"
+          default: member
+    BrowserCodeIssue:
+      type: object
+      required:
+        - code
+        - purpose
+        - expires_at
+      properties:
+        code:
+          allOf:
+            - $ref: "#/components/schemas/BrowserCodeValue"
+          readOnly: true
+          description: Plaintext code returned once and never stored by the hub
+        purpose:
+          $ref: "#/components/schemas/BrowserPurpose"
+        expires_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+    BrowserExchangeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+      properties:
+        code:
+          $ref: "#/components/schemas/BrowserCode"
+    BrowserSession:
+      allOf:
+        - $ref: "#/components/schemas/AuthIdentity"
+        - type: object
+          required:
+            - purpose
+            - session_expires_at
+            - csrf_token
+          properties:
+            purpose:
+              $ref: "#/components/schemas/BrowserPurpose"
+            session_expires_at:
+              $ref: "#/components/schemas/UtcTimestamp"
+            csrf_token:
+              type: string
+              pattern: '^[A-Za-z0-9_-]{43}$'
+              readOnly: true
+              description: Independent CSRF secret; not the session token and never stored as plaintext
+    Sha256:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+      description: 32-byte SHA-256 digest as lowercase hex
+    ArtifactSize:
+      type: integer
+      minimum: 1
+      maximum: 9007199254740991
+    CreateUploadRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - expected_sha256
+        - expected_size
+        - filename
+        - mime
+      properties:
+        expected_sha256:
+          $ref: "#/components/schemas/Sha256"
+        expected_size:
+          $ref: "#/components/schemas/ArtifactSize"
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: '^[^\u0000-\u001f/\\]+$'
+        mime:
+          type: string
+          maxLength: 128
+          pattern: '^[^\s/]+/[^\s/]+$'
+    UploadStatus:
+      type: object
+      required:
+        - upload_id
+        - status
+        - offset
+        - expected_size
+        - expected_sha256
+        - expires_at
+      properties:
+        upload_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{12,64}$'
+        status:
+          type: string
+          enum: [receiving, awaiting_completion, complete, failed, expired]
+        offset:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        expected_size:
+          $ref: "#/components/schemas/ArtifactSize"
+        expected_sha256:
+          $ref: "#/components/schemas/Sha256"
+        expires_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+    UploadStatusError:
+      allOf:
+        - $ref: "#/components/schemas/ApiError"
+        - type: object
+          required:
+            - upload_id
+            - offset
+            - expected_size
+          properties:
+            upload_id:
+              type: string
+              pattern: '^[A-Za-z0-9_-]{12,64}$'
+            offset:
+              type: integer
+              minimum: 0
+            expected_size:
+              $ref: "#/components/schemas/ArtifactSize"
+    Artifact:
+      type: object
+      required:
+        - sha256
+        - size
+        - filename
+        - mime
+        - status
+      properties:
+        sha256:
+          $ref: "#/components/schemas/Sha256"
+        size:
+          $ref: "#/components/schemas/ArtifactSize"
+        filename:
+          type: string
+          minLength: 1
+          maxLength: 255
+          pattern: '^[^\u0000-\u001f/\\]+$'
+        mime:
+          type: string
+          maxLength: 128
+          pattern: '^[^\s/]+/[^\s/]+$'
+        status:
+          const: complete
+    UserId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{8,64}$'
+      description: Stable opaque user identifier; not a public key
+    UserRole:
+      type: string
+      enum: [member, admin]
+    AdminObjectId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{12,64}$'
+    AdminUser:
+      type: object
+      required:
+        - user_id
+        - nickname
+        - role
+        - active_pubkey
+        - created_at
+        - last_seen_at
+      properties:
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        role:
+          $ref: "#/components/schemas/UserRole"
+        active_pubkey:
+          oneOf:
+            - $ref: "#/components/schemas/Pubkey"
+            - type: 'null'
+          description: Current key, or null if revoked without replacement
+        created_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        last_seen_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+    AdminUserList:
+      type: object
+      required:
+        - users
+        - next_after
+      properties:
+        users:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/AdminUser"
+        next_after:
+          oneOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: 'null'
+    InviteStatus:
+      type: string
+      enum: [open, used, revoked, expired]
+    CreateInviteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - role
+      properties:
+        role:
+          $ref: "#/components/schemas/UserRole"
+        expires_in_seconds:
+          type: integer
+          minimum: 300
+          maximum: 604800
+          default: 86400
+    Invite:
+      type: object
+      required:
+        - invite_id
+        - role
+        - status
+        - code
+        - created_by
+        - created_at
+        - expires_at
+        - used_at
+        - used_by
+        - revoked_at
+      properties:
+        invite_id:
+          $ref: "#/components/schemas/AdminObjectId"
+        role:
+          $ref: "#/components/schemas/UserRole"
+        status:
+          $ref: "#/components/schemas/InviteStatus"
+        code:
+          type: [string, 'null']
+          pattern: '^[A-Za-z0-9_-]{8,128}$'
+          readOnly: true
+          description: Present only for an open member invite; otherwise null
+        created_by:
+          oneOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: 'null'
+          description: Creating admin, or null for a host command
+        created_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        expires_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        used_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+        used_by:
+          oneOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: 'null'
+        revoked_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+    ListedInvite:
+      allOf:
+        - $ref: "#/components/schemas/Invite"
+        - if:
+            properties:
+              role:
+                const: member
+              status:
+                const: open
+          then:
+            properties:
+              code:
+                type: string
+          else:
+            properties:
+              code:
+                type: 'null'
+    CreatedInvite:
+      allOf:
+        - $ref: "#/components/schemas/Invite"
+        - properties:
+            status:
+              const: open
+            code:
+              type: string
+              description: Always present at creation, including for an admin invite
+    InviteList:
+      type: object
+      required:
+        - invites
+        - next_after
+      properties:
+        invites:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/ListedInvite"
+        next_after:
+          oneOf:
+            - $ref: "#/components/schemas/AdminObjectId"
+            - type: 'null'
+    RecoveryKind:
+      type: string
+      enum: [fetch-backup, replace-key]
+    CreateRecoveryCodeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - user_id
+        - kind
+      properties:
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        kind:
+          $ref: "#/components/schemas/RecoveryKind"
+    CreatedRecoveryCode:
+      type: object
+      required:
+        - recovery_id
+        - user_id
+        - nickname
+        - kind
+        - code
+        - created_at
+        - expires_at
+      properties:
+        recovery_id:
+          $ref: "#/components/schemas/AdminObjectId"
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        kind:
+          $ref: "#/components/schemas/RecoveryKind"
+        code:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{16,128}$'
+          readOnly: true
+          description: Plaintext code returned once; only its hash is stored
+        created_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        expires_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+    RevokedRecoveryCode:
+      type: object
+      required:
+        - recovery_id
+        - user_id
+        - kind
+        - revoked_at
+      properties:
+        recovery_id:
+          $ref: "#/components/schemas/AdminObjectId"
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        kind:
+          $ref: "#/components/schemas/RecoveryKind"
+        revoked_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+    GameSlug:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+      description: Permanent user-chosen game identifier; excludes the reserved @miese-client
+    GameId:
+      anyOf:
+        - $ref: "#/components/schemas/GameSlug"
+        - const: '@miese-client'
+    GameTag:
+      type: string
+      minLength: 1
+      maxLength: 32
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+    GameTitle:
+      type: string
+      minLength: 1
+      maxLength: 80
+      pattern: '^[^\s\u0000-\u001f\u007f](?:[^\u0000-\u001f\u007f]*[^\s\u0000-\u001f\u007f])?$'
+      description: Display title without control characters or surrounding whitespace; not unique
+    GameDescription:
+      type: string
+      maxLength: 65536
+      description: Untrusted Markdown source; may be empty
+    GameTags:
+      type: array
+      maxItems: 10
+      uniqueItems: true
+      items:
+        $ref: "#/components/schemas/GameTag"
+      description: Unordered set in requests; always sorted ascending in responses
+    CreateGameRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - game_id
+        - title
+        - description_md
+        - tags
+      properties:
+        game_id:
+          $ref: "#/components/schemas/GameSlug"
+        title:
+          $ref: "#/components/schemas/GameTitle"
+        description_md:
+          $ref: "#/components/schemas/GameDescription"
+        tags:
+          $ref: "#/components/schemas/GameTags"
+    GameOwner:
+      type: object
+      required:
+        - user_id
+        - nickname
+        - active_pubkey
+      properties:
+        user_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{8,64}$'
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        active_pubkey:
+          oneOf:
+            - $ref: "#/components/schemas/Pubkey"
+            - type: 'null'
+          description: Owner's current key, or null if revoked without replacement; not proof of who signed old releases
+    LatestRelease:
+      type: object
+      required:
+        - release_id
+        - version
+        - version_seq
+        - published_at
+        - targets
+      properties:
+        release_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{12,64}$'
+        version:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$'
+        version_seq:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        published_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        targets:
+          type: array
+          minItems: 1
+          description: Unsigned summary copied from the manifest artifacts, for display only
+          items:
+            type: object
+            required: [os, arch, size]
+            properties:
+              os:
+                type: string
+              arch:
+                type: string
+              size:
+                $ref: "#/components/schemas/ArtifactSize"
+    Game:
+      type: object
+      required:
+        - game_id
+        - title
+        - description_md
+        - tags
+        - owner
+        - created_at
+        - yanked_at
+        - next_version_seq
+        - latest_release
+      properties:
+        game_id:
+          $ref: "#/components/schemas/GameId"
+        title:
+          $ref: "#/components/schemas/GameTitle"
+        description_md:
+          $ref: "#/components/schemas/GameDescription"
+        tags:
+          $ref: "#/components/schemas/GameTags"
+        owner:
+          $ref: "#/components/schemas/GameOwner"
+        created_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        yanked_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+        next_version_seq:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+          description: >-
+            Internal release counter for the next publication, filled in by the publishing
+            client; yanked releases still count. It is not the version name, which is
+            always chosen by the publisher.
+        latest_release:
+          oneOf:
+            - $ref: "#/components/schemas/LatestRelease"
+            - type: 'null'
+          description: Highest-sequence non-yanked release, or null
+    GameList:
+      type: object
+      required:
+        - games
+        - next_after
+      properties:
+        games:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/Game"
+        next_after:
+          oneOf:
+            - $ref: "#/components/schemas/GameSlug"
+            - type: 'null'
+          description: Last returned game_id when more results exist, otherwise null
+    PublishReleaseRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - manifest_json
+        - manifest_sig
+      properties:
+        manifest_json:
+          type: string
+          minLength: 2
+          maxLength: 16777216
+          description: Exact RFC 8785 canonical manifest JSON text, not a nested object
+        manifest_sig:
+          type: string
+          pattern: '^[0-9a-f]{128}$'
+          description: Detached 64-byte BIP-340 signature as lowercase hex
+    ReleaseConflictError:
+      allOf:
+        - $ref: "#/components/schemas/ApiError"
+        - type: object
+          properties:
+            expected_version_seq:
+              type: integer
+              minimum: 1
+              description: Next accepted sequence when the conflict is sequence-related
+    Release:
+      type: object
+      required:
+        - release_id
+        - game_id
+        - version
+        - version_seq
+        - signer_pubkey
+        - published_at
+        - manifest_json
+        - manifest_sig
+        - yanked_at
+      properties:
+        release_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{12,64}$'
+        game_id:
+          $ref: "#/components/schemas/GameId"
+        version:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: '^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$'
+        version_seq:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        signer_pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        published_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        manifest_json:
+          type: string
+          minLength: 2
+          maxLength: 16777216
+          readOnly: true
+          description: Original canonical manifest text stored immutably with the release
+        manifest_sig:
+          type: string
+          pattern: '^[0-9a-f]{128}$'
+          readOnly: true
+          description: Original detached signature; never rewritten during rotation or yanks
+        yanked_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+          description: Tombstone timestamp when yanked, otherwise null
+    ApiError:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Generic machine-readable error; no secret or account-state details
