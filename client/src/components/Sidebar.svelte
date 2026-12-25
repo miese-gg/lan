@@ -1,18 +1,20 @@
 <script lang="ts">
-  import type { AuthIdentity, InstalledGame, View } from "../frame";
+  import type { AuthIdentity, View } from "../frame";
+  import type { Library } from "../library.svelte";
 
   interface Props {
     user: AuthIdentity;
-    installed: InstalledGame[];
-    activeDownloads: number;
+    library: Library;
     view: View;
     onnavigate: (view: View) => void;
   }
-  let { user, installed, activeDownloads, view, onnavigate }: Props = $props();
+  let { user, library, view, onnavigate }: Props = $props();
+
+  const installed = $derived(library.installedGames);
 
   const links = $derived([
-    { view: "library" as const, icon: "▦", label: "Library", count: 0 },
-    { view: "downloads" as const, icon: "▼", label: "Downloads", count: activeDownloads },
+    { page: "library" as const, icon: "▦", label: "Library", count: 0 },
+    { page: "downloads" as const, icon: "▼", label: "Downloads", count: library.activeDownloads },
   ]);
 </script>
 
@@ -23,8 +25,8 @@
   </div>
 
   <nav aria-label="Main">
-    {#each links as link (link.view)}
-      <button aria-current={view === link.view ? "page" : undefined} onclick={() => onnavigate(link.view)}>
+    {#each links as link (link.page)}
+      <button class="link" aria-current={view.page === link.page ? "page" : undefined} onclick={() => onnavigate({ page: link.page })}>
         <span class="icon" aria-hidden="true">{link.icon}</span>
         <span class="label">{link.label}</span>
         {#if link.count > 0}
@@ -42,8 +44,14 @@
       <ul>
         {#each installed as game (game.gameId)}
           <li>
-            <span class="title">{game.title}</span>
-            {#if game.updateAvailable}<span class="update">update</span>{/if}
+            <button
+              class="game"
+              aria-current={view.page === "game" && view.gameId === game.gameId ? "page" : undefined}
+              onclick={() => onnavigate({ page: "game", gameId: game.gameId })}
+            >
+              <span class="title">{game.title}</span>
+              {#if library.hasUpdate(game.gameId)}<span class="update">update</span>{/if}
+            </button>
           </li>
         {/each}
       </ul>
@@ -94,7 +102,7 @@
     display: grid;
     gap: 4px;
   }
-  button {
+  .link {
     display: flex;
     align-items: center;
     gap: 9px;
@@ -105,11 +113,12 @@
     color: var(--muted);
     text-align: left;
   }
-  button:hover {
+  .link:hover,
+  .game:hover {
     background: rgb(255 176 0 / 6%);
     color: var(--amber-soft);
   }
-  button[aria-current="page"] {
+  .link[aria-current="page"] {
     border-color: var(--amber-soft);
     background: var(--amber);
     color: var(--on-amber);
@@ -138,15 +147,26 @@
   p,
   ul {
     margin: 0;
-    padding: 0 8px;
+    padding: 0;
     color: var(--muted);
     font-size: 13px;
     list-style: none;
   }
-  li {
+  p {
+    padding: 0 8px;
+  }
+  .game {
     display: flex;
     gap: 8px;
-    padding: 4px 0;
+    width: 100%;
+    padding: 5px 8px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .game[aria-current="page"] {
+    color: var(--amber-soft);
+    text-decoration: underline;
   }
   .title {
     min-width: 0;
@@ -169,7 +189,7 @@
     section {
       display: none;
     }
-    button {
+    .link {
       position: relative;
       justify-content: center;
       padding: 9px 4px;

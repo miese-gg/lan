@@ -1,13 +1,27 @@
 <script lang="ts">
-  import { shortKey, type FrameData } from "../frame";
+  import { shortKey } from "../format";
+  import type { Session } from "../frame";
+  import { scenarios, type Scenario } from "../sample";
 
-  let { data }: { data: FrameData } = $props();
+  interface Props {
+    session: Session;
+    activeDownloads: number;
+    scenario: Scenario;
+    onscenario: (scenario: Scenario) => void;
+  }
+  let { session, activeDownloads, scenario, onscenario }: Props = $props();
 </script>
 
 <footer>
-  <span>protocol <b>{data.hub.meta.protocol_versions.join(", ")}</b></span>
-  <span>identity <b>{data.user.nickname} / <span title={data.user.active_pubkey}>{shortKey(data.user.active_pubkey)}</span></b></span>
-  <span>downloads <b>{data.activeDownloads} active</b></span>
+  <span>protocol <b>{session.meta.protocol_versions.join(", ")}</b></span>
+  <span>identity <b>{session.user.nickname} / <span title={session.user.active_pubkey}>{shortKey(session.user.active_pubkey)}</span></b></span>
+  <span>downloads <b>{activeDownloads} active</b></span>
+  <label>
+    sample scenario
+    <select value={scenario} onchange={(event) => onscenario(event.currentTarget.value as Scenario)}>
+      {#each Object.entries(scenarios) as [value, label] (value)}<option {value}>{label}</option>{/each}
+    </select>
+  </label>
 </footer>
 
 <style>
@@ -20,6 +34,15 @@
     background: var(--bar);
     color: var(--amber-dim);
     font-size: var(--small);
+  }
+  label {
+    margin-left: auto;
+  }
+  select {
+    border: 1px solid var(--amber-dim);
+    background: var(--field);
+    color: var(--amber-soft);
+    font: inherit;
   }
   b {
     color: var(--amber-soft);

@@ -4,7 +4,8 @@ Desktop client for the miese.gg LAN hub, built with Svelte and TypeScript. The T
 will be added later.
 
 **Status:** early development. The interface runs in a browser with sample data. It does not create
-real keys, contact a hub, or install games.
+real keys, contact a hub, or install games. The "sample scenario" menu at the bottom shows special
+cases such as an offline hub or a failed download.
 
 ## Getting started
 
@@ -23,6 +24,15 @@ Then open <http://127.0.0.1:5173>.
 | `npm run check` | Check the protocol copy, generated types, and code |
 | `npm test` | Run the tests |
 | `npm run build` | Build into `dist/` |
+
+## Structure
+
+| Path | Content |
+|---|---|
+| `src/api/` | The hub interface that all screens use, and the generated types |
+| `src/library.svelte.ts` | Installed games, downloads, and game states |
+| `src/pages/`, `src/components/` | Screens and their parts |
+| `src/sample/` | Pretend hub, installer, and games |
 
 ## Protocol
 

@@ -1,0 +1,24 @@
+const OS_NAMES: Record<string, string> = { windows: "Windows", linux: "Linux", macos: "macOS" };
+
+export function formatSize(bytes: number): string {
+  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
+  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1e3))} kB`;
+}
+
+export function formatDate(timestamp: string): string {
+  return new Date(timestamp).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function formatPlatform(platform: { os: string; arch: string }): string {
+  return `${OS_NAMES[platform.os] ?? platform.os} ${platform.arch}`;
+}
+
+export function percent(received: number, size: number): number {
+  return size > 0 ? Math.min(100, Math.floor((received / size) * 100)) : 0;
+}
+
+/** Shortens a public key for display. Never use the result to compare keys. */
+export function shortKey(pubkey: string): string {
+  return `${pubkey.slice(0, 4)}…${pubkey.slice(-4)}`;
+}

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { FrameData } from "../frame";
+  import type { Session } from "../frame";
 
-  let { hub }: { hub: FrameData["hub"] } = $props();
+  let { hub }: { hub: Pick<Session, "online" | "meta"> } = $props();
 </script>
 
 <aside aria-labelledby="hub-heading">

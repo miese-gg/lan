@@ -70,3 +70,97 @@ button {
     transition: none !important;
   }
 }
+
+.btn {
+  padding: 7px 12px;
+  border: 1px solid var(--amber-dim);
+  background: transparent;
+  color: var(--amber);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.btn:hover,
+.btn.primary {
+  background: var(--amber);
+  color: var(--on-amber);
+}
+
+.btn.primary:hover {
+  background: var(--amber-soft);
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  color: var(--muted);
+  font-size: var(--small);
+  white-space: nowrap;
+}
+
+.badge.available {
+  color: var(--cyan);
+}
+
+.badge.installed {
+  color: var(--green);
+}
+
+.badge.update,
+.badge.downloading {
+  color: var(--amber);
+}
+
+.badge.withdrawn,
+.badge.failed {
+  color: var(--red);
+}
+
+.page-title {
+  margin: 0 0 18px;
+  padding-bottom: 13px;
+  border-bottom: 1px dashed var(--line);
+  outline: none;
+  color: var(--amber);
+  font-size: 25px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 18px rgb(255 176 0 / 25%);
+}
+
+.section-title {
+  margin: 24px 0 9px;
+  color: var(--amber);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+.notice {
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px dashed var(--amber-dim);
+  color: var(--ink);
+}
+
+.notice.error {
+  border-color: var(--red);
+}
+
+.notice p {
+  margin: 0 0 10px;
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+.plain-text {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
