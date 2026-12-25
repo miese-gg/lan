@@ -50,6 +50,15 @@ def main() -> None:
     for name in ("GameIdConflict", "GameUnavailable"):
         assert_valid("ApiError", example(components["responses"][name]), name)
 
+    # YAML and JSON escape backslashes differently, so the shared pattern can silently diverge.
+    manifest_schema = json.loads((ROOT / "schemas" / "release-manifest-v1.schema.json").read_text(encoding="utf-8"))
+    timestamp_pattern = components["schemas"]["UtcTimestamp"]["pattern"]
+    assert timestamp_pattern == manifest_schema["properties"]["created_at"]["pattern"], "UtcTimestamp pattern diverged"
+    for timestamp in ("2026-12-22T18:00:00Z", "2026-12-22T18:00:00.123Z"):
+        assert_valid("UtcTimestamp", timestamp, "UTC timestamp")
+    for timestamp in ("2026-12-22T18:00:00.Z", "2026-12-22T18:00:00\\x1Z", "2026-12-22T18:00:00+01:00"):
+        assert not validator_for("UtcTimestamp").is_valid(timestamp), timestamp
+
     vectors = json.loads((ROOT / "test-vectors" / "game-v1.json").read_text(encoding="utf-8"))
     validator = validator_for("CreateGameRequest")
     for case in vectors["cases"]:
