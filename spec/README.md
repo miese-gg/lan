@@ -57,6 +57,8 @@ uv run python tools/validate_recovery_vectors.py
 uv run python tools/validate_recovery_state.py
 uv run python tools/validate_browser_auth_vectors.py
 uv run python tools/validate_browser_auth_state.py
+uv run python tools/validate_admin_codes_vectors.py
+uv run python tools/validate_admin_codes_state.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py

@@ -5,7 +5,8 @@ This document supplements the normative operations and schemas in `openapi/hub-v
 - `POST /api/v1/auth/register`
 - `GET /api/v1/auth/me`
 
-Recovery and browser sessions are separate contracts.
+Recovery and browser sessions are separate contracts. Creating and revoking invites is defined in
+[admin-codes.md](./admin-codes.md).
 
 ## Registration request
 

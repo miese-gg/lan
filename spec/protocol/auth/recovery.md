@@ -10,7 +10,8 @@ separate contract.
 
 ## Recovery codes
 
-Admins issue two different kinds of short-lived, single-use recovery code:
+Admins issue two different kinds of short-lived, single-use recovery code, as defined in
+[admin-codes.md](./admin-codes.md):
 
 - `fetch-backup`: permits retrieval of the current encrypted backup when the user still knows
   its password.

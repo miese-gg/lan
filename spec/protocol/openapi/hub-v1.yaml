@@ -4,7 +4,7 @@ info:
   title: miese.gg Hub API
   version: 0.1.0-dev.0
   description: >-
-    Initial development contract covering public discovery, identity, browser sessions,
+    Initial development contract covering public discovery, identity, browser sessions, admin codes,
     artifact transfer, the game catalogue, and release publication. Desktop member endpoints use the miese strict NIP-98
     profile; browser endpoints use the session contract documented in later revisions.
 servers:
@@ -317,6 +317,278 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/BrowserAuthUnavailable"
+  /api/v1/admin/users:
+    get:
+      operationId: listUsers
+      summary: List users for administration
+      description: >-
+        Requires a current admin through desktop NIP-98 or an admin browser session.
+        Never returns key backups or other credentials. See auth/admin-codes.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/UserQuery"
+        - $ref: "#/components/parameters/UserAfter"
+        - $ref: "#/components/parameters/AdminLimit"
+      responses:
+        "200":
+          description: One page of users in ascending user_id order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserList"
+              example:
+                users:
+                  - user_id: user_01J3MIESE7K2Q9F4
+                    nickname: flo
+                    role: member
+                    active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                    created_at: "2026-12-22T17:00:00Z"
+                    last_seen_at: "2026-12-25T11:58:00Z"
+                next_after: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/invites:
+    get:
+      operationId: listInvites
+      summary: List invites, newest first
+      description: >-
+        Codes of open member invites are included for the kiosk display. Codes of admin
+        invites are never listed.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/InviteStatusFilter"
+        - $ref: "#/components/parameters/InviteAfter"
+        - $ref: "#/components/parameters/AdminLimit"
+      responses:
+        "200":
+          description: One page of invites
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteList"
+              example:
+                invites:
+                  - invite_id: invite_01J3INVITE8M4X
+                    role: admin
+                    status: open
+                    code: null
+                    created_by: user_01J3ADMIN7K2Q9F4
+                    created_at: "2026-12-25T12:00:00Z"
+                    expires_at: "2026-12-26T12:00:00Z"
+                    used_at: null
+                    used_by: null
+                    revoked_at: null
+                  - invite_id: invite_01J3INVITE7K2Q
+                    role: member
+                    status: open
+                    code: LAN-7K2Q-9F4X-8M
+                    created_by: user_01J3ADMIN7K2Q9F4
+                    created_at: "2026-12-25T12:00:00Z"
+                    expires_at: "2026-12-26T12:00:00Z"
+                    used_at: null
+                    used_by: null
+                    revoked_at: null
+                next_after: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+    post:
+      operationId: createInvite
+      summary: Create a single-use invite
+      description: >-
+        Member invites can be created from the desktop or the panel. An admin invite
+        requires desktop NIP-98; a panel request for one receives admin_desktop_required.
+        Creation is not idempotent.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/PanelOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInviteRequest"
+            example:
+              role: member
+              expires_in_seconds: 86400
+      responses:
+        "201":
+          description: Invite created; the only response that contains an admin invite code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedInvite"
+              example:
+                invite_id: invite_01J3INVITE7K2Q
+                role: member
+                status: open
+                code: LAN-7K2Q-9F4X-8M
+                created_by: user_01J3ADMIN7K2Q9F4
+                created_at: "2026-12-25T12:00:00Z"
+                expires_at: "2026-12-26T12:00:00Z"
+                used_at: null
+                used_by: null
+                revoked_at: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/invites/{invite_id}/revoke:
+    post:
+      operationId: revokeInvite
+      summary: Revoke an unused invite
+      description: Takes no request body. Repeating a revocation returns the same result.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/InviteId"
+        - $ref: "#/components/parameters/PanelOrigin"
+      responses:
+        "200":
+          description: Invite is revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+              example:
+                invite_id: invite_01J3INVITE7K2Q
+                role: member
+                status: revoked
+                code: null
+                created_by: user_01J3ADMIN7K2Q9F4
+                created_at: "2026-12-25T12:00:00Z"
+                expires_at: "2026-12-26T12:00:00Z"
+                used_at: null
+                used_by: null
+                revoked_at: "2026-12-25T13:00:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/InviteNotFound"
+        "409":
+          $ref: "#/components/responses/CodeAlreadyUsed"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/recovery-codes:
+    post:
+      operationId: createRecoveryCode
+      summary: Create a recovery code for a user
+      description: >-
+        Requires desktop NIP-98. A panel session receives admin_desktop_required. Revokes
+        every earlier unused recovery code of either kind for the same user in the same
+        transaction. The code is returned once and expires after 15 minutes.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRecoveryCodeRequest"
+            example:
+              user_id: user_01J3MIESE7K2Q9F4
+              kind: replace-key
+      responses:
+        "201":
+          description: Recovery code created; it cannot be shown again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedRecoveryCode"
+              example:
+                recovery_id: recovery_01J3RECOVER7K
+                user_id: user_01J3MIESE7K2Q9F4
+                nickname: flo
+                kind: replace-key
+                code: recovery_replace_7K2Q9F4X8MPA3TWZ
+                created_at: "2026-12-25T12:00:00Z"
+                expires_at: "2026-12-25T12:15:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/UserNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/recovery-codes/{recovery_id}/revoke:
+    post:
+      operationId: revokeRecoveryCode
+      summary: Revoke an unused recovery code
+      description: Takes no request body. Repeating a revocation returns the same result.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/RecoveryId"
+        - $ref: "#/components/parameters/PanelOrigin"
+      responses:
+        "200":
+          description: Recovery code is revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokedRecoveryCode"
+              example:
+                recovery_id: recovery_01J3RECOVER7K
+                user_id: user_01J3MIESE7K2Q9F4
+                kind: replace-key
+                revoked_at: "2026-12-25T12:05:00Z"
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/RecoveryCodeNotFound"
+        "409":
+          $ref: "#/components/responses/CodeAlreadyUsed"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
   /api/v1/artifact-uploads:
     post:
       operationId: createArtifactUpload
@@ -839,6 +1111,70 @@ components:
       schema:
         type: string
       example: http://lanbox.local:8080
+    InviteId:
+      name: invite_id
+      in: path
+      required: true
+      description: Opaque invite identifier; not the invite code
+      schema:
+        $ref: "#/components/schemas/AdminObjectId"
+      example: invite_01J3INVITE7K2Q
+    RecoveryId:
+      name: recovery_id
+      in: path
+      required: true
+      description: Opaque recovery-code identifier; not the code
+      schema:
+        $ref: "#/components/schemas/AdminObjectId"
+      example: recovery_01J3RECOVER7K
+    PanelOrigin:
+      name: Origin
+      in: header
+      required: false
+      description: >-
+        Required for browser-session requests and must equal the canonical hub origin;
+        not used for desktop NIP-98 requests.
+      schema:
+        type: string
+      example: http://lanbox.local:8080
+    UserQuery:
+      name: q
+      in: query
+      required: false
+      description: Literal nickname substring compared after NFC and case folding
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 32
+    UserAfter:
+      name: after
+      in: query
+      required: false
+      description: Return only user IDs strictly greater than this value
+      schema:
+        $ref: "#/components/schemas/UserId"
+    InviteStatusFilter:
+      name: status
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/InviteStatus"
+    InviteAfter:
+      name: after
+      in: query
+      required: false
+      description: Last invite ID of the previous page
+      schema:
+        $ref: "#/components/schemas/AdminObjectId"
+    AdminLimit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
     UploadId:
       name: upload_id
       in: path
@@ -978,6 +1314,62 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: registration_unavailable
+    AdminRejected:
+      description: Not a current admin, not allowed from the panel, or a failed panel CSRF/Origin check
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            role:
+              value:
+                error: admin_required
+            desktop:
+              value:
+                error: admin_desktop_required
+            browser:
+              value:
+                error: browser_request_rejected
+    UserNotFound:
+      description: No user has this ID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: user_not_found
+    InviteNotFound:
+      description: No invite has this ID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: invite_not_found
+    RecoveryCodeNotFound:
+      description: No recovery code has this ID
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: recovery_code_not_found
+    CodeAlreadyUsed:
+      description: The code was already redeemed and cannot be revoked
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: code_already_used
+    AdminUnavailable:
+      description: Admin state cannot be read or committed; nothing partial is visible
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: admin_unavailable
     GameIdConflict:
       description: >-
         The game_id is already claimed by another user, by a yanked game, or by the
@@ -1573,6 +1965,219 @@ components:
           pattern: '^[^\s/]+/[^\s/]+$'
         status:
           const: complete
+    UserId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{8,64}$'
+      description: Stable opaque user identifier; not a public key
+    UserRole:
+      type: string
+      enum: [member, admin]
+    AdminObjectId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{12,64}$'
+    AdminUser:
+      type: object
+      required:
+        - user_id
+        - nickname
+        - role
+        - active_pubkey
+        - created_at
+        - last_seen_at
+      properties:
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        role:
+          $ref: "#/components/schemas/UserRole"
+        active_pubkey:
+          oneOf:
+            - $ref: "#/components/schemas/Pubkey"
+            - type: 'null'
+          description: Current key, or null if revoked without replacement
+        created_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        last_seen_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+    AdminUserList:
+      type: object
+      required:
+        - users
+        - next_after
+      properties:
+        users:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/AdminUser"
+        next_after:
+          oneOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: 'null'
+    InviteStatus:
+      type: string
+      enum: [open, used, revoked, expired]
+    CreateInviteRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - role
+      properties:
+        role:
+          $ref: "#/components/schemas/UserRole"
+        expires_in_seconds:
+          type: integer
+          minimum: 300
+          maximum: 604800
+          default: 86400
+    Invite:
+      type: object
+      required:
+        - invite_id
+        - role
+        - status
+        - code
+        - created_by
+        - created_at
+        - expires_at
+        - used_at
+        - used_by
+        - revoked_at
+      properties:
+        invite_id:
+          $ref: "#/components/schemas/AdminObjectId"
+        role:
+          $ref: "#/components/schemas/UserRole"
+        status:
+          $ref: "#/components/schemas/InviteStatus"
+        code:
+          type: [string, 'null']
+          pattern: '^[A-Za-z0-9_-]{8,128}$'
+          readOnly: true
+          description: Present only for an open member invite; otherwise null
+        created_by:
+          oneOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: 'null'
+          description: Creating admin, or null for a host command
+        created_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        expires_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        used_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+        used_by:
+          oneOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: 'null'
+        revoked_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+    ListedInvite:
+      allOf:
+        - $ref: "#/components/schemas/Invite"
+        - if:
+            properties:
+              role:
+                const: member
+              status:
+                const: open
+          then:
+            properties:
+              code:
+                type: string
+          else:
+            properties:
+              code:
+                type: 'null'
+    CreatedInvite:
+      allOf:
+        - $ref: "#/components/schemas/Invite"
+        - properties:
+            status:
+              const: open
+            code:
+              type: string
+              description: Always present at creation, including for an admin invite
+    InviteList:
+      type: object
+      required:
+        - invites
+        - next_after
+      properties:
+        invites:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/ListedInvite"
+        next_after:
+          oneOf:
+            - $ref: "#/components/schemas/AdminObjectId"
+            - type: 'null'
+    RecoveryKind:
+      type: string
+      enum: [fetch-backup, replace-key]
+    CreateRecoveryCodeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - user_id
+        - kind
+      properties:
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        kind:
+          $ref: "#/components/schemas/RecoveryKind"
+    CreatedRecoveryCode:
+      type: object
+      required:
+        - recovery_id
+        - user_id
+        - nickname
+        - kind
+        - code
+        - created_at
+        - expires_at
+      properties:
+        recovery_id:
+          $ref: "#/components/schemas/AdminObjectId"
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        nickname:
+          $ref: "#/components/schemas/Nickname"
+        kind:
+          $ref: "#/components/schemas/RecoveryKind"
+        code:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{16,128}$'
+          readOnly: true
+          description: Plaintext code returned once; only its hash is stored
+        created_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        expires_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+    RevokedRecoveryCode:
+      type: object
+      required:
+        - recovery_id
+        - user_id
+        - kind
+        - revoked_at
+      properties:
+        recovery_id:
+          $ref: "#/components/schemas/AdminObjectId"
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        kind:
+          $ref: "#/components/schemas/RecoveryKind"
+        revoked_at:
+          $ref: "#/components/schemas/UtcTimestamp"
     GameSlug:
       type: string
       minLength: 1

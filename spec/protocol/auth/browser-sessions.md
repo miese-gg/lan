@@ -66,8 +66,11 @@ HTTPS cookies additionally have `Secure`. Plain HTTP cookies must not use `Secur
 `__Host-` prefix, because that prefix requires a secure origin. The kiosk must not rely on
 localhost exceptions.
 
-Member sessions can authenticate member browser surfaces. Admin APIs require an admin session
-and a current admin role; a member session never substitutes for one. If both cookies exist, a
+Member sessions can authenticate member browser surfaces. In the browser, admin APIs require an
+admin session and a current admin role; a member session never substitutes for one. Desktop
+clients call admin APIs with NIP-98 and a current admin role instead. Some admin operations are
+desktop-only because the panel can run on an unattended kiosk; see
+[admin-codes.md](./admin-codes.md). If both cookies exist, a
 valid admin session takes precedence for admin-only operations and browser WebSocket selection.
 Role/revocation state is checked on every request, not only at login.
 
