@@ -1,213 +1,123 @@
 <script lang="ts">
+  import { initials } from "../format";
   import type { AuthIdentity, View } from "../frame";
   import type { Library } from "../library.svelte";
+  import { scenarios, type Scenario } from "../sample";
 
   interface Props {
     user: AuthIdentity;
     library: Library;
     view: View;
+    scenario: Scenario;
     onnavigate: (view: View) => void;
+    onscenario: (scenario: Scenario) => void;
   }
-  let { user, library, view, onnavigate }: Props = $props();
+  let { user, library, view, scenario, onnavigate, onscenario }: Props = $props();
 
-  const installed = $derived(library.installedGames);
-
-  const links = $derived([
-    { page: "library" as const, icon: "▦", label: "Library", count: 0 },
-    { page: "downloads" as const, icon: "▼", label: "Downloads", count: library.activeDownloads },
-  ]);
+  // A game page belongs to the library.
+  const current = $derived(view.page === "game" ? "library" : view.page);
 </script>
 
 <aside>
-  <div class="user">
-    <div class="avatar" aria-hidden="true">{Array.from(user.nickname).slice(0, 2).join("").toUpperCase()}</div>
-    <div class="who"><b>{user.nickname}</b><small>{user.role}</small></div>
-  </div>
-
   <nav aria-label="Main">
-    {#each links as link (link.page)}
-      <button class="link" aria-current={view.page === link.page ? "page" : undefined} onclick={() => onnavigate({ page: link.page })}>
-        <span class="icon" aria-hidden="true">{link.icon}</span>
-        <span class="label">{link.label}</span>
-        {#if link.count > 0}
-          <span class="count">{link.count}<span class="visually-hidden"> active</span></span>
-        {/if}
-      </button>
-    {/each}
+    <button aria-current={current === "library" ? "page" : undefined} onclick={() => onnavigate({ page: "library" })}>Library</button>
+    <button aria-current={current === "downloads" ? "page" : undefined} onclick={() => onnavigate({ page: "downloads" })}>
+      Downloads
+      {#if library.activeDownloads > 0}<span class="info">{library.activeDownloads}<span class="visually-hidden"> running</span></span>{/if}
+    </button>
   </nav>
-
-  <section aria-labelledby="installed-heading">
-    <h2 id="installed-heading">Installed</h2>
-    {#if installed.length === 0}
-      <p>No games yet</p>
-    {:else}
-      <ul>
-        {#each installed as game (game.gameId)}
-          <li>
-            <button
-              class="game"
-              aria-current={view.page === "game" && view.gameId === game.gameId ? "page" : undefined}
-              onclick={() => onnavigate({ page: "game", gameId: game.gameId })}
-            >
-              <span class="title">{game.title}</span>
-              {#if library.hasUpdate(game.gameId)}<span class="update">update</span>{/if}
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
+  <div class="bottom">
+    <label class="quiet">
+      Sample data
+      <select value={scenario} onchange={(event) => onscenario(event.currentTarget.value as Scenario)}>
+        {#each Object.entries(scenarios) as [value, label] (value)}<option {value}>{label}</option>{/each}
+      </select>
+    </label>
+    <div class="me"><span class="initials" aria-hidden="true">{initials(user.nickname)}</span><span>{user.nickname}</span></div>
+  </div>
 </aside>
 
 <style>
   aside {
-    min-height: 0;
-    padding: 18px 12px;
-    overflow: auto;
-    border-right: 1px solid var(--line);
-    background: var(--side);
-  }
-  .user {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
-    padding: 0 7px 18px;
-    border-bottom: 1px dashed var(--line);
-  }
-  .avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 37px;
-    height: 37px;
-    border: 1px solid var(--cyan-dim);
-    background: #07141c;
-    color: var(--cyan);
-  }
-  .who {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  b {
-    display: block;
-    color: var(--amber-soft);
-    font-weight: 400;
-  }
-  small {
-    color: var(--muted);
-    font-size: var(--small);
+    flex-direction: column;
+    min-height: 0;
+    padding: 20px 0 14px;
+    overflow: auto;
+    border-right: 1px solid var(--edge);
   }
   nav {
     display: grid;
-    gap: 4px;
+    gap: 2px;
   }
-  .link {
+  nav button {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 20px;
+    border: 0;
+    border-left: 4px solid transparent;
+    background: none;
+    color: var(--muted);
+    text-align: left;
+  }
+  nav button:hover {
+    color: var(--amber-soft);
+  }
+  nav button[aria-current="page"] {
+    border-color: var(--amber);
+    background: var(--raised);
+    color: var(--amber);
+  }
+  nav button:focus-visible {
+    outline-offset: -2px;
+  }
+  .bottom {
+    display: grid;
+    gap: 16px;
+    margin-top: auto;
+    padding: 20px 20px 0;
+  }
+  select {
+    width: 100%;
+    margin-top: 4px;
+    padding: 5px 6px;
+    border: 1px solid var(--edge);
+    background: var(--night);
+    color: var(--ink);
+  }
+  .me {
     display: flex;
     align-items: center;
-    gap: 9px;
-    width: 100%;
-    padding: 8px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--muted);
-    text-align: left;
-  }
-  .link:hover,
-  .game:hover {
-    background: rgb(255 176 0 / 6%);
-    color: var(--amber-soft);
-  }
-  .link[aria-current="page"] {
-    border-color: var(--amber-soft);
-    background: var(--amber);
-    color: var(--on-amber);
-  }
-  .icon {
-    width: 17px;
-    color: var(--cyan);
-  }
-  [aria-current="page"] .icon {
-    color: inherit;
-  }
-  .count {
-    margin-left: auto;
-    padding: 0 6px;
-    border: 1px solid currentColor;
-    font-size: var(--small);
-  }
-  h2 {
-    margin: 22px 8px 7px;
-    color: var(--amber-dim);
-    font-size: var(--small);
-    font-weight: 400;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-  }
-  p,
-  ul {
-    margin: 0;
-    padding: 0;
-    color: var(--muted);
-    font-size: 13px;
-    list-style: none;
-  }
-  p {
-    padding: 0 8px;
-  }
-  .game {
-    display: flex;
-    gap: 8px;
-    width: 100%;
-    padding: 5px 8px;
-    border: 0;
-    background: transparent;
-    text-align: left;
-  }
-  .game[aria-current="page"] {
-    color: var(--amber-soft);
-    text-decoration: underline;
-  }
-  .title {
-    min-width: 0;
+    gap: 10px;
     overflow-wrap: anywhere;
   }
-  .update {
-    margin-left: auto;
-    color: var(--amber);
+  .initials {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    color: var(--ink);
     font-size: var(--small);
+    text-shadow: none;
   }
   @media (max-width: 720px) {
     aside {
-      padding: 12px 6px;
+      flex-direction: row;
+      padding: 0;
+      border: 0;
+      border-bottom: 1px solid var(--edge);
     }
-    .user {
-      justify-content: center;
-      padding: 0 0 12px;
+    nav {
+      display: flex;
     }
-    .who,
-    section {
+    nav button {
+      gap: 8px;
+    }
+    .bottom {
+      margin: 0 0 0 auto;
+      padding: 4px 12px;
+    }
+    .me {
       display: none;
-    }
-    .link {
-      position: relative;
-      justify-content: center;
-      padding: 9px 4px;
-    }
-    .icon {
-      width: auto;
-    }
-    .count {
-      margin-left: 0;
-      padding: 0 3px;
-    }
-    /* Hidden visually only, so the button keeps its name for screen readers. */
-    .label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
     }
   }
 </style>

@@ -1,18 +1,19 @@
 <script lang="ts">
   import { describeError, releaseNotes, type Hub } from "../api/hub";
   import GameActions from "../components/GameActions.svelte";
-  import StateBadge from "../components/StateBadge.svelte";
-  import { formatDate, formatPlatform, formatSize, shortKey } from "../format";
-  import type { InstalledGame, Library } from "../library.svelte";
+  import GameNote from "../components/GameNote.svelte";
+  import { formatDate, formatPlatform, formatSize, initials, shortKey } from "../format";
+  import { offeredRelease, type InstalledGame, type Library } from "../library.svelte";
 
   interface Props {
     hub: Hub;
     library: Library;
     gameId: string;
     onback: () => void;
+    ontag: (tag: string) => void;
     onplay: (game: InstalledGame) => void;
   }
-  let { hub, library, gameId, onback, onplay }: Props = $props();
+  let { hub, library, gameId, onback, ontag, onplay }: Props = $props();
 
   let attempt = $state(0);
   const request = $derived.by(() => {
@@ -27,92 +28,116 @@
 </script>
 
 <button class="btn back" onclick={onback}>← Library</button>
-<h1 class="page-title" tabindex="-1" {@attach (heading: HTMLElement) => heading.focus()}>{title}</h1>
 
-{#await request}
-  <p class="notice" role="status">Loading game…</p>
-{:then game}
-  {#if game.yanked_at}
-    <p class="notice error">This game was withdrawn on {formatDate(game.yanked_at)}. New installs are not possible.</p>
-  {/if}
-  <div class="summary">
-    <p><StateBadge state={library.stateOf(game)} /></p>
-    <GameActions {library} {gameId} {game} {onplay} />
+<div class="hero">
+  <span class="initials" aria-hidden="true">{initials(title)}</span>
+  <div>
+    <h1 tabindex="-1" {@attach (heading: HTMLElement) => heading.focus()}>{title}</h1>
+    {#await request}
+      <p class="quiet" role="status">Loading game…</p>
+    {:then game}
+      <GameNote {library} {gameId} {game} />
+      <p class="plain-text about">{game.description_md || "No description."}</p>
+      <GameActions {library} {gameId} {game} {onplay} />
+    {:catch}
+      <GameNote {library} {gameId} />
+      <div class="about"><GameActions {library} {gameId} {onplay} /></div>
+    {/await}
   </div>
+</div>
 
-  <p class="plain-text">{game.description_md || "No description."}</p>
-
-  <h2 class="section-title">Details</h2>
-  <dl>
-    <dt>Published by</dt>
-    <dd>{game.owner.nickname} {#if game.owner.active_pubkey}<span class="quiet">(key {shortKey(game.owner.active_pubkey)})</span>{/if}</dd>
-    <dt>Game ID</dt>
-    <dd>{game.game_id}</dd>
-    {#if installed}
-      <dt>Installed version</dt>
-      <dd>{installed.version}</dd>
-    {/if}
-    {#if game.latest_release}
-      <dt>Latest version</dt>
-      <dd>{game.latest_release.version} <span class="quiet">from {formatDate(game.latest_release.published_at)}</span></dd>
-      <dt>Available for</dt>
-      <dd>
-        {#each game.latest_release.targets as target (`${target.os}/${target.arch}`)}
-          <div>{formatPlatform(target)} <span class="quiet">{formatSize(target.size)}</span></div>
-        {/each}
-      </dd>
-    {/if}
-    {#if game.tags.length > 0}
-      <dt>Tags</dt>
-      <dd>{game.tags.map((tag) => `#${tag}`).join(" ")}</dd>
-    {/if}
-  </dl>
-
-  {#if game.latest_release}
-    <h2 class="section-title">What's new in {game.latest_release.version}</h2>
-    {#await hub.getRelease(game.latest_release.release_id)}
+{#await request then game}
+  {const release = $derived(offeredRelease(game))}
+  {#if release}
+    <h2 class="label">What's new in {release.version}</h2>
+    {#await hub.getRelease(release.release_id)}
       <p role="status">Loading release notes…</p>
     {:then loaded}
       <p class="plain-text">{releaseNotes(loaded) || "No release notes."}</p>
     {:catch}
       <p>The release notes couldn't be loaded.</p>
     {/await}
-  {:else}
-    <p class="notice">There is no release to install yet.</p>
   {/if}
+
+  <h2 class="label">Details</h2>
+  <dl>
+    <dt>Published by</dt>
+    <dd>{game.owner.nickname} {#if game.owner.active_pubkey}<span class="quiet">(key {shortKey(game.owner.active_pubkey)})</span>{/if}</dd>
+    {#if installed}
+      <dt>Installed</dt>
+      <dd>{installed.version}</dd>
+    {/if}
+    {#if release}
+      <dt>{game.selected_release ? "Chosen by an admin" : "Newest"}</dt>
+      <dd>{release.version} <span class="quiet">from {formatDate(release.published_at)}</span></dd>
+      <dt>Available for</dt>
+      <dd>
+        {#each release.targets as target (`${target.os}/${target.arch}`)}
+          <div>{formatPlatform(target)} <span class="quiet">{formatSize(target.size)}</span></div>
+        {/each}
+      </dd>
+    {/if}
+    {#if game.tags.length > 0}
+      <dt>Tags</dt>
+      <dd class="tags">
+        {#each game.tags as tag (tag)}<button class="open" onclick={() => ontag(tag)}><span class="visually-hidden">Show games tagged </span>#{tag}</button>{/each}
+      </dd>
+    {/if}
+  </dl>
 {:catch error}
   <div class="notice error" role="alert">
     <p>{describeError(error)}</p>
     {#if installed}<p>Version {installed.version} is installed and still works.</p>{/if}
     <button class="btn" onclick={() => attempt++}>Try again</button>
   </div>
-  <GameActions {library} {gameId} {onplay} />
 {/await}
 
 <style>
   .back {
-    margin-bottom: 16px;
-  }
-  .summary {
     margin-bottom: 20px;
   }
-  .summary p {
-    margin: 0 0 12px;
+  .hero {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .hero .initials {
+    width: 72px;
+    height: 72px;
+    font-size: var(--title);
+  }
+  .about {
+    margin: 12px 0 18px;
+  }
+  .label {
+    margin: 28px 0 10px;
   }
   dl {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 6px 20px;
-    margin: 0;
   }
   dt {
     color: var(--muted);
   }
   dd {
-    margin: 0;
     overflow-wrap: anywhere;
   }
-  .quiet {
-    color: var(--muted);
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .tags button {
+    color: var(--amber-soft);
+  }
+  @media (max-width: 720px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .hero .initials {
+      display: none;
+    }
   }
 </style>

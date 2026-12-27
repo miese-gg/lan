@@ -1,4 +1,5 @@
 import { mount } from "svelte";
+import "@fontsource-variable/jetbrains-mono";
 import App from "./App.svelte";
 
 const target = document.getElementById("app");

@@ -28,23 +28,46 @@ export interface Installer {
   play(game: InstalledGame): Promise<void>;
 }
 
-export type GameState = "no-release" | "withdrawn" | "unsupported" | "available" | "downloading" | "update" | "installed";
+/** "switch" means that another version is required before playing. */
+export type GameState = "no-release" | "withdrawn" | "unsupported" | "available" | "downloading" | "update" | "switch" | "installed";
 
-export function targetFor(game: Game, platform: Platform) {
-  return game.latest_release?.targets.find((target) => target.os === platform.os && target.arch === platform.arch);
+export interface Decision {
+  state: GameState;
+  /** The release that clients should offer, even if this computer can't use it. */
+  offered: Game["latest_release"];
+  /** Why the game or the installed version was withdrawn. */
+  withdrawn?: string;
+  /** Installing the offered release would go back to an older version. */
+  older: boolean;
 }
 
-/** Only `version_seq` decides what is newer. Version names are free text. */
-export function gameState(game: Game, platform: Platform, installed?: InstalledGame, transfer?: Transfer): GameState {
-  if (transfer?.state === "running") return "downloading";
+export function offeredRelease(game: Game) {
+  return game.selected_release ?? game.latest_release;
+}
+
+export function targetFor(game: Game, platform: Platform) {
+  return offeredRelease(game)?.targets.find((target) => target.os === platform.os && target.arch === platform.arch);
+}
+
+/**
+ * Follows distribution/release-control.md in the spec. Only `version_seq` decides what is newer;
+ * version names are free text.
+ */
+export function decide(game: Game, platform: Platform, installed?: InstalledGame, transfer?: Transfer): Decision {
+  const offered = offeredRelease(game);
   const target = targetFor(game, platform);
-  if (installed) {
-    const newer = (game.latest_release?.version_seq ?? 0) > installed.versionSeq;
-    return newer && target && !game.yanked_at ? "update" : "installed";
-  }
-  if (game.yanked_at) return "withdrawn";
-  if (!game.latest_release) return "no-release";
-  return target ? "available" : "unsupported";
+  const result = (state: GameState, withdrawn?: string | null): Decision => ({
+    state: transfer?.state === "running" ? "downloading" : state,
+    offered,
+    ...(withdrawn && { withdrawn }),
+    older: offered !== null && installed !== undefined && offered.version_seq < installed.versionSeq,
+  });
+  if (game.yanked_at) return result(installed ? "installed" : "withdrawn", game.yank_reason);
+  if (!installed) return result(!offered ? "no-release" : target ? "available" : "unsupported");
+  const withdrawn = game.yanked_releases.find((release) => release.version_seq === installed.versionSeq)?.yank_reason;
+  if (!offered || !target || offered.version_seq === installed.versionSeq) return result("installed", withdrawn);
+  if (game.version_rule === "required") return result("switch", withdrawn);
+  return result(offered.version_seq > installed.versionSeq || withdrawn ? "update" : "installed", withdrawn);
 }
 
 /** Installed games, transfers, and the latest hub information about games seen so far. */
@@ -73,13 +96,8 @@ export class Library {
     return this.transfers.find((transfer) => transfer.gameId === gameId);
   }
 
-  stateOf(game: Game): GameState {
-    return gameState(game, this.platform, this.installed[game.game_id], this.transferFor(game.game_id));
-  }
-
-  hasUpdate(gameId: string): boolean {
-    const game = this.known[gameId];
-    return game !== undefined && this.stateOf(game) === "update";
+  decide(game: Game): Decision {
+    return decide(game, this.platform, this.installed[game.game_id], this.transferFor(game.game_id));
   }
 
   remember(games: Game[]): void {
@@ -93,10 +111,9 @@ export class Library {
   }
 
   async install(game: Game): Promise<void> {
-    const release = game.latest_release;
+    const release = offeredRelease(game);
     const target = targetFor(game, this.platform);
-    const state = this.stateOf(game);
-    if (!release || !target || (state !== "available" && state !== "update")) return;
+    if (!release || !target || !["available", "update", "switch"].includes(this.decide(game).state)) return;
 
     const started: Transfer = {
       gameId: game.game_id,

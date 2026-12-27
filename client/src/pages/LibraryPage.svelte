@@ -1,7 +1,7 @@
 <script lang="ts">
   import { describeError, type Game, type Hub } from "../api/hub";
-  import GameActions from "../components/GameActions.svelte";
-  import GameCard from "../components/GameCard.svelte";
+  import GameRow from "../components/GameRow.svelte";
+  import GameTile from "../components/GameTile.svelte";
   import type { InstalledGame, Library } from "../library.svelte";
 
   interface Props {
@@ -20,6 +20,14 @@
   let latestRequest = 0;
 
   const filtered = $derived(filter.q.trim() !== "" || filter.tag !== "");
+  // A search shows only matches. Otherwise every installed game is shown, also withdrawn ones,
+  // which the hub no longer lists.
+  const tiles = $derived(
+    filtered && status !== "failed"
+      ? library.installedGames.filter((installed) => games.some((game) => game.game_id === installed.gameId))
+      : library.installedGames,
+  );
+  const others = $derived(status === "failed" ? [] : games.filter((game) => !library.installed[game.game_id]));
 
   async function load(q: string, tag: string, after?: string) {
     const request = ++latestRequest;
@@ -47,95 +55,91 @@
   });
 </script>
 
-<h1 class="page-title">Game library</h1>
-
-<div class="filters">
-  <input type="search" placeholder="Search games" aria-label="Search games" maxlength="64" bind:value={filter.q} />
+<header>
+  <h1>Library</h1>
   {#if filter.tag}
     <button class="btn" onclick={() => (filter.tag = "")}>#{filter.tag} <span aria-hidden="true">✕</span><span class="visually-hidden">remove filter</span></button>
   {/if}
-</div>
+  <input type="search" placeholder="Search games" aria-label="Search games" maxlength="64" bind:value={filter.q} />
+</header>
 
 {#if status === "failed"}
   <div class="notice error" role="alert">
     <p>{problem}</p>
-    {#if library.installedGames.length > 0}<p>You can still play the games installed on this computer.</p>{/if}
+    {#if tiles.length > 0}<p>You can still play the games installed on this computer.</p>{/if}
     <button class="btn" onclick={() => load(filter.q.trim(), filter.tag)}>Try again</button>
   </div>
-  {#if library.installedGames.length > 0}
-    <h2 class="section-title">Installed on this computer</h2>
-    <ul class="installed">
-      {#each library.installedGames as game (game.gameId)}
-        <li>
-          <span>{game.title} <small>{game.version}</small></span>
-          <GameActions {library} gameId={game.gameId} {onplay} />
-        </li>
-      {/each}
-    </ul>
-  {/if}
-{:else if games.length > 0}
-  <div class="games" aria-busy={status === "loading"}>
-    {#each games as game (game.game_id)}
-      <GameCard {game} {library} {onopen} {onplay} ontag={(tag) => (filter.tag = tag)} />
+{/if}
+
+{#if tiles.length > 0}
+  <h2 class="visually-hidden">Installed on this computer</h2>
+  <div class="tiles">
+    {#each tiles as installed (installed.gameId)}
+      <!-- Without the hub, older information must not keep anyone from playing. -->
+      <GameTile {installed} game={status === "failed" ? undefined : library.known[installed.gameId]} {library} {onopen} {onplay} />
     {/each}
   </div>
-  {#if nextAfter}
-    <button class="btn more" disabled={status === "loading"} onclick={() => load(filter.q.trim(), filter.tag, nextAfter ?? undefined)}>
-      Show more games
-    </button>
-  {/if}
-{:else if status === "loading"}
-  <p class="notice" role="status">Loading games…</p>
-{:else if filtered}
-  <div class="notice" role="status">
-    <p>No games match your search.</p>
-    <button class="btn" onclick={() => (filter = { q: "", tag: "" })}>Show all games</button>
+{/if}
+
+{#if others.length > 0}
+  <h2 class="label">{tiles.length > 0 ? "More on this hub" : "On this hub"}</h2>
+  <div class="rows" aria-busy={status === "loading"}>
+    {#each others as game (game.game_id)}<GameRow {game} {library} {onopen} {onplay} />{/each}
   </div>
-{:else}
-  <p class="notice" role="status">Nobody has published a game on this hub yet.</p>
+{/if}
+
+{#if status === "ready" && nextAfter}
+  <button class="btn more" onclick={() => load(filter.q.trim(), filter.tag, nextAfter ?? undefined)}>Show more games</button>
+{:else if status === "loading" && games.length === 0}
+  <p class="notice" role="status">Loading games…</p>
+{:else if status === "ready" && games.length === 0}
+  {#if filtered}
+    <div class="notice" role="status">
+      <p>No games match your search.</p>
+      <button class="btn" onclick={() => (filter = { q: "", tag: "" })}>Show all games</button>
+    </div>
+  {:else}
+    <p class="notice" role="status">Nobody has published a game on this hub yet.</p>
+  {/if}
 {/if}
 
 <style>
-  .filters {
+  header {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 16px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  h1 {
+    margin-right: auto;
   }
   input {
-    width: min(340px, 100%);
-    padding: 8px 10px;
-    border: 1px solid var(--amber-dim);
-    background: var(--field);
+    width: min(260px, 100%);
+    padding: 8px 12px;
+    border: 1px solid var(--edge);
+    background: var(--night);
   }
   input::placeholder {
     color: var(--muted);
     opacity: 1;
   }
-  .games {
+  .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 12px;
+  }
+  .notice {
+    margin-bottom: 24px;
+  }
+  .label {
+    margin: 28px 0 10px;
+  }
+  .tiles + .notice {
+    margin-top: 28px;
   }
   .more {
     display: block;
     margin: 18px auto 0;
-  }
-  .installed {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--hair);
-  }
-  small {
-    color: var(--muted);
-    font-size: 13px;
   }
 </style>

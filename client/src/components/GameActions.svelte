@@ -14,31 +14,47 @@
 
   const installed = $derived(library.installed[gameId]);
   const transfer = $derived(library.transferFor(gameId));
-  const state = $derived(game ? library.stateOf(game) : undefined);
+  const decision = $derived(game ? library.decide(game) : undefined);
+  const status = $derived(decision?.state);
   const title = $derived(game?.title ?? installed?.title ?? gameId);
+  const installLabel = $derived(
+    transfer?.state === "failed" ? "Try again" : status === "update" ? "Update" : status === "switch" ? "Switch version" : "Install",
+  );
+  let confirming = $state(false);
+
+  function install() {
+    if (!game) return;
+    if (decision?.older && !confirming) {
+      confirming = true;
+      return;
+    }
+    confirming = false;
+    void library.install(game);
+  }
 </script>
 
-{#if transfer?.state === "failed"}
-  <p class="failed" role="alert">
-    The download failed.{installed ? ` Version ${installed.version} still works.` : ""}
-  </p>
-{/if}
 {#if transfer?.state === "running"}
   <ProgressBar {transfer} />
+{:else if confirming}
+  <div class="confirm" role="alert">
+    <p>{decision?.offered?.version} is older than your version. Saved games may not work with it.</p>
+    <div class="actions">
+      <button class="btn main" onclick={install}>Continue</button>
+      <button class="btn" onclick={() => (confirming = false)}>Cancel</button>
+    </div>
+  </div>
+{:else}
+  <div class="actions">
+    {#if status === "available" || status === "update" || status === "switch"}
+      <button class={["btn", { main: installed }]} onclick={install}>{installLabel} <span class="visually-hidden">{title}</span></button>
+    {/if}
+    {#if installed && status !== "switch"}
+      <button class={["btn", { main: status !== "update" && !decision?.withdrawn }]} onclick={() => onplay(installed)}>
+        Play{decision?.withdrawn ? " anyway" : ""} <span class="visually-hidden">{title}</span>
+      </button>
+    {/if}
+  </div>
 {/if}
-<div class="actions">
-  {#if game && (state === "available" || state === "update")}
-    <button class="btn primary" onclick={() => library.install(game)}>
-      {transfer?.state === "failed" ? "Try again" : state === "update" ? "Update" : "Install"}
-      <span class="visually-hidden">{title}</span>
-    </button>
-  {/if}
-  {#if installed && state !== "downloading"}
-    <button class={["btn", { primary: state !== "update" }]} onclick={() => onplay(installed)}>
-      Play <span class="visually-hidden">{title}</span>
-    </button>
-  {/if}
-</div>
 
 <style>
   .actions {
@@ -46,9 +62,8 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .failed {
-    margin: 0 0 8px;
-    color: var(--red);
-    font-size: 13px;
+  .confirm {
+    display: grid;
+    gap: 10px;
   }
 </style>

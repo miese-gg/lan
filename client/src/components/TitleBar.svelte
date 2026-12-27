@@ -1,61 +1,45 @@
 <script lang="ts">
-  import Clock from "./Clock.svelte";
+  import Logo from "./Logo.svelte";
 
-  let { hubOnline }: { hubOnline: boolean } = $props();
+  let { online, address }: { online: boolean; address: string } = $props();
 </script>
 
 <header>
-  <span class="brand"><span aria-hidden="true">▓</span> miese.gg</span>
-  <span class="extra">lan client</span>
-  <span class="sample">sample data</span>
-  <span class={["hub", { offline: !hubOnline }]}>
-    <i aria-hidden="true"></i>{hubOnline ? "hub connected" : "hub offline"}
-  </span>
-  <span class="extra"><Clock /></span>
+  <span class="logo"><Logo small /></span>
+  <b>miese.gg</b>
+  <span class={["hub", { online }]} title={address}><i aria-hidden="true"></i>{online ? "hub online" : "hub offline"}</span>
 </header>
 
 <style>
   header {
     display: flex;
     align-items: center;
-    gap: 18px;
-    padding: 7px 12px;
-    background: var(--amber);
+    gap: 12px;
+    height: 36px;
+    padding-left: 12px;
+    background: repeating-linear-gradient(rgb(27 14 0 / 10%) 0 1px, transparent 1px 3px), var(--amber);
     color: var(--on-amber);
     font-size: var(--small);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     white-space: nowrap;
+    user-select: none;
   }
-  .brand {
-    font-weight: 800;
-    letter-spacing: 0.18em;
-  }
-  .sample {
-    padding: 0 7px;
-    background: var(--on-amber);
-    color: var(--amber-soft);
+  .logo {
+    height: 17px;
   }
   .hub {
     margin-left: auto;
+    padding-right: 14px;
   }
   i {
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     margin-right: 7px;
-    background: #005c2e;
+    border: 2px solid currentColor;
   }
-  .offline i {
-    background: transparent;
-    border: 2px solid #8a0000;
-  }
-  @media (max-width: 720px) {
-    header {
-      gap: 9px;
-    }
-    .extra {
-      display: none;
-    }
+  .online i {
+    background: currentColor;
   }
 </style>

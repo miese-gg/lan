@@ -70,6 +70,8 @@ export function createSample(scenario: Scenario, speed: { delay?: number; tick?:
   const empty = scenario === "empty";
   const installed = [
     { gameId: "miese-pack", title: "Miese Pack", version: "1.4.1", versionSeq: 16 },
+    { gameId: "hedgewars", title: "Hedgewars", version: "1.1.0-beta", versionSeq: 5 },
+    { gameId: "sauerbraten", title: "Sauerbraten", version: "2026-12", versionSeq: 3 },
     { gameId: "openarena", title: "OpenArena", version: "0.8.8-miese", versionSeq: 2 },
   ];
   return {

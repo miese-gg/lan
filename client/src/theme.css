@@ -1,24 +1,25 @@
 :root {
   color-scheme: dark;
-  --bg: #03050a;
-  --screen: #070b15;
-  --side: #080d17;
-  --panel: #0a101d;
-  --bar: #0e1524;
-  --field: #050911;
+  /* Surfaces, from back to front */
+  --night: #05080f;
+  --screen: #0a0f1a;
+  --raised: #111827;
+  --edge: #243044;
+  /* Text */
+  --ink: #ffe9bf;
+  --muted: #b09c78;
+  /* Amber: click here, or you are here. Cyan: information. Green: fine. Red: a problem. */
   --amber: #ffb000;
   --amber-soft: #ffd074;
-  --amber-dim: #b88a35;
   --on-amber: #1b0e00;
-  --line: #4a3200;
   --cyan: #63d7ff;
-  --cyan-dim: #4fa3bd;
-  --ink: #ffe9bf;
-  --muted: #a8946f;
   --green: #77e69a;
-  --red: #ff7b7b;
-  --hair: #24303f;
+  --red: #ff8080;
+  /* The only four text sizes */
   --small: 12px;
+  --text: 14px;
+  --lead: 18px;
+  --title: 26px;
 }
 
 * {
@@ -27,15 +28,38 @@
 
 body {
   margin: 0;
-  background: radial-gradient(100% 80% at 50% 0, #0b1423 0, var(--bg) 75%) fixed;
+  background: var(--screen);
   color: var(--ink);
-  font: 400 14px/1.45 ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Consolas, monospace;
+  font: 400 var(--text) / 1.5 "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
   font-variant-ligatures: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h1 {
+  outline: none;
+  font-size: var(--title);
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 button,
 input,
-textarea {
+select {
   color: inherit;
   font: inherit;
 }
@@ -54,6 +78,13 @@ button {
   color: var(--on-amber);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -64,103 +95,104 @@ button {
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-.btn {
-  padding: 7px 12px;
-  border: 1px solid var(--amber-dim);
-  background: transparent;
-  color: var(--amber);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.btn:hover,
-.btn.primary {
-  background: var(--amber);
-  color: var(--on-amber);
-}
-
-.btn.primary:hover {
-  background: var(--amber-soft);
-}
-
-.badge {
-  display: inline-block;
-  padding: 1px 7px;
-  border: 1px solid currentColor;
+.label {
   color: var(--muted);
   font-size: var(--small);
-  white-space: nowrap;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-.badge.available {
+.quiet {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.info {
   color: var(--cyan);
 }
 
-.badge.installed {
+.good {
   color: var(--green);
 }
 
-.badge.update,
-.badge.downloading {
-  color: var(--amber);
-}
-
-.badge.withdrawn,
-.badge.failed {
+.wrong {
   color: var(--red);
 }
 
-.page-title {
-  margin: 0 0 18px;
-  padding-bottom: 13px;
-  border-bottom: 1px dashed var(--line);
-  outline: none;
-  color: var(--amber);
-  font-size: 25px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-  text-shadow: 0 0 18px rgb(255 176 0 / 25%);
+.btn {
+  padding: 7px 14px;
+  border: 1px solid var(--edge);
+  background: none;
+  color: var(--amber-soft);
+  white-space: nowrap;
 }
 
-.section-title {
-  margin: 24px 0 9px;
+.btn:hover {
+  border-color: var(--amber);
+}
+
+.btn.main {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+
+.btn.main:hover {
+  background: var(--amber-soft);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* A button that looks like the text around it, for titles that open something. */
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.open:hover {
   color: var(--amber);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0.1em;
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  background: var(--night);
+  color: var(--amber);
+  font-size: 17px;
+  text-shadow: 0 0 10px currentColor;
+}
+
+button.initials:hover {
+  border-color: var(--amber);
 }
 
 .notice {
-  margin: 0 0 16px;
-  padding: 14px;
-  border: 1px dashed var(--amber-dim);
-  color: var(--ink);
+  padding: 12px 14px;
+  border-left: 4px solid var(--cyan);
+  background: var(--raised);
 }
 
 .notice.error {
   border-color: var(--red);
 }
 
-.notice p {
-  margin: 0 0 10px;
-}
-
-.notice p:last-child {
-  margin-bottom: 0;
+.notice > * + * {
+  margin-top: 10px;
 }
 
 .plain-text {
-  margin: 0;
-  color: var(--ink);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }

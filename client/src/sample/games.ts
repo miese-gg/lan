@@ -7,6 +7,10 @@ interface SampleGame {
   owner: "flo" | "anni" | "jan";
   description: string;
   tags: string[];
+  /** The hub requires this older release instead of the newest one. */
+  required?: { version: string; seq: number };
+  /** The newest release was withdrawn for this reason. */
+  withdrawn?: string;
   release?: { version: string; seq: number; date: string; notes: string; targets: [os: string, size: number][] };
 }
 
@@ -17,6 +21,15 @@ const OWNERS = {
 };
 
 const SAMPLES: SampleGame[] = [
+  {
+    id: "hedgewars",
+    title: "Hedgewars",
+    owner: "jan",
+    description: "Turn-based artillery with hedgehogs.",
+    tags: ["party"],
+    required: { version: "1.0.3-lan", seq: 4 },
+    release: { version: "1.1.0-beta", seq: 5, date: "2026-12-23T12:00:00Z", notes: "- new weapons, still being tested", targets: [["linux", 231e6], ["windows", 240e6]] },
+  },
   {
     id: "kellerkart",
     title: "Kellerkart",
@@ -57,6 +70,15 @@ const SAMPLES: SampleGame[] = [
     release: { version: "0.8.8-miese", seq: 2, date: "2026-12-10T19:30:00Z", notes: "- tournament settings included", targets: [["linux", 912e6], ["windows", 918e6], ["macos", 915e6]] },
   },
   {
+    id: "sauerbraten",
+    title: "Sauerbraten",
+    owner: "jan",
+    description: "Fast shooter with a map editor inside the game.",
+    tags: ["arena", "shooter"],
+    withdrawn: "Crashes when joining a server.",
+    release: { version: "2026-12", seq: 3, date: "2026-12-18T12:00:00Z", notes: "- new server list", targets: [["linux", 980e6]] },
+  },
+  {
     id: "supertuxkart",
     title: "SuperTuxKart",
     owner: "flo",
@@ -66,26 +88,35 @@ const SAMPLES: SampleGame[] = [
   },
 ];
 
-export const sampleReleases: Release[] = SAMPLES.flatMap((sample) => {
-  if (!sample.release) return [];
-  const { version, seq, date, notes } = sample.release;
+function release(sample: SampleGame, version: string, seq: number, notes: string): Release {
   return {
     release_id: `release_${sample.id}_${seq}`.padEnd(12, "0"),
     game_id: sample.id,
     version,
     version_seq: seq,
     signer_pubkey: OWNERS[sample.owner].active_pubkey,
-    published_at: date,
+    published_at: sample.release?.date ?? "",
     // Not a complete or signed manifest: the interface only reads the release notes.
     manifest_json: JSON.stringify({ changelog_md: notes }),
     manifest_sig: "00".repeat(64),
-    yanked_at: null,
-    yank_reason: null,
+    yanked_at: sample.withdrawn ? "2026-12-24T12:00:00Z" : null,
+    yank_reason: sample.withdrawn ?? null,
   };
-});
+}
+
+export const sampleReleases: Release[] = SAMPLES.flatMap((sample) => [
+  ...(sample.required ? [release(sample, sample.required.version, sample.required.seq, "- the version for the tournament")] : []),
+  ...(sample.release ? [release(sample, sample.release.version, sample.release.seq, sample.release.notes)] : []),
+]);
 
 export const sampleGames: Game[] = SAMPLES.map((sample) => {
-  const release = sampleReleases.find((candidate) => candidate.game_id === sample.id);
+  const releases = sampleReleases.filter((candidate) => candidate.game_id === sample.id);
+  const summary = (seq: number | undefined) => {
+    const found = releases.find((candidate) => candidate.version_seq === seq);
+    if (!found || !sample.release) return null;
+    const { release_id, version, version_seq, published_at } = found;
+    return { release_id, version, version_seq, published_at, targets: sample.release.targets.map(([os, size]) => ({ os, arch: "x86_64", size })) };
+  };
   return {
     game_id: sample.id,
     title: sample.title,
@@ -95,19 +126,12 @@ export const sampleGames: Game[] = SAMPLES.map((sample) => {
     created_at: "2026-11-01T18:00:00Z",
     yanked_at: null,
     yank_reason: null,
-    version_rule: "newest",
-    selected_release: null,
-    yanked_releases: [],
-    next_version_seq: (release?.version_seq ?? 0) + 1,
-    latest_release:
-      release && sample.release
-        ? {
-            release_id: release.release_id,
-            version: release.version,
-            version_seq: release.version_seq,
-            published_at: release.published_at,
-            targets: sample.release.targets.map(([os, size]) => ({ os, arch: "x86_64", size })),
-          }
-        : null,
+    version_rule: sample.required ? "required" : "newest",
+    selected_release: summary(sample.required?.seq),
+    yanked_releases: releases.flatMap(({ release_id, version, version_seq, yanked_at, yank_reason }) =>
+      yanked_at && yank_reason ? [{ release_id, version, version_seq, yanked_at, yank_reason }] : [],
+    ),
+    next_version_seq: (sample.release?.seq ?? 0) + 1,
+    latest_release: sample.withdrawn ? null : summary(sample.release?.seq),
   };
 });

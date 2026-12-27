@@ -18,6 +18,7 @@
     "protocol:update": "node scripts/protocol.mjs update"
   },
   "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@testing-library/svelte": "5.4.2",
     "jsdom": "31.3.0",

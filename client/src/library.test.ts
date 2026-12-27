@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { releaseNotes, type Game, type Release } from "./api/hub";
-import { formatSize, percent, shortKey } from "./format";
-import { gameState, Library, type InstalledGame } from "./library.svelte";
+import vectors from "../protocol/release-control-v1.json";
+import { formatSize, initials, percent, shortKey } from "./format";
+import { decide, Library, type InstalledGame } from "./library.svelte";
 import { sampleHub, sampleInstaller } from "./sample";
 import { sampleGames, sampleReleases } from "./sample/games";
 
@@ -10,23 +11,42 @@ const sample = (id: string): Game => sampleGames.find((game) => game.game_id ===
 const pack = sample("miese-pack");
 const installedPack = (versionSeq: number, version = "any"): InstalledGame => ({ gameId: "miese-pack", title: "Miese Pack", version, versionSeq });
 
+const stateFor = (game: Game, platform = linux, installed?: InstalledGame) => decide(game, platform, installed).state;
+
 describe("game state", () => {
   test("covers games that are not installed", () => {
-    expect(gameState(pack, linux)).toBe("available");
-    expect(gameState(sample("lan-bingo"), linux)).toBe("no-release");
-    expect(gameState(sample("kellerkart"), linux)).toBe("unsupported");
-    expect(gameState({ ...pack, yanked_at: "2026-12-24T12:00:00Z" }, linux)).toBe("withdrawn");
+    expect(stateFor(pack)).toBe("available");
+    expect(stateFor(sample("lan-bingo"))).toBe("no-release");
+    expect(stateFor(sample("kellerkart"))).toBe("unsupported");
+    expect(decide({ ...pack, yanked_at: "2026-12-24T12:00:00Z", yank_reason: "Broken." }, linux)).toMatchObject({ state: "withdrawn", withdrawn: "Broken." });
   });
 
   test("compares the internal counter, never the version name", () => {
-    expect(gameState(pack, linux, installedPack(16, "9.9.9"))).toBe("update");
-    expect(gameState(pack, linux, installedPack(17, "0.0.1"))).toBe("installed");
-    expect(gameState(pack, linux, installedPack(18))).toBe("installed");
+    expect(stateFor(pack, linux, installedPack(16, "9.9.9"))).toBe("update");
+    expect(stateFor(pack, linux, installedPack(17, "0.0.1"))).toBe("installed");
   });
 
-  test("offers no update that can't be installed", () => {
-    expect(gameState(pack, { os: "macos", arch: "aarch64" }, installedPack(16))).toBe("installed");
-    expect(gameState({ ...pack, yanked_at: "2026-12-24T12:00:00Z" }, linux, installedPack(16))).toBe("installed");
+  test.each(vectors.play_decisions.filter((vector) => vector.game !== null))("shared case: $name", (vector) => {
+    const { yank_reason, version_rule, latest_seq, selected_seq, yanked_seqs } = vector.game!;
+    const release = (seq: number | null) =>
+      seq === null ? null : { ...pack.latest_release!, version_seq: seq, targets: vector.has_build ? pack.latest_release!.targets : [] };
+    const game: Game = {
+      ...pack,
+      yanked_at: yank_reason && "2026-12-24T12:00:00Z",
+      yank_reason,
+      version_rule: version_rule as Game["version_rule"],
+      latest_release: release(latest_seq),
+      selected_release: release(selected_seq),
+      yanked_releases: yanked_seqs.map((version_seq) => ({ release_id: "release_test_1", version: "x", version_seq, yanked_at: "2026-12-24T12:00:00Z", yank_reason: "Broken." })),
+    };
+    const { state, offered, withdrawn, older } = decide(game, linux, installedPack(vector.installed_seq));
+    const offers = state === "update" || state === "switch";
+    expect({
+      can_play: state !== "switch",
+      offer_seq: offers ? offered!.version_seq : null,
+      warn_withdrawn: withdrawn !== undefined,
+      warn_older: offers && older,
+    }).toEqual(vector.expected);
   });
 });
 
@@ -34,7 +54,7 @@ describe("installing", () => {
   test("records the new version only after it finished", async () => {
     const library = new Library(linux, sampleInstaller(false, 0), [installedPack(16, "1.4.1")]);
     const done = library.install(pack);
-    expect(library.stateOf(pack)).toBe("downloading");
+    expect(library.decide(pack).state).toBe("downloading");
     expect(library.installed["miese-pack"]?.version).toBe("1.4.1");
     await done;
     expect(library.installed["miese-pack"]?.version).toBe("1.4.2");
@@ -46,7 +66,7 @@ describe("installing", () => {
     await library.install(pack);
     expect(library.transferFor("miese-pack")?.state).toBe("failed");
     expect(library.installed["miese-pack"]?.version).toBe("1.4.1");
-    expect(library.stateOf(pack)).toBe("update");
+    expect(library.decide(pack).state).toBe("update");
   });
 
   test("ignores a second click and games without a matching download", async () => {
@@ -83,7 +103,7 @@ describe("sample hub follows the catalogue rules", () => {
 });
 
 test("reads release notes and survives broken manifests", () => {
-  const release = sampleReleases[0]!;
+  const release = sampleReleases.find((candidate) => candidate.game_id === "kellerkart")!;
   const withText = (manifest_json: string): Release => ({ ...release, manifest_json });
   expect(releaseNotes(release)).toContain("laundry room");
   for (const text of ["not json", "null", "[]", '{"changelog_md":5}']) expect(releaseNotes(withText(text))).toBeNull();
@@ -91,6 +111,7 @@ test("reads release notes and survives broken manifests", () => {
 
 test("formats values", () => {
   expect([1.02e9, 912e6, 1500].map(formatSize)).toEqual(["1.0 GB", "912 MB", "2 kB"]);
+  expect(["Quake III", "SuperTuxKart", "Luanti: Hütte", "LAN Bingo", "flo", "x", "ミエ"].map(initials)).toEqual(["QI", "ST", "LH", "LB", "FL", "X", "ミエ"]);
   expect(percent(999, 1000)).toBe(99);
   expect(shortKey("4f35" + "0".repeat(56) + "71aa")).toBe("4f35…71aa");
 });

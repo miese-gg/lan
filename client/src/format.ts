@@ -18,6 +18,13 @@ export function percent(received: number, size: number): number {
   return size > 0 ? Math.min(100, Math.floor((received / size) * 100)) : 0;
 }
 
+/** Two letters that stand for a name: the first of its first two words, or its first two. */
+export function initials(name: string): string {
+  const [first, second] = name.match(/\p{Lu}?\p{Ll}+|\p{Lu}+|\p{N}+/gu) ?? [];
+  const letters = first && second ? [Array.from(first)[0], Array.from(second)[0]] : Array.from(name).slice(0, 2);
+  return letters.join("").toUpperCase();
+}
+
 /** Shortens a public key for display. Never use the result to compare keys. */
 export function shortKey(pubkey: string): string {
   return `${pubkey.slice(0, 4)}…${pubkey.slice(-4)}`;

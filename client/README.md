@@ -4,8 +4,8 @@ Desktop client for the miese.gg LAN hub, built with Svelte and TypeScript. The T
 will be added later.
 
 **Status:** early development. The interface runs in a browser with sample data. It does not create
-real keys, contact a hub, or install games. The "sample scenario" menu at the bottom shows special
-cases such as an offline hub or a failed download.
+real keys, contact a hub, or install games. The "Sample data" menu at the bottom left shows
+special cases such as an offline hub or a failed download.
 
 ## Getting started
 
@@ -31,14 +31,15 @@ Then open <http://127.0.0.1:5173>.
 |---|---|
 | `src/api/` | The hub interface that all screens use, and the generated types |
 | `src/library.svelte.ts` | Installed games, downloads, and game states |
+| `src/theme.css` | Colours, text sizes, and shared styles |
 | `src/pages/`, `src/components/` | Screens and their parts |
 | `src/sample/` | Pretend hub, installer, and games |
 
 ## Protocol
 
-The hub API is defined in the separate `spec` repository. `protocol/hub-v1.yaml` is a pinned copy,
-and `protocol/source.json` records the commit it came from. The client therefore builds without
-that repository. Do not edit the copy or `src/api/schema.d.ts` by hand.
+The hub API is defined in the separate `spec` repository. `protocol/` holds pinned copies of the API
+and of shared test cases, and `protocol/source.json` records the commit they came from. The client
+therefore builds without that repository. Do not edit the copies or `src/api/schema.d.ts` by hand.
 
 To move to a newer committed version:
 
@@ -46,3 +47,8 @@ To move to a newer committed version:
 npm run protocol:update -- <path to the spec repository>
 npm run protocol:types
 ```
+
+## Font
+
+The app includes [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) under the SIL Open Font
+License. The license text is in `public/licenses/`.
