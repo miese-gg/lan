@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from registration_rules import decode_backup, encode_backup
 
 ROOT = Path(__file__).resolve().parents[1]
 OPENAPI = ROOT / "openapi" / "hub-v1.yaml"
@@ -52,6 +53,51 @@ def main() -> None:
         case("invalid-unexpected-password-field", False, unexpected_field),
         case("invalid-short-invite", False, short_invite),
     ]
+    nicknames = [
+        ("one-character", True, "f"),
+        ("longest", True, "ä" * 32),
+        ("other-scripts", True, "ミエ-Жук"),
+        ("simple-emoji", True, "flo😀"),
+        ("combining-accent", True, "flo\u0308"),
+        ("empty", False, ""),
+        ("too-long", False, "a" * 33),
+        ("space", False, "a b"),
+        ("no-break-space", False, "a\u00a0b"),
+        ("line-separator", False, "a\u2028b"),
+        ("control-character", False, "a\u0000b"),
+        ("zero-width-space", False, "flo\u200b"),
+        ("byte-order-mark", False, "\ufeffflo"),
+        ("right-to-left-override", False, "\u202eolf"),
+        ("soft-hyphen", False, "f\u00adlo"),
+        ("hangul-filler", False, "\u3164"),
+        ("braille-blank", False, "flo\u2800"),
+        ("variation-selector", False, "flo\ufe0f"),
+        ("tag-character", False, "flo\U000e0061"),
+        ("private-use", False, "flo\ue000"),
+        ("at-sign", False, "fl@"),
+        ("slash", False, "f/o"),
+        ("backslash", False, "f\\o"),
+    ]
+    payload = decode_backup(example["ncryptsec"])
+    assert payload is not None
+
+    def changed(index: int, value: int) -> str:
+        return encode_backup(payload[:index] + bytes([value]) + payload[index + 1 :])
+
+    last = example["ncryptsec"][-1]
+    backups = [
+        ("official", True, example["ncryptsec"]),
+        ("highest-cost", True, changed(1, 22)),
+        ("excessive-cost", False, changed(1, 23)),
+        ("weak-cost", False, changed(1, 15)),
+        ("other-version", False, changed(0, 1)),
+        ("highest-security-flag", True, changed(42, 2)),
+        ("unknown-security-flag", False, changed(42, 3)),
+        ("too-short", False, encode_backup(payload[:-1])),
+        ("too-long", False, encode_backup(payload + b"\x00")),
+        ("wrong-checksum", False, example["ncryptsec"][:-1] + ("q" if last != "q" else "p")),
+        ("uppercase", False, example["ncryptsec"].upper()),
+    ]
     output = {
         "vector_version": 1,
         "schema": "../openapi/hub-v1.yaml#/components/schemas/RegisterRequest",
@@ -60,6 +106,8 @@ def main() -> None:
             "NIP-98, NIP-49 cryptographic decryption, account uniqueness, or voice registration."
         ),
         "cases": cases,
+        "nicknames": [{"name": name, "valid": valid, "nickname": value} for name, valid, value in nicknames],
+        "backups": [{"name": name, "valid": valid, "ncryptsec": value} for name, valid, value in backups],
     }
     OUTPUT.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {OUTPUT.relative_to(ROOT)} with {len(cases)} cases")

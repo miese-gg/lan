@@ -27,6 +27,29 @@ The OpenAPI request uses the official NIP-49 decryption test vector and its matc
 pubkey. That keypair and all invite/Mumble examples are synthetic test material and must never
 be used for real accounts.
 
+## Nicknames
+
+A nickname has 1 to 32 Unicode code points. It must not contain `@`, `/`, `\`, whitespace, or characters that
+nobody can see, because two different names could otherwise look identical. Forbidden are:
+
+- the categories Cc, Cf, Cs, Co, Zs, Zl, and Zp; and
+- the blank characters U+034F, U+115F, U+1160, U+17B4, U+17B5, U+180B to U+180D, U+180F, U+2065, U+2800, U+3164,
+  U+FE00 to U+FE0F, U+FFA0, U+FFF0 to U+FFF8, and U+E0000 to U+E0FFF.
+
+This also excludes emoji that are combined from several characters. Simple emoji are allowed. The OpenAPI pattern
+covers only a part of these rules. A violation is an `invalid_request`.
+
+## Key backups
+
+An `ncryptsec` is lowercase bech32 (not bech32m) with the prefix `ncryptsec` and exactly 91 bytes:
+
+- version byte `0x02`;
+- `LOG_N` from 16 to 22, because lower values make passwords easy to guess and higher ones need more than 4 GiB of
+  memory;
+- 16 bytes salt, 24 bytes nonce, one key-security byte from 0 to 2, and 48 bytes ciphertext.
+
+Anything else is an `invalid_request`. The same rules apply to lost-key replacement and key rotation.
+
 ## Registration flow
 
 1. **Public request validation:** reject malformed JSON, unexpected fields, invalid encodings,
@@ -37,7 +60,7 @@ be used for real accounts.
    timestamp, canonical URL/method, exact raw-body SHA-256, and replay storage.
 3. **Invite verification:** require a single-use, unexpired, unredeemed invite. A valid new key
    does not bypass the invite.
-4. **Backup structure:** validate the bech32/NIP-49 structure and supported parameters before
+4. **Backup structure:** validate the [structure and parameters](#key-backups) before
    storing `ncryptsec`. The hub cannot decrypt the backup or prove from it that the encrypted
    private key corresponds to `pubkey`; the client must verify that correspondence locally
    before registration. NIP-98 proves possession of `pubkey`'s private key.
@@ -99,6 +122,7 @@ uv run python tools/validate_registration_vectors.py
 ```
 
 The vectors cover valid official NIP-49/Unicode examples and rejection of missing invites,
-uppercase keys, invalid `ncryptsec`, wrong Mumble-secret lengths, invalid nicknames, unexpected
+uppercase keys, invalid `ncryptsec`, wrong Mumble-secret lengths, invalid nicknames, invisible characters,
+unsupported backup parameters, unexpected
 plaintext-password fields, and short invites. Full invite, NIP-98, NIP-49 decryption, account
 uniqueness, and voice behavior require their own integration tests.

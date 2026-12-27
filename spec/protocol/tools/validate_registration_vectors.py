@@ -9,6 +9,7 @@ from typing import Any
 
 import yaml
 from jsonschema import Draft202012Validator, FormatChecker
+from registration_rules import backup_valid, nickname_valid
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -76,6 +77,17 @@ def main() -> None:
         )
         print(f"PASS {case['name']}: {'accepted' if actual else 'rejected as required'}")
 
+    # Every valid request must also satisfy the rules beyond the schema.
+    for case in vectors["cases"]:
+        if case["valid"]:
+            assert nickname_valid(case["request"]["nickname"]) and backup_valid(case["request"]["ncryptsec"]), case["name"]
+    nickname_schema = validator_for(document, "Nickname")
+    for case in vectors["nicknames"]:
+        assert nickname_valid(case["nickname"]) == case["valid"], case["name"]
+        assert not case["valid"] or nickname_schema.is_valid(case["nickname"]), f"{case['name']}: schema is stricter"
+    for case in vectors["backups"]:
+        assert backup_valid(case["ncryptsec"]) == case["valid"], case["name"]
+    print(f"PASS {len(vectors['nicknames'])} nickname and {len(vectors['backups'])} backup rules")
     print(f"PASS {len(vectors['cases'])}/{len(vectors['cases'])} registration vector outcomes")
     print("PASS registration/auth-me OpenAPI operations, responses, sensitive fields, and generic errors")
 

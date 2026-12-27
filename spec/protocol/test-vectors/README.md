@@ -40,7 +40,7 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `release-manifest-semantics-v1.json` | Unique targets/paths, portable path collisions, portable file names, file/directory conflicts, launch and working-directory consistency, piece hashes, and raw-artifact invariants |
 | `release-manifest-signing-v1.json` | RFC 8785 canonical bytes, domain-separated digests, BIP-340 verification, tampering, and encoding failures |
 | `nip98-v1.json` | Full authorization headers, NIP-01 IDs/signatures, request binding, time windows, endpoint key policy, and replay |
-| `registration-v1.json` | Invite-registration request structure, NIP-49/Unicode examples, sensitive encodings, and invalid fields |
+| `registration-v1.json` | Invite-registration request structure, NIP-49/Unicode examples, sensitive encodings, invisible nickname characters, backup parameters, and invalid fields |
 | `recovery-v1.json` | Backup-fetch and lost-key replacement request structure, recovery codes, new-key material, and invalid fields |
 | `recovery-state-v1.json` | Wrong codes, user/kind binding, expiry, replay, races, NIP-98 failure, duplicate keys, browser session/login-code revocation, and final state mutations |
 | `key-rotation-v1.json` | Rotation requests, two-key proofs, races, revoked browser access, key history, and author-key decisions |
