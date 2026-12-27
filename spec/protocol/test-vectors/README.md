@@ -55,6 +55,7 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `lan-sharing-v1.json` | Private addresses, registrations, expiry, peer lists, and grants with real HMACs |
 | `game-v1.json` | Game-creation request structure, IDs, titles, tags, and invalid fields |
 | `game-state-v1.json` | Ownership, permanent ID claims, retries, races, commit failure, lookup, filtering, and pagination |
+| `game-editing-v1.json` | Editing rights, unchanged values, real and damaged image files, picture deletion, and audit events |
 | `release-publication-v1.json` | Canonical manifest/signature wrapper structure, encodings, and invalid fields |
 | `release-publication-state-v1.json` | Signed publication, ownership, artifact links, sequencing, retries, races, and immutable lookup |
 | `release-control-v1.json` | Withdrawal and undo rights, version rules, audit events, and decisions for installed games |
@@ -87,6 +88,7 @@ uv run python tools/generate_artifact_upload_state_vectors.py
 uv run python tools/generate_artifact_download_state_vectors.py
 uv run python tools/generate_game_vectors.py
 uv run python tools/generate_game_state_vectors.py
+uv run python tools/generate_game_editing_vectors.py
 uv run python tools/generate_release_publication_vectors.py
 uv run python tools/generate_release_publication_state_vectors.py
 uv run python tools/generate_release_control_vectors.py
@@ -108,6 +110,7 @@ uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py
 uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
+uv run python tools/validate_game_editing.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
 uv run python tools/validate_release_control.py

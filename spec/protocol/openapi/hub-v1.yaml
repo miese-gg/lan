@@ -779,6 +779,7 @@ paths:
                 yanked_at: null
                 yank_reason: null
                 version_rule: required
+                picture: null
                 next_version_seq: 3
                 latest_release:
                   release_id: release_01J3RELEASE7K2Q
@@ -1186,6 +1187,7 @@ paths:
                     yanked_at: null
                     yank_reason: null
                     version_rule: newest
+                    picture: null
                     selected_release: null
                     yanked_releases: []
                     next_version_seq: 2
@@ -1248,6 +1250,7 @@ paths:
                 yanked_at: null
                 yank_reason: null
                 version_rule: newest
+                picture: null
                 selected_release: null
                 yanked_releases: []
                 next_version_seq: 1
@@ -1296,6 +1299,7 @@ paths:
                 yanked_at: null
                 yank_reason: null
                 version_rule: newest
+                picture: null
                 selected_release: null
                 yanked_releases: []
                 next_version_seq: 2
@@ -1314,6 +1318,217 @@ paths:
           $ref: "#/components/responses/AuthenticationRequired"
         "404":
           $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+    put:
+      operationId: editGame
+      summary: Replace a game's title, description, and tags
+      description: Allowed for the owner by NIP-98 and for admins. See distribution/game-editing.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/GameSlug"
+        - $ref: "#/components/parameters/PanelOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditGameRequest"
+            example:
+              title: Quake III Arena
+              description_md: "**ioquake3** with the clan map pack."
+              tags: [arena, shooter]
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III Arena
+                description_md: "**ioquake3** with the clan map pack."
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                picture:
+                  sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                  mime: image/jpeg
+                  size: 84213
+                selected_release: null
+                yanked_releases: []
+                next_version_seq: 1
+                latest_release: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/GameEditRejected"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+  /api/v1/games/{game_id}/picture:
+    put:
+      operationId: setGamePicture
+      summary: Set or replace a game's picture
+      description: >-
+        The body is a JPEG or PNG image of at most 2 MiB and 1920 by 1080 pixels. Allowed for
+        the owner by NIP-98 and for admins. See distribution/game-editing.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/GameSlug"
+        - $ref: "#/components/parameters/PanelOrigin"
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III Arena
+                description_md: "**ioquake3** with the clan map pack."
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                picture:
+                  sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                  mime: image/jpeg
+                  size: 84213
+                selected_release: null
+                yanked_releases: []
+                next_version_seq: 1
+                latest_release: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/GameEditRejected"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "413":
+          $ref: "#/components/responses/PictureTooLarge"
+        "422":
+          $ref: "#/components/responses/PictureInvalid"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+    delete:
+      operationId: removeGamePicture
+      summary: Remove a game's picture
+      description: Repeating this returns the same result. See distribution/game-editing.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/GameSlug"
+        - $ref: "#/components/parameters/PanelOrigin"
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III Arena
+                description_md: "**ioquake3** with the clan map pack."
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                picture:
+                  sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                  mime: image/jpeg
+                  size: 84213
+                selected_release: null
+                yanked_releases: []
+                next_version_seq: 1
+                latest_release: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/GameEditRejected"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+  /api/v1/pictures/{sha256}:
+    get:
+      operationId: getPicture
+      summary: Load a picture that a game uses
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/ArtifactSha256"
+      responses:
+        "200":
+          description: The exact stored bytes
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/PictureNotFound"
         "429":
           $ref: "#/components/responses/RateLimited"
         "503":
@@ -1360,6 +1575,7 @@ paths:
                 yanked_at: "2026-12-27T12:00:00Z"
                 yank_reason: Crashes when joining a server.
                 version_rule: newest
+                picture: null
                 next_version_seq: 3
                 latest_release:
                   release_id: release_01J3RELEASE7K2Q
@@ -1414,6 +1630,7 @@ paths:
                 yanked_at: null
                 yank_reason: null
                 version_rule: newest
+                picture: null
                 next_version_seq: 3
                 latest_release:
                   release_id: release_01J3RELEASE7K2Q
@@ -1578,6 +1795,7 @@ paths:
                 yanked_at: null
                 yank_reason: null
                 version_rule: newest
+                picture: null
                 next_version_seq: 3
                 latest_release:
                   release_id: release_01J3RELEASE7K2P
@@ -1637,6 +1855,7 @@ paths:
                 yanked_at: null
                 yank_reason: null
                 version_rule: newest
+                picture: null
                 next_version_seq: 3
                 latest_release:
                   release_id: release_01J3RELEASE7K2Q
@@ -2022,6 +2241,46 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: game_unavailable
+    GameEditRejected:
+      description: Neither the game's owner nor an admin, or a failed panel CSRF/Origin check
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            ownership:
+              value:
+                error: game_ownership_rejected
+            role:
+              value:
+                error: admin_required
+            browser:
+              value:
+                error: browser_request_rejected
+    PictureTooLarge:
+      description: The picture has more than 2 MiB
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: picture_too_large
+    PictureInvalid:
+      description: Not a complete JPEG or PNG image of the declared type, or too many pixels
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: picture_invalid
+    PictureNotFound:
+      description: No game uses a picture with this hash
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: picture_not_found
     GameNotFound:
       description: No game exists with the requested identifier
       content:
@@ -3112,6 +3371,36 @@ components:
           $ref: "#/components/schemas/GameDescription"
         tags:
           $ref: "#/components/schemas/GameTags"
+    EditGameRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - description_md
+        - tags
+      properties:
+        title:
+          $ref: "#/components/schemas/GameTitle"
+        description_md:
+          $ref: "#/components/schemas/GameDescription"
+        tags:
+          $ref: "#/components/schemas/GameTags"
+    GamePicture:
+      type: object
+      required:
+        - sha256
+        - mime
+        - size
+      properties:
+        sha256:
+          $ref: "#/components/schemas/Sha256"
+        mime:
+          type: string
+          enum: [image/jpeg, image/png]
+        size:
+          type: integer
+          minimum: 1
+          maximum: 2097152
     GameOwner:
       type: object
       required:
@@ -3238,6 +3527,7 @@ components:
         - yanked_at
         - yank_reason
         - version_rule
+        - picture
         - selected_release
         - yanked_releases
         - next_version_seq
@@ -3268,6 +3558,11 @@ components:
           type: string
           enum: [newest, recommended, required]
           description: Which release players should use; selected_release is null exactly for newest
+        picture:
+          oneOf:
+            - $ref: "#/components/schemas/GamePicture"
+            - type: 'null'
+          description: Unsigned picture, or null; clients then show the initials
         selected_release:
           oneOf:
             - $ref: "#/components/schemas/LatestRelease"

@@ -27,7 +27,7 @@ Each message is one JSON object in a text frame:
 {"type": "game_changed", "game_id": "quake-iii"}
 ```
 
-`game_changed` is sent after a game was created, a release was published, a release or game was withdrawn or
+`game_changed` is sent after a game was created or edited, its picture changed, a release was published, a release or game was withdrawn or
 restored, or the version rule changed. It includes `@miese-client`. The client reads
 `GET /api/v1/games/{game_id}` if it currently shows the game or has it installed.
 

@@ -262,6 +262,40 @@
         "user_id": "user_flo_1234",
         "purpose": "member"
       }
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "game_edit",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii"
+      }
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "picture_set",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "picture_remove",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "panel",
+      "details": {
+        "game_id": "quake-iii"
+      }
     }
   ],
   "invalid_entries": [
@@ -488,6 +522,9 @@
       "expected": {
         "status": 200,
         "seqs": [
+          28,
+          27,
+          26,
           25,
           20,
           19,
@@ -524,11 +561,11 @@
       "expected": {
         "status": 200,
         "seqs": [
-          25,
-          20,
-          19
+          28,
+          27,
+          26
         ],
-        "next_before": 19
+        "next_before": 26
       }
     },
     {
@@ -643,6 +680,8 @@
       "expected": {
         "status": 200,
         "seqs": [
+          27,
+          26,
           25,
           20,
           19,

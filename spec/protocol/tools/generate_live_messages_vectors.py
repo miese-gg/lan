@@ -43,7 +43,7 @@ def main() -> None:
     opened = {"status": 101}
     unauthenticated = {"status": 401, "error": "authentication_required"}
     wrong_origin = {"status": 403, "error": "browser_request_rejected"}
-    kinds = ["game_create", "release_publish", "release_yank", "release_unyank", "game_yank", "game_unyank", "version_choose"]
+    kinds = ["game_create", "game_edit", "picture_set", "picture_remove", "release_publish", "release_yank", "release_unyank", "game_yank", "game_unyank", "version_choose"]
     new_key = {"action": "replace_key", "user_id": FLO, "new_key": "key-flo-2"}
     cases = [
         case("everyone-gets-game-changes", [desktop(), browser(), browser(ADMIN, "session-anni"), change()], [opened] * 3, flo_desktop=end([message()]), flo_phone=end([message()]), anni_panel=end([message()])),

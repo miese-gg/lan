@@ -39,7 +39,7 @@ def main() -> None:
 
     assert documented_actions() == ACTIONS, "auth/audit-log.md and the test model differ"
     used = set()
-    for name in ("admin-codes-state-v1", "key-rotation-v1", "release-control-v1"):
+    for name in ("admin-codes-state-v1", "game-editing-v1", "key-rotation-v1", "release-control-v1"):
         for case in json.loads((ROOT / "test-vectors" / f"{name}.json").read_text(encoding="utf-8"))["cases"]:
             used |= {event["action"] for event in case.get("audit", []) + case.get("final", {}).get("audit", [])}
     assert used and used <= set(ACTIONS), f"undocumented audit actions: {used - set(ACTIONS)}"

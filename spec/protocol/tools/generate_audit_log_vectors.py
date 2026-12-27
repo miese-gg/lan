@@ -48,10 +48,14 @@ def main() -> None:
         entry("key_rotate", FLO, user_id=FLO),
         entry("browser_code_create", FLO, user_id=FLO, purpose="member"),
         entry("browser_login", "code", user_id=FLO, purpose="member"),
+        entry("game_edit", FLO, game_id=GAME),
+        entry("picture_set", FLO, game_id=GAME, sha256="bb" * 32),
+        entry("picture_remove", via="panel", game_id=GAME),
     ]
     entries = [{"seq": seq, **value} for seq, value in enumerate(log, 1)]
     # Gaps have no meaning.
-    entries[-1]["seq"] = 25
+    for number, value in enumerate(entries[20:], 25):
+        value["seq"] = number
 
     def invalid(name: str, value: dict[str, Any], **changes: Any) -> dict[str, Any]:
         return {"name": name, "entry": {"seq": 1, **value, **changes}}
@@ -82,15 +86,15 @@ def main() -> None:
         return {"name": name, "operation": {"user_id": user, "query": {}}, "expected": {"status": status, "error": error}}
 
     reads = [
-        read("newest-first", [25, *range(20, 0, -1)]),
-        read("first-page", [25, 20, 19], 19, limit=3),
+        read("newest-first", [28, 27, 26, 25, *range(20, 0, -1)]),
+        read("first-page", [28, 27, 26], 26, limit=3),
         read("next-page", [18, 17, 16], 16, limit=3, before=19),
         read("last-page-exactly-full", [3, 2, 1], limit=3, before=4),
         read("before-number-in-gap", [20, 19], 19, limit=2, before=23),
         read("before-first-entry", [], before=1),
         read("filter-action", [3, 1], action="invite_create"),
         read("filter-unused-action", [], action="mumble_rotate"),
-        read("filter-user-acting-or-affected", [25, 20, 19, 15, 14, 10, 7, 6, 5, 4], user_id=FLO),
+        read("filter-user-acting-or-affected", [27, 26, 25, 20, 19, 15, 14, 10, 7, 6, 5, 4], user_id=FLO),
         read("filters-combine", [14], user_id=FLO, action="recovery_create"),
         read("filter-with-paging", [16], 16, action="recovery_create", limit=1),
         read("filter-unknown-user", [], user_id="user_unknown_1"),

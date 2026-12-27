@@ -32,6 +32,9 @@ separately by their authors' signatures.
 | `browser_login` | `code` | `user_id`, `purpose` | Browser session started |
 | `artifact_create` | `user` | `sha256` | Upload completed |
 | `game_create` | `user` | `game_id` | Game created |
+| `game_edit` | `user` | `game_id` | Title, description, or tags changed |
+| `picture_set` | `user` | `game_id`, `sha256` | Picture set or replaced |
+| `picture_remove` | `user` | `game_id` | Picture removed |
 | `release_publish` | `user` | `game_id`, `release_id`, `version` | Release published |
 | `release_yank` | `user` | `game_id`, `release_id`, `reason` | Release withdrawn |
 | `release_unyank` | `user` | `game_id`, `release_id` | Withdrawal of a release undone |

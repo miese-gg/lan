@@ -5,8 +5,8 @@ This document supplements `POST /api/v1/games`, `GET /api/v1/games`, and
 [its first release](./release-publication.md) can be published.
 
 All three endpoints require strict NIP-98 with an active key. Withdrawing (yanking) and choosing versions
-are defined in [release-control.md](./release-control.md). Editing metadata, transferring ownership, and
-browser-session access are separate contracts.
+are defined in [release-control.md](./release-control.md), editing and pictures in
+[game-editing.md](./game-editing.md). Transferring ownership and browser-session access are separate contracts.
 
 ## Creation
 
@@ -59,6 +59,7 @@ about existing installs. It also serves `@miese-client`.
   [Version names and sequence](#version-names-and-sequence).
 - `latest_release` is the highest-sequence release that is not yanked, or `null`.
 - `version_rule` and `selected_release` say which release clients offer. A new game starts with `newest`.
+- `picture` describes the game's picture, or is `null`.
 - `yanked_releases` lists withdrawn releases with their reasons.
 - `owner.active_pubkey` is the owner's current key. Older releases may have another signer.
 

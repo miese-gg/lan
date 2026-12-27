@@ -186,6 +186,27 @@
         },
         {
           "action": "change",
+          "change": "game_edit",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
+          "change": "picture_set",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
+          "change": "picture_remove",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
           "change": "release_publish",
           "game_id": "quake-iii",
           "committed": true,
@@ -235,6 +256,18 @@
       "final": {
         "flo-desktop": {
           "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
             {
               "type": "game_changed",
               "game_id": "quake-iii"

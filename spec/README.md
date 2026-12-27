@@ -57,6 +57,7 @@ uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py
 uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
+uv run python tools/validate_game_editing.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
 uv run python tools/validate_release_control.py
