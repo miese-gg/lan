@@ -1,7 +1,7 @@
 # miese.gg Specification
 
-This repository is the umbrella for the project's normative protocol contracts, accepted
-subsystem designs, improvement proposals, and architecture decision records.
+This repository is the umbrella for the project's normative protocol contracts and accepted
+subsystem designs.
 
 It does not contain hub or client implementation libraries. Implementations consume the
 versioned contracts and prove compatibility with the shared test vectors.
@@ -12,8 +12,6 @@ versioned contracts and prove compatibility with the shared test vectors.
 spec/
 ├── README.md
 ├── design/               # Accepted human-readable designs
-├── proposals/            # Miese Improvement Proposals
-├── decisions/            # Architecture Decision Records
 └── protocol/             # Versioned wire contracts and executable test tooling
     ├── VERSION
     ├── COMPATIBILITY.md
@@ -34,14 +32,6 @@ spec/
 - [`protocol/`](./protocol/README.md) — normative wire contracts, schemas, signing rules,
   compatibility requirements, and executable test vectors.
 - [`design/`](./design/README.md) — accepted subsystem designs and cross-component invariants.
-- [`proposals/`](./proposals/README.md) — numbered Miese Improvement Proposals (MIPs), from
-  draft through implementation or rejection.
-- [`decisions/`](./decisions/README.md) — Architecture Decision Records (ADRs) explaining
-  significant choices and their consequences.
-
-Draft proposals are not normative. An accepted MIP still requires the relevant design and
-protocol updates before it changes current system behavior. These boundaries prevent draft
-ideas, accepted designs, and normative wire contracts from silently diverging.
 
 ## Protocol validation
 

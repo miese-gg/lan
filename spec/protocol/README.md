@@ -8,8 +8,7 @@ these contracts independently and prove compatible behaviour with the same vecto
 
 The product concept is maintained outside this repository. This directory is normative for wire
 formats and signature behaviour; where a summary in the concept differs from a versioned
-contract here, the contract and its ADR/changelog must make the change explicit rather than
-silently diverging.
+contract here, the contract must make the change explicit rather than silently diverging.
 
 ## Status
 
