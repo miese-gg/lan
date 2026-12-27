@@ -679,6 +679,61 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/audit:
+    get:
+      operationId: listAuditEntries
+      summary: Read the audit log, newest first
+      description: >-
+        Requires a current admin through desktop NIP-98 or an admin browser session.
+        Entries are append-only and never contain secrets. See auth/audit-log.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/AuditBefore"
+        - $ref: "#/components/parameters/AuditAction"
+        - $ref: "#/components/parameters/AuditUser"
+        - $ref: "#/components/parameters/AdminLimit"
+      responses:
+        "200":
+          description: One page of audit entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditPage"
+              example:
+                entries:
+                  - seq: 42
+                    at: "2026-12-27T12:00:00Z"
+                    action: release_yank
+                    actor_type: user
+                    actor_user_id: user_01J3ADMIN7K2Q9F4
+                    via: panel
+                    details:
+                      game_id: quake-iii
+                      release_id: release_01J3RELEASE7K2Q
+                      reason: Crashes when joining a server.
+                  - seq: 41
+                    at: "2026-12-27T11:30:00Z"
+                    action: invite_redeem
+                    actor_type: code
+                    actor_user_id: null
+                    via: null
+                    details:
+                      invite_id: invite_01J3INVITE7K2Q
+                      user_id: user_01J3MIESE7K2Q9F4
+                      role: member
+                next_before: 41
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/AdminUnavailable"
   /api/v1/admin/games/{game_id}/version:
     put:
       operationId: chooseGameVersion
@@ -1677,6 +1732,28 @@ components:
       description: Last invite ID of the previous page
       schema:
         $ref: "#/components/schemas/AdminObjectId"
+    AuditBefore:
+      name: before
+      in: query
+      required: false
+      description: Return only entries with a lower seq; use next_before from the previous page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 9007199254740991
+    AuditAction:
+      name: action
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/AuditActionName"
+    AuditUser:
+      name: user_id
+      in: query
+      required: false
+      description: Matches the acting user or the affected user
+      schema:
+        $ref: "#/components/schemas/UserId"
     AdminLimit:
       name: limit
       in: query
@@ -2685,6 +2762,100 @@ components:
           oneOf:
             - $ref: "#/components/schemas/UserId"
             - type: 'null'
+    AuditActionName:
+      type: string
+      maxLength: 64
+      pattern: '^[a-z]+(?:_[a-z]+)+$'
+      description: Action listed in auth/audit-log.md; later versions may add more
+    AuditEntry:
+      type: object
+      required:
+        - seq
+        - at
+        - action
+        - actor_type
+        - actor_user_id
+        - via
+        - details
+      properties:
+        seq:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        action:
+          $ref: "#/components/schemas/AuditActionName"
+        actor_type:
+          type: string
+          enum: [user, code, host]
+        actor_user_id:
+          oneOf:
+            - $ref: "#/components/schemas/UserId"
+            - type: 'null'
+        via:
+          enum: [desktop, panel, null]
+        details:
+          type: object
+          description: Exactly the fields listed for the action in auth/audit-log.md
+          properties:
+            user_id:
+              $ref: "#/components/schemas/UserId"
+            invite_id:
+              $ref: "#/components/schemas/AdminObjectId"
+            recovery_id:
+              $ref: "#/components/schemas/AdminObjectId"
+            role:
+              $ref: "#/components/schemas/UserRole"
+            kind:
+              $ref: "#/components/schemas/RecoveryKind"
+            purpose:
+              $ref: "#/components/schemas/BrowserPurpose"
+            sha256:
+              $ref: "#/components/schemas/Sha256"
+            game_id:
+              $ref: "#/components/schemas/GameId"
+            release_id:
+              type: [string, 'null']
+              pattern: '^[A-Za-z0-9_-]{12,64}$'
+            version:
+              type: string
+              maxLength: 64
+            version_rule:
+              type: string
+              enum: [newest, recommended, required]
+            reason:
+              $ref: "#/components/schemas/YankReason"
+      if:
+        properties:
+          actor_type:
+            const: user
+      then:
+        properties:
+          actor_user_id:
+            type: string
+          via:
+            type: string
+      else:
+        properties:
+          actor_user_id:
+            type: 'null'
+          via:
+            type: 'null'
+    AuditPage:
+      type: object
+      required:
+        - entries
+        - next_before
+      properties:
+        entries:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/AuditEntry"
+        next_before:
+          type: [integer, 'null']
+          minimum: 1
     InviteStatus:
       type: string
       enum: [open, used, revoked, expired]

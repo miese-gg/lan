@@ -164,7 +164,7 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_flo_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -200,7 +200,7 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -236,7 +236,7 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -332,7 +332,7 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -411,21 +411,21 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-1",
           "detail": "Crashes when joining a server."
         },
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
           "detail": "Crashes when joining a server."
         },
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -478,14 +478,14 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
           "detail": "Crashes when joining a server."
         },
         {
-          "action": "undo_release",
+          "action": "release_unyank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -532,7 +532,7 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_flo_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -610,14 +610,14 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
           "detail": "Crashes when joining a server."
         },
         {
-          "action": "yank_game",
+          "action": "game_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": null,
@@ -753,14 +753,14 @@
       ],
       "audit": [
         {
-          "action": "yank_game",
+          "action": "game_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": null,
           "detail": "Crashes when joining a server."
         },
         {
-          "action": "undo_game",
+          "action": "game_unyank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": null,
@@ -886,21 +886,21 @@
       ],
       "audit": [
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
           "detail": "recommended"
         },
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
           "detail": "required"
         },
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": null,
@@ -935,7 +935,7 @@
       ],
       "audit": [
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -989,7 +989,7 @@
       ],
       "audit": [
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1114,7 +1114,7 @@
       ],
       "audit": [
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -1161,7 +1161,7 @@
       ],
       "audit": [
         {
-          "action": "yank_game",
+          "action": "game_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": null,
@@ -1233,21 +1233,21 @@
       ],
       "audit": [
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
           "detail": "required"
         },
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
           "detail": "Crashes when joining a server."
         },
         {
-          "action": "undo_release",
+          "action": "release_unyank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1302,14 +1302,14 @@
       ],
       "audit": [
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
           "detail": "recommended"
         },
         {
-          "action": "yank_release",
+          "action": "release_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -1379,21 +1379,21 @@
       ],
       "audit": [
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
           "detail": "recommended"
         },
         {
-          "action": "yank_game",
+          "action": "game_yank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": null,
           "detail": "Crashes when joining a server."
         },
         {
-          "action": "undo_game",
+          "action": "game_unyank",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": null,
@@ -1472,7 +1472,7 @@
       ],
       "audit": [
         {
-          "action": "choose",
+          "action": "version_choose",
           "actor": "user_anni_1234",
           "game_id": "quake-iii",
           "release_id": "release-quake-2",

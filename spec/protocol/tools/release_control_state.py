@@ -4,6 +4,14 @@ from __future__ import annotations
 
 from typing import Any
 
+AUDIT_ACTIONS = {
+    "yank_release": "release_yank",
+    "undo_release": "release_unyank",
+    "yank_game": "game_yank",
+    "undo_game": "game_unyank",
+    "choose": "version_choose",
+}
+
 
 def rejection(status: int, error: str) -> dict[str, Any]:
     return {"status": status, "error": error}
@@ -89,7 +97,7 @@ def evaluate(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]
             return rejection(503, "game_unavailable")
         for target, field, value in changes:
             target[field] = value
-        state["audit"].append({"action": action, "actor": operation["user_id"], "game_id": game_id, "release_id": release_id, "detail": detail})
+        state["audit"].append({"action": AUDIT_ACTIONS[action], "actor": operation["user_id"], "game_id": game_id, "release_id": release_id, "detail": detail})
     return {"status": 200, "game": view(game)}
 
 

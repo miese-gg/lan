@@ -48,6 +48,7 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `browser-auth-state-v1.json` | Browser-code/session state, role changes, cookies, CSRF/Origin, replay/races, logout, code-issue audit events, and commit atomicity |
 | `admin-codes-v1.json` | Invite and recovery-code creation request structure, lifetimes, and invalid fields |
 | `admin-codes-state-v1.json` | Desktop/panel rights, role changes, code expiry, replacement, revocation, races, host commands, and audit events |
+| `audit-log-v1.json` | Fields per audit action, entries that must never be written, filters, and paging |
 | `artifact-uploads-v1.json` | Upload declaration structure, hashes, sizes, filenames, MIME types, and invalid fields |
 | `artifact-upload-state-v1.json` | Durable offsets, real content hashes, retries, races, expiry, hash mismatch, deduplication, commit failures, and deletion of unused artifacts |
 | `artifact-download-state-v1.json` | Full/ranged downloads, suffixes, clamping, malformed/multiple/unsatisfiable ranges, ETags, and Content-Range |
@@ -79,6 +80,7 @@ uv run python tools/generate_browser_auth_vectors.py
 uv run python tools/generate_browser_auth_state_vectors.py
 uv run python tools/generate_admin_codes_vectors.py
 uv run python tools/generate_admin_codes_state_vectors.py
+uv run python tools/generate_audit_log_vectors.py
 uv run python tools/generate_upload_vectors.py
 uv run python tools/generate_artifact_upload_state_vectors.py
 uv run python tools/generate_artifact_download_state_vectors.py
@@ -98,6 +100,7 @@ uv run python tools/validate_browser_auth_vectors.py
 uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_admin_codes_vectors.py
 uv run python tools/validate_admin_codes_state.py
+uv run python tools/validate_audit_log.py
 uv run python tools/validate_upload_vectors.py
 uv run python tools/validate_artifact_upload_state.py
 uv run python tools/validate_artifact_download_state.py

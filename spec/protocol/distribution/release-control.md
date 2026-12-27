@@ -86,7 +86,7 @@ enough to find warnings, updates, and required versions.
 
 ## Transactions and audit
 
-Every change commits with its audit event in one transaction. The event records the actor, the game, the
+Every change commits with its [audit entry](../auth/audit-log.md) in one transaction. The event records the actor, the game, the
 release if there is one, and the reason or chosen rule. Changes to one game, including publication, are
 serialized. A release that is withdrawn while an admin selects it is therefore either rejected or removed from
 the choice.

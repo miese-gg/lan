@@ -107,7 +107,7 @@ first, because a `replace-key` code gives control of that account to whoever red
 - An admin may create a code for any user, including another admin.
 
 An admin should pass the code on only after confirming the person's identity outside the hub.
-Creation of a `replace-key` code is a high-visibility audit event.
+Clients highlight the creation of a `replace-key` code in the [audit log](./audit-log.md).
 
 ## Revocation
 

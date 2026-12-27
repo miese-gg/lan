@@ -72,35 +72,35 @@ def main() -> None:
     }
     withdrawn, admin_only = ok(latest=2, yanked=[3]), no(403, "admin_required")
     not_owner, desktop_only = no(403, "release_ownership_rejected"), no(403, "admin_desktop_required")
-    yanked_event = event("yank_release", ADMIN, R3, REASON)
-    chosen, required = event("choose", ADMIN, R2, "recommended"), event("choose", ADMIN, R2, "required")
+    yanked_event = event("release_yank", ADMIN, R3, REASON)
+    chosen, required = event("version_choose", ADMIN, R2, "recommended"), event("version_choose", ADMIN, R2, "required")
     cases = [
-        case("owner-withdraws-own-release", [yank(user=OWNER)], [withdrawn], [event("yank_release", OWNER, R3, REASON)]),
+        case("owner-withdraws-own-release", [yank(user=OWNER)], [withdrawn], [event("release_yank", OWNER, R3, REASON)]),
         case("admin-withdraws-release", [yank()], [withdrawn], [yanked_event]),
         case("panel-withdraws-release", [yank(client="panel")], [withdrawn], [yanked_event]),
         case("member-cannot-withdraw-release", [yank(user=MEMBER)], [not_owner]),
         case("owner-has-no-panel-rights", [yank(user=OWNER, client="panel")], [admin_only]),
         case("repeated-withdrawal-keeps-first-reason", [yank(), yank(reason="Other")], [withdrawn, withdrawn], [yanked_event]),
-        case("all-releases-withdrawn", [yank(R1), yank(R2), yank(R3)], [ok(yanked=[1]), ok(yanked=[1, 2]), ok(latest=None, yanked=[1, 2, 3])], [event("yank_release", ADMIN, item, REASON) for item in (R1, R2, R3)]),
-        case("admin-undoes-release", [yank(), undo()], [withdrawn, ok()], [yanked_event, event("undo_release", ADMIN, R3)]),
-        case("owner-cannot-undo", [yank(user=OWNER), undo(user=OWNER)], [withdrawn, admin_only], [event("yank_release", OWNER, R3, REASON)]),
-        case("panel-cannot-undo", [yank(), undo(client="panel"), yank_game(), undo_game(client="panel")], [withdrawn, desktop_only, ok(latest=2, yanked=[3], reason=REASON), desktop_only], [yanked_event, event("yank_game", detail=REASON)]),
+        case("all-releases-withdrawn", [yank(R1), yank(R2), yank(R3)], [ok(yanked=[1]), ok(yanked=[1, 2]), ok(latest=None, yanked=[1, 2, 3])], [event("release_yank", ADMIN, item, REASON) for item in (R1, R2, R3)]),
+        case("admin-undoes-release", [yank(), undo()], [withdrawn, ok()], [yanked_event, event("release_unyank", ADMIN, R3)]),
+        case("owner-cannot-undo", [yank(user=OWNER), undo(user=OWNER)], [withdrawn, admin_only], [event("release_yank", OWNER, R3, REASON)]),
+        case("panel-cannot-undo", [yank(), undo(client="panel"), yank_game(), undo_game(client="panel")], [withdrawn, desktop_only, ok(latest=2, yanked=[3], reason=REASON), desktop_only], [yanked_event, event("game_yank", detail=REASON)]),
         case("undo-without-withdrawal", [undo(), undo_game()], [ok(), ok()]),
         case("unknown-release", [yank("release-unknown"), yank("release-unknown", user=MEMBER), undo("release-unknown")], [no(404, "release_not_found")] * 3),
-        case("admin-withdraws-and-restores-game", [yank_game(), undo_game()], [ok(reason=REASON), ok()], [event("yank_game", detail=REASON), event("undo_game")]),
+        case("admin-withdraws-and-restores-game", [yank_game(), undo_game()], [ok(reason=REASON), ok()], [event("game_yank", detail=REASON), event("game_unyank")]),
         case("owner-cannot-withdraw-game", [yank_game(user=OWNER)], [admin_only]),
         case("unknown-game", [yank_game(game_id="missing"), choose(game_id="missing")], [no(404, "game_not_found")] * 2),
-        case("recommend-then-require-then-newest", [choose(), choose(required=True), choose(None)], [ok(rule="recommended", selected=2), ok(rule="required", selected=2), ok()], [chosen, required, event("choose", detail="newest")]),
+        case("recommend-then-require-then-newest", [choose(), choose(required=True), choose(None)], [ok(rule="recommended", selected=2), ok(rule="required", selected=2), ok()], [chosen, required, event("version_choose", detail="newest")]),
         case("panel-chooses-version", [choose(required=True, client="panel")], [ok(rule="required", selected=2)], [required]),
         case("repeated-choice", [choose(), choose()], [ok(rule="recommended", selected=2)] * 2, [chosen]),
         case("only-admins-choose", [choose(user=OWNER), choose(user=MEMBER)], [admin_only] * 2),
         case("choose-unknown-release", [choose("release-unknown")], [no(404, "release_not_found")]),
         case("choose-release-of-other-game", [choose(OTHER)], [no(409, "release_game_mismatch")]),
         case("choose-withdrawn-release", [yank(), choose(R3)], [withdrawn, no(409, "release_state_rejected")], [yanked_event]),
-        case("choose-in-withdrawn-game", [yank_game(), choose()], [ok(reason=REASON), no(409, "release_state_rejected")], [event("yank_game", detail=REASON)]),
-        case("withdrawing-selected-release-clears-choice", [choose(required=True), yank(R2), undo(R2)], [ok(rule="required", selected=2), ok(yanked=[2]), ok()], [required, event("yank_release", ADMIN, R2, REASON), event("undo_release", ADMIN, R2)]),
+        case("choose-in-withdrawn-game", [yank_game(), choose()], [ok(reason=REASON), no(409, "release_state_rejected")], [event("game_yank", detail=REASON)]),
+        case("withdrawing-selected-release-clears-choice", [choose(required=True), yank(R2), undo(R2)], [ok(rule="required", selected=2), ok(yanked=[2]), ok()], [required, event("release_yank", ADMIN, R2, REASON), event("release_unyank", ADMIN, R2)]),
         case("withdrawing-other-release-keeps-choice", [choose(), yank()], [ok(rule="recommended", selected=2), ok(rule="recommended", selected=2, latest=2, yanked=[3])], [chosen, yanked_event]),
-        case("withdrawing-game-keeps-choice", [choose(), yank_game(), undo_game()], [ok(rule="recommended", selected=2), ok(rule="recommended", selected=2, reason=REASON), ok(rule="recommended", selected=2)], [chosen, event("yank_game", detail=REASON), event("undo_game")]),
+        case("withdrawing-game-keeps-choice", [choose(), yank_game(), undo_game()], [ok(rule="recommended", selected=2), ok(rule="recommended", selected=2, reason=REASON), ok(rule="recommended", selected=2)], [chosen, event("game_yank", detail=REASON), event("game_unyank")]),
         case("commit-failure-changes-nothing", [choose(), yank(R2, commit_ok=False), choose(None, commit_ok=False), choose()], [ok(rule="recommended", selected=2), no(503, "game_unavailable"), no(503, "game_unavailable"), ok(rule="recommended", selected=2)], [chosen]),
     ]
 

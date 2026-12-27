@@ -1,0 +1,731 @@
+{
+  "vector_version": 1,
+  "description": "Audit entries with exact fields per action, entries that must never be written, and reading with filters and paging.",
+  "roles": {
+    "user_flo_1234": "member",
+    "user_anni_1234": "admin",
+    "user_ben_1234": "member"
+  },
+  "entries": [
+    {
+      "seq": 1,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "invite_create",
+      "actor_type": "host",
+      "actor_user_id": null,
+      "via": null,
+      "details": {
+        "invite_id": "invite_test_0001",
+        "role": "admin"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "invite_redeem",
+      "actor_type": "code",
+      "actor_user_id": null,
+      "via": null,
+      "details": {
+        "invite_id": "invite_test_0001",
+        "user_id": "user_anni_1234",
+        "role": "admin"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "invite_create",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "panel",
+      "details": {
+        "invite_id": "invite_test_0001",
+        "role": "member"
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "invite_redeem",
+      "actor_type": "code",
+      "actor_user_id": null,
+      "via": null,
+      "details": {
+        "invite_id": "invite_test_0001",
+        "user_id": "user_flo_1234",
+        "role": "member"
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "game_create",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii"
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "artifact_create",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "via": "desktop",
+      "details": {
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "release_publish",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii",
+        "release_id": "release_test_0001",
+        "version": "lan-2026.3"
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "version_choose",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii",
+        "version_rule": "required",
+        "release_id": "release_test_0001"
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "version_choose",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii",
+        "version_rule": "newest",
+        "release_id": null
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "release_yank",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii",
+        "release_id": "release_test_0001",
+        "reason": "Crashes when joining a server."
+      }
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "release_unyank",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii",
+        "release_id": "release_test_0001"
+      }
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "game_yank",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "panel",
+      "details": {
+        "game_id": "quake-iii",
+        "reason": "Wrong license."
+      }
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "game_unyank",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "desktop",
+      "details": {
+        "game_id": "quake-iii"
+      }
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "recovery_create",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "desktop",
+      "details": {
+        "recovery_id": "recovery_test_0001",
+        "user_id": "user_flo_1234",
+        "kind": "replace-key"
+      }
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "recovery_redeem",
+      "actor_type": "code",
+      "actor_user_id": null,
+      "via": null,
+      "details": {
+        "recovery_id": "recovery_test_0001",
+        "user_id": "user_flo_1234",
+        "kind": "replace-key"
+      }
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "recovery_create",
+      "actor_type": "host",
+      "actor_user_id": null,
+      "via": null,
+      "details": {
+        "recovery_id": "recovery_test_0001",
+        "user_id": "user_anni_1234",
+        "kind": "replace-key"
+      }
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "recovery_revoke",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "panel",
+      "details": {
+        "recovery_id": "recovery_test_0001",
+        "user_id": "user_anni_1234"
+      }
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "invite_revoke",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "via": "panel",
+      "details": {
+        "invite_id": "invite_test_0001"
+      }
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "key_rotate",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "via": "desktop",
+      "details": {
+        "user_id": "user_flo_1234"
+      }
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "browser_code_create",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "via": "desktop",
+      "details": {
+        "user_id": "user_flo_1234",
+        "purpose": "member"
+      }
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "browser_login",
+      "actor_type": "code",
+      "actor_user_id": null,
+      "via": null,
+      "details": {
+        "user_id": "user_flo_1234",
+        "purpose": "member"
+      }
+    }
+  ],
+  "invalid_entries": [
+    {
+      "name": "unknown-action",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "invite_steal",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "invite_id": "invite_test_0001"
+        }
+      }
+    },
+    {
+      "name": "plaintext-invite-code",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "invite_create",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "invite_id": "invite_test_0001",
+          "role": "member",
+          "code": "LAN-7K2Q-9F"
+        }
+      }
+    },
+    {
+      "name": "key-backup",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "key_rotate",
+        "actor_type": "user",
+        "actor_user_id": "user_flo_1234",
+        "via": "desktop",
+        "details": {
+          "user_id": "user_flo_1234",
+          "ncryptsec": "ncryptsec1test"
+        }
+      }
+    },
+    {
+      "name": "ip-address",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "browser_login",
+        "actor_type": "code",
+        "actor_user_id": null,
+        "via": null,
+        "details": {
+          "user_id": "user_flo_1234",
+          "purpose": "member",
+          "ip": "192.168.1.23"
+        }
+      }
+    },
+    {
+      "name": "missing-reason",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "release_yank",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "game_id": "quake-iii",
+          "release_id": "release_test_0001"
+        }
+      }
+    },
+    {
+      "name": "missing-release",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "release_unyank",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "game_id": "quake-iii",
+          "release_id": null
+        }
+      }
+    },
+    {
+      "name": "host-cannot-publish",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "release_publish",
+        "actor_type": "host",
+        "actor_user_id": null,
+        "via": null,
+        "details": {
+          "game_id": "quake-iii",
+          "release_id": "release_test_0001",
+          "version": "1"
+        }
+      }
+    },
+    {
+      "name": "registration-by-user",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "invite_redeem",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "user_id": "user_flo_1234",
+          "invite_id": "invite_test_0001",
+          "role": "member"
+        }
+      }
+    },
+    {
+      "name": "user-without-id",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "invite_revoke",
+        "actor_type": "user",
+        "actor_user_id": null,
+        "via": "desktop",
+        "details": {
+          "invite_id": "invite_test_0001"
+        }
+      }
+    },
+    {
+      "name": "user-without-client",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "invite_revoke",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": null,
+        "details": {
+          "invite_id": "invite_test_0001"
+        }
+      }
+    },
+    {
+      "name": "host-with-user-id",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "invite_create",
+        "actor_type": "host",
+        "actor_user_id": "user_anni_1234",
+        "via": null,
+        "details": {
+          "invite_id": "invite_test_0001",
+          "role": "member"
+        }
+      }
+    },
+    {
+      "name": "newest-with-release",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "version_choose",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "game_id": "quake-iii",
+          "version_rule": "newest",
+          "release_id": "release_test_0001"
+        }
+      }
+    },
+    {
+      "name": "required-without-release",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "version_choose",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "game_id": "quake-iii",
+          "version_rule": "required",
+          "release_id": null
+        }
+      }
+    },
+    {
+      "name": "local-time",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00+01:00",
+        "action": "invite_revoke",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "invite_id": "invite_test_0001"
+        }
+      }
+    }
+  ],
+  "reads": [
+    {
+      "name": "newest-first",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {}
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          25,
+          20,
+          19,
+          18,
+          17,
+          16,
+          15,
+          14,
+          13,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "next_before": null
+      }
+    },
+    {
+      "name": "first-page",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "limit": 3
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          25,
+          20,
+          19
+        ],
+        "next_before": 19
+      }
+    },
+    {
+      "name": "next-page",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "limit": 3,
+          "before": 19
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          18,
+          17,
+          16
+        ],
+        "next_before": 16
+      }
+    },
+    {
+      "name": "last-page-exactly-full",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "limit": 3,
+          "before": 4
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          3,
+          2,
+          1
+        ],
+        "next_before": null
+      }
+    },
+    {
+      "name": "before-number-in-gap",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "limit": 2,
+          "before": 23
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          20,
+          19
+        ],
+        "next_before": 19
+      }
+    },
+    {
+      "name": "before-first-entry",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "before": 1
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [],
+        "next_before": null
+      }
+    },
+    {
+      "name": "filter-action",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "action": "invite_create"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          3,
+          1
+        ],
+        "next_before": null
+      }
+    },
+    {
+      "name": "filter-unused-action",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "action": "mumble_rotate"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [],
+        "next_before": null
+      }
+    },
+    {
+      "name": "filter-user-acting-or-affected",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "user_id": "user_flo_1234"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          25,
+          20,
+          19,
+          15,
+          14,
+          10,
+          7,
+          6,
+          5,
+          4
+        ],
+        "next_before": null
+      }
+    },
+    {
+      "name": "filters-combine",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "user_id": "user_flo_1234",
+          "action": "recovery_create"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          14
+        ],
+        "next_before": null
+      }
+    },
+    {
+      "name": "filter-with-paging",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "action": "recovery_create",
+          "limit": 1
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          16
+        ],
+        "next_before": 16
+      }
+    },
+    {
+      "name": "filter-unknown-user",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "user_id": "user_unknown_1"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [],
+        "next_before": null
+      }
+    },
+    {
+      "name": "member-cannot-read",
+      "operation": {
+        "user_id": "user_ben_1234",
+        "query": {}
+      },
+      "expected": {
+        "status": 403,
+        "error": "admin_required"
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "operation": {
+        "user_id": null,
+        "query": {}
+      },
+      "expected": {
+        "status": 401,
+        "error": "authentication_required"
+      }
+    }
+  ]
+}

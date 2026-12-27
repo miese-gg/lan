@@ -78,7 +78,7 @@ Flow:
    - Replace the stored `ncryptsec` backup.
    - Revoke all of the user's browser sessions and unused browser login codes, for both purposes.
    - Preserve the stable `user_id`, nickname, role, and game ownership.
-   - Write a high-visibility recovery audit event.
+   - Write the `recovery_redeem` [audit entry](./audit-log.md).
 5. Attempt Mumble credential rotation with the new independent secret. Return the current
    identity and `voice_status` of `registered` or `pending`.
 6. Clients show an admin-recovered-key warning and require confirmation before treating the new
