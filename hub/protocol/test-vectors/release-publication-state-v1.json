@@ -1,0 +1,1246 @@
+{
+  "vector_version": 1,
+  "description": "Signed release publication with exact final release/sequence/artifact/notification state.",
+  "fixtures": {
+    "keys": {
+      "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa": {
+        "user_id": "user_flo_1234",
+        "status": "active"
+      },
+      "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27": {
+        "user_id": "user_anni_1234",
+        "status": "active"
+      }
+    },
+    "games": {
+      "quake-iii": {
+        "owner_user_id": "user_flo_1234",
+        "current_seq": 0,
+        "yanked": false
+      },
+      "other-game": {
+        "owner_user_id": "user_flo_1234",
+        "current_seq": 0,
+        "yanked": false
+      },
+      "yanked-game": {
+        "owner_user_id": "user_flo_1234",
+        "current_seq": 4,
+        "yanked": true
+      }
+    },
+    "artifacts": {
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+        "size": 1000,
+        "piece_sha256": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd": {
+        "size": 5000000,
+        "piece_sha256": [
+          "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        ]
+      }
+    },
+    "releases": {},
+    "notifications": 0
+  },
+  "cases": [
+    {
+      "name": "valid-first-publication",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "valid-sequential-publication",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        },
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-2",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-23T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.4\",\"version_seq\":2}",
+            "manifest_sig": "3a1a548ac41009ddfb8a76389d2f2f963aa97063ea1c0c849d8474df4670de1dc706feed50d8e6c7539818bd6bb31c7a7e31e19dce271bceb18d3b168eeb1af0"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        },
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-2",
+          "version_seq": 2,
+          "release_count": 2
+        }
+      ],
+      "final": {
+        "release_count": 2,
+        "game_sequences": {
+          "quake-iii": 2,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1",
+          "release-2"
+        ],
+        "versions": [
+          "lan-2026.3",
+          "lan-2026.4"
+        ],
+        "artifact_links": 2,
+        "notifications": 2,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "valid-idempotent-retry",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        },
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-other",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-same-sequence-different-manifest",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        },
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-2",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-23T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.4\",\"version_seq\":1}",
+            "manifest_sig": "964d7be1182a4637e250131eaae254ef364650fde26c4cc4963fbb9aab0bed568a01357c3ce50ce8e7e7763b5b8db5290322fdffe0b91af4195127b1c7d3a570"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        },
+        {
+          "status": 409,
+          "reason": "sequence_conflict",
+          "expected_version_seq": 2
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-duplicate-version",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        },
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-2",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-23T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":2}",
+            "manifest_sig": "9420d04cb2587f460678e8bb0e4150eb79fbe08e53b4f0e67c460783a6bebbb7c936ac659ffe481dc2fd8928fc6ed12b48b73c1d127c091147ede510b2bf07af"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        },
+        {
+          "status": 409,
+          "reason": "version_conflict",
+          "expected_version_seq": 2
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-initial-sequence",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":2}",
+            "manifest_sig": "bf1d71f4544c95d93640112b68d3e830f2a18223395990e3ca72287051c07199b00fa53fc7c68b9794c6a0b1016398e187b6f0f3374f04431369d44f002ff07d"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 409,
+          "reason": "sequence_conflict",
+          "expected_version_seq": 1
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-path-game-mismatch",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "other-game",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 409,
+          "reason": "game_mismatch"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-non-owner",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "66de40aa80ea9f0e66f704b3e72d5bfa4c8a50227353ebfe7607144761649663fd6f7c7f4243319c0ae2e5f5694307cb304ef29fcea627c149b1c4df4609e6f3"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "ownership_rejected"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-nip98-signer-mismatch",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "466d7fcae563e5cb09a0d1870bb580344804617879a14949cf22285f1bae3f27",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "reason": "signer_mismatch"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-revoked-key",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "revoked",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "auth_revoked"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-noncanonical-manifest",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\n  \"manifest_version\": 1,\n  \"game_id\": \"quake-iii\",\n  \"version\": \"lan-2026.3\",\n  \"version_seq\": 1,\n  \"created_at\": \"2026-12-22T18:00:00Z\",\n  \"signer_pubkey\": \"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\n  \"changelog_md\": \"initial LAN release\",\n  \"artifacts\": [\n    {\n      \"os\": \"linux\",\n      \"arch\": \"x86_64\",\n      \"filename\": \"quake3\",\n      \"format\": \"raw\",\n      \"size\": 1000,\n      \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"piece_sha256\": [\n        \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n      ],\n      \"launch\": {\n        \"path\": \"quake3\",\n        \"args\": [],\n        \"working_dir\": \".\"\n      },\n      \"files\": [\n        {\n          \"path\": \"quake3\",\n          \"size\": 1000,\n          \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n          \"executable\": true\n        }\n      ]\n    }\n  ]\n}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "reason": "noncanonical_manifest"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-schema-manifest",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":2,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "f5fe1f425eef6c3b03a71c2ddea744a5f85bbb7a6b9d79e136de17a143aa41d03fc095a617443b8884392c7320d741a380b5e59a86c7fb6eecfb5b13a8463a2f"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "reason": "invalid_manifest"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-semantic-manifest",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "bcdd63d236a969d6cebd7adc2648c18612cb73fd139658e7a861448f7707ffe95893462fe99489ee9e1d3a50e283da3bb9e149b8ac6d2da5dd8d35a538fce3cb"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "reason": "invalid_manifest"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-duplicate-manifest-key",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1,\"version_seq\":2}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "reason": "invalid_manifest"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-signature",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a10"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "reason": "invalid_signature"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-missing-artifact",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"size\":1000}],\"format\":\"zip\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"],\"sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "b3c85f49c7d8c0610025ea5cbd802d60b2a03ba6c10ff7e6e04799be6a4979eed4b0e0f44c68ec6c6b93717b3618a3ad2b7aead0f0890559f28b9cb73be23efc"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "reason": "artifacts_missing"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-artifact-size-mismatch",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"zip\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":999}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "148bb366794f79afc17d298617a553cca501ac6f242b993edfc4d4a4c073a7cb5186ada5468a8195b9868d2dec57f12e673dd45568e02d97effcd6eb6ced56a7"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "reason": "artifacts_mismatch"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "valid-several-pieces",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"zip\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"],\"sha256\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"size\":5000000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "9ffa3d88af211ce7509d8616e457cf38fc82bfd88cbf16c451fffa5306fd4459cf197ae3970b20e0d741c30e6d8873ea9d979857a08a41900187e3df3bc7b55e"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-artifact-piece-mismatch",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"zip\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"abababababababababababababababababababababababababababababababab\"],\"sha256\":\"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\",\"size\":5000000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "bf503286a1788741d74c13d6bbfd2661d5fa105146177147228d291a0911b73e06a12651243eeab22394f57ecd93b56a375fedf8221b3903b68b30df4bb68ca5"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "reason": "artifacts_mismatch"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-missing-game",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "missing-game",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"missing-game\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "10d0a5f1fb435982839a224d80d30cb7d4e54255d5ec90c100609f14d50035386e3cf71c278a99c768d15ca9081a825137f2dbd6ccca15e0a4d4ce2b80de107b"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 404,
+          "reason": "game_not_found"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-yanked-game",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "yanked-game",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"yanked-game\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "18d44b9cc1d4f5ff3abce832f4978a3d830a793b63a8ba38634e03c348f44bc88c341799a706e8cd3ddafc7bbfc6fef3646792f08e2c5daa8cd52412efe84293"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 409,
+          "reason": "game_yanked"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "stateful-commit-failure-then-retry",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": false,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        },
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 503,
+          "reason": "commit_failed"
+        },
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "concurrent-different-manifest-sequence-conflict",
+      "mode": "race",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        },
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-2",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-23T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.4\",\"version_seq\":1}",
+            "manifest_sig": "964d7be1182a4637e250131eaae254ef364650fde26c4cc4963fbb9aab0bed568a01357c3ce50ce8e7e7763b5b8db5290322fdffe0b91af4195127b1c7d3a570"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        },
+        {
+          "status": 409,
+          "reason": "sequence_conflict",
+          "expected_version_seq": 2
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "concurrent-identical-manifest-idempotent",
+      "mode": "race",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        },
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-other",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "valid-immutable-release-lookup",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "publish",
+          "path_game_id": "quake-iii",
+          "release_id": "release-1",
+          "auth_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+          "auth_key_status": "active",
+          "commit_ok": true,
+          "now": 1800000000,
+          "request": {
+            "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+            "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
+          }
+        },
+        {
+          "action": "get",
+          "release_id": "release-1"
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "release_id": "release-1",
+          "version_seq": 1,
+          "release_count": 1
+        }
+      ],
+      "final": {
+        "release_count": 1,
+        "game_sequences": {
+          "quake-iii": 1,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [
+          "release-1"
+        ],
+        "versions": [
+          "lan-2026.3"
+        ],
+        "artifact_links": 1,
+        "notifications": 1,
+        "artifact_count": 2
+      }
+    },
+    {
+      "name": "invalid-missing-release-lookup",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "get",
+          "release_id": "release-missing"
+        }
+      ],
+      "expected": [
+        {
+          "status": 404,
+          "reason": "release_not_found"
+        }
+      ],
+      "final": {
+        "release_count": 0,
+        "game_sequences": {
+          "quake-iii": 0,
+          "other-game": 0,
+          "yanked-game": 4
+        },
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
+        "artifact_count": 2
+      }
+    }
+  ]
+}

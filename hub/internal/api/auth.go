@@ -2,6 +2,7 @@ package api
 
 import (
 	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"io"
 	"net/http"
@@ -16,6 +17,8 @@ const (
 	smallBody = 64 << 10
 	// gameBody allows the longest description even if every character is escaped.
 	gameBody = 1 << 20
+	// publicationBody allows the longest manifest, in which every quotation mark is escaped.
+	publicationBody = 3 * maxManifest
 )
 
 var errBodyTooLarge = errors.New("request body is too large")
@@ -48,6 +51,44 @@ func (s *server) signInFailed(w http.ResponseWriter, r *http.Request, unavailabl
 	default:
 		s.unavailable(w, r, unavailable, err)
 	}
+}
+
+// memberFirst signs in before it reads the body, so that strangers cannot make the hub hold
+// large bodies in memory.
+func (s *server) memberFirst(unavailable string, limit int64, next memberHandler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user, signedHash, err := s.authenticateTarget(r)
+		var body []byte
+		if err == nil {
+			body, err = readBody(r, limit)
+		}
+		if sum := sha256.Sum256(body); err == nil && hex.EncodeToString(sum[:]) != signedHash {
+			err = nip98.PayloadMismatch
+		}
+		if err != nil {
+			s.signInFailed(w, r, unavailable, err)
+			return
+		}
+		next(w, r, user, body)
+	}
+}
+
+// authenticateTarget checks everything except the body, whose signed hash it returns. The
+// caller must compare that hash with the bytes it receives.
+func (s *server) authenticateTarget(r *http.Request) (store.User, string, error) {
+	event, err := s.parseSigned(r)
+	if err != nil {
+		return store.User{}, "", err
+	}
+	signedHash, err := event.CheckTarget(s.now(), r.Method, s.config.PublicURL+r.RequestURI)
+	if err == nil && signedHash == "" {
+		err = nip98.MissingPayload
+	}
+	if err != nil {
+		return store.User{}, "", err
+	}
+	user, err := s.store.AuthenticateMember(r.Context(), event, s.now())
+	return user, signedHash, err
 }
 
 // admin additionally requires that the user is an admin right now.

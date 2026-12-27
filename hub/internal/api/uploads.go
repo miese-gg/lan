@@ -106,18 +106,7 @@ func (s *server) completeUpload(w http.ResponseWriter, r *http.Request, user sto
 // appendChunk signs in before it reads the body, so that strangers cannot make the hub store
 // anything. The signed hash is compared while the chunk is written to disk.
 func (s *server) appendChunk(w http.ResponseWriter, r *http.Request) {
-	event, err := s.parseSigned(r)
-	var signedHash string
-	if err == nil {
-		signedHash, err = event.CheckTarget(s.now(), r.Method, s.config.PublicURL+r.RequestURI)
-	}
-	if err == nil && signedHash == "" {
-		err = nip98.MissingPayload
-	}
-	var user store.User
-	if err == nil {
-		user, err = s.store.AuthenticateMember(r.Context(), event, s.now())
-	}
+	user, signedHash, err := s.authenticateTarget(r)
 	if err != nil {
 		s.signInFailed(w, r, "upload_unavailable", err)
 		return

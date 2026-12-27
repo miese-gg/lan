@@ -149,7 +149,7 @@ func (s *server) createGame(w http.ResponseWriter, r *http.Request, user store.U
 
 func (s *server) getGame(w http.ResponseWriter, r *http.Request, _ store.User, _ []byte) {
 	id := r.PathValue("game_id")
-	if !validSlug(id, 64) && id != store.ClientGameID {
+	if !validGameID(id) {
 		s.writeError(w, http.StatusBadRequest, "invalid_request")
 		return
 	}

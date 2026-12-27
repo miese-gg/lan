@@ -25,6 +25,12 @@ var files = []string{
 	"test-vectors/game-v1.json",
 	"test-vectors/nip98-v1.json",
 	"test-vectors/registration-v1.json",
+	"test-vectors/release-control-v1.json",
+	"test-vectors/release-manifest-semantics-v1.json",
+	"test-vectors/release-manifest-signing-v1.json",
+	"test-vectors/release-manifest-v1.json",
+	"test-vectors/release-publication-state-v1.json",
+	"test-vectors/release-publication-v1.json",
 }
 
 func main() {

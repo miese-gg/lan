@@ -2,8 +2,8 @@
 
 The server of the miese.gg LAN platform, written in Go. It is one program with a SQLite database.
 
-**Status:** early development. Accounts, game entries, uploads, and downloads work. Publishing releases,
-recovery, and the web pages will follow.
+**Status:** early development. Accounts and games work, from uploading and publishing to withdrawing releases.
+Recovery, live messages, LAN sharing, and the web pages will follow.
 
 ## Getting started
 
@@ -46,6 +46,7 @@ Signed requests contain the public address. If it differs from what clients use,
 | `internal/config/` | Settings |
 | `internal/store/` | Database with its numbered migrations, and stored files |
 | `internal/nip98/`, `internal/nip49/` | Checks of signed requests and of key backups |
+| `internal/manifest/` | Checks of signed release manifests |
 | `internal/nickname/`, `internal/strictjson/` | Nickname rules and strict JSON reading |
 | `internal/api/` | HTTP API |
 | `protocol/` | Pinned test vectors from the `spec` repository |
