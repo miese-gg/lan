@@ -1,7 +1,7 @@
 {
   "repository": "miesegg/spec",
   "version": "0.1.0-dev.0",
-  "commit": "6f08eff25235d9b580beea940379db3a5cd90559",
+  "commit": "aff07af254bfadce240f21c4164d7a7a8b54db5a",
   "files": {
     "hub-v1.yaml": {
       "path": "protocol/openapi/hub-v1.yaml",

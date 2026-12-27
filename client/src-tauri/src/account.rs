@@ -363,7 +363,7 @@ mod tests {
         assert_eq!(locked.connection().err(), Some(Failure::new(LOCKED)));
         assert_eq!(run(locked.unlock(password("wrong horse"))), Err(Failure::new(WRONG_PASSWORD)));
         assert_eq!(run(locked.unlock(password("correct horse"))).unwrap(), joined);
-        assert!(run(locked.connection().unwrap().get("/api/v1/games?limit=1")).is_ok());
+        assert!(run(locked.connection().unwrap().get("/api/v1/games")).is_ok());
 
         // The app stopped before it saw the hub's answer.
         let mut saved: Value = serde_json::from_str(&text).unwrap();

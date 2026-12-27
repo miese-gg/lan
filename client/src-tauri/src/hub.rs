@@ -1,7 +1,5 @@
 //! Talking to a hub with signed requests (NIP-98, see auth/nip98.md in the spec).
 
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::prelude::{BASE64_STANDARD, Engine};
@@ -57,25 +55,7 @@ pub struct Address {
 }
 
 #[derive(Clone)]
-pub struct Client {
-    http: reqwest::Client,
-    signing_times: Arc<Mutex<SigningTimes>>,
-}
-
-/// Chooses the signing time of each request. The hub accepts a signed event only once, and equal
-/// requests signed in the same second are the same event. A repeated request therefore gets the
-/// next free second; the hub accepts times that are slightly in the future.
-#[derive(Default)]
-struct SigningTimes(HashMap<String, i64>);
-
-impl SigningTimes {
-    fn next(&mut self, request: String, now: i64) -> i64 {
-        self.0.retain(|_, last| *last >= now);
-        let time = self.0.get(&request).map_or(now, |last| last + 1);
-        self.0.insert(request, time);
-        time
-    }
-}
+pub struct Client(reqwest::Client);
 
 impl Client {
     pub fn new() -> Self {
@@ -86,13 +66,13 @@ impl Client {
             .timeout(Duration::from_secs(30))
             .build()
             .expect("the settings are valid");
-        Self { http: client, signing_times: Arc::default() }
+        Self(client)
     }
 
     /// Asks an address whether it is a hub, and compares the clocks.
     pub async fn discover(&self, entered: &str) -> Result<Address, Failure> {
         let entered = parse_origin(entered)?;
-        let response = self.http.get(format!("{entered}/api/meta")).send().await.map_err(offline)?;
+        let response = self.0.get(format!("{entered}/api/meta")).send().await.map_err(offline)?;
         let not_a_hub = || Failure::new(Failure::NOT_A_HUB);
         if !response.status().is_success() {
             return Err(not_a_hub());
@@ -150,10 +130,8 @@ impl Client {
         let url = Url::parse(&format!("{}{target}", address.entered)).expect("the parts are checked");
         let signed_url = format!("{}{}", address.public_url, &url[url::Position::BeforePath..url::Position::AfterQuery]);
         let body = body.map(|value| serde_json::to_vec(value).expect("the body is plain data"));
-        let same = format!("{} {method} {signed_url} {:?}", key.public_hex(), body.as_deref().map(Sha256::digest));
-        let time = self.signing_times.lock().expect("no thread stops while holding it").next(same, now());
-        let authorization = authorize(key, method.as_str(), &signed_url, body.as_deref(), time);
-        let mut request = self.http.request(method, url).header("Authorization", authorization);
+        let authorization = authorize(key, method.as_str(), &signed_url, body.as_deref(), now());
+        let mut request = self.0.request(method, url).header("Authorization", authorization);
         if let Some(body) = body {
             request = request.header("Content-Type", "application/json").body(body);
         }
@@ -202,7 +180,10 @@ fn parse_origin(text: &str) -> Result<String, Failure> {
 
 /// Creates the Authorization header for one request.
 fn authorize(key: &Key, method: &str, url: &str, body: Option<&[u8]>, created_at: i64) -> String {
-    let mut tags = vec![vec!["u".to_owned(), url.to_owned()], vec!["method".to_owned(), method.to_owned()]];
+    // The nonce keeps equal requests in the same second apart; the hub accepts each event once.
+    let nonce = hex(&crate::keys::random::<16>());
+    let mut tags =
+        vec![vec!["u".to_owned(), url.to_owned()], vec!["method".to_owned(), method.to_owned()], vec!["nonce".to_owned(), nonce]];
     if let Some(body) = body {
         tags.push(vec!["payload".to_owned(), hex(&Sha256::digest(body))]);
     }
@@ -273,29 +254,23 @@ mod tests {
     }
 
     #[test]
-    fn equal_requests_never_share_a_second() {
-        let mut times = SigningTimes::default();
-        let mut next = |request: &str, now| times.next(request.into(), now);
-        assert_eq!([next("a", 100), next("a", 100), next("b", 100), next("a", 101)], [100, 101, 100, 102]);
-        assert_eq!([next("a", 103), next("b", 103)], [103, 103]);
-        assert_eq!(times.0.len(), 2);
-    }
-
-    #[test]
     fn signs_exactly_the_request() {
         let key = Key::generate();
         let header = authorize(&key, "POST", "http://lanbox.local:8080/a?q=%C3%A4&x=\"", Some(b"{}"), 1_800_000_000);
         let event: Value = serde_json::from_slice(&BASE64_STANDARD.decode(header.strip_prefix("Nostr ").unwrap()).unwrap()).unwrap();
+        let nonce = event["tags"][2][1].as_str().unwrap();
+        assert_eq!(nonce.len(), 32);
         assert_eq!(
             event["tags"],
             json!([
                 ["u", "http://lanbox.local:8080/a?q=%C3%A4&x=\""],
                 ["method", "POST"],
+                ["nonce", nonce],
                 ["payload", "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"],
             ])
         );
         let serialized = format!(
-            r#"[0,"{}",1800000000,27235,[["u","http://lanbox.local:8080/a?q=%C3%A4&x=\""],["method","POST"],["payload","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"]],""]"#,
+            r#"[0,"{}",1800000000,27235,[["u","http://lanbox.local:8080/a?q=%C3%A4&x=\""],["method","POST"],["nonce","{nonce}"],["payload","44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"]],""]"#,
             key.public_hex()
         );
         assert_eq!(event["id"], hex(&Sha256::digest(serialized)));
