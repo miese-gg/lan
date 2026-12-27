@@ -384,7 +384,7 @@ export interface paths {
         head?: never;
         /**
          * Append one raw chunk at the declared durable offset
-         * @description Upload-Offset must equal the session's durable offset. The raw request body is hashed by strict NIP-98 and streamed to the temporary file. Empty chunks, overlaps, gaps, declaration overflow, and chunks above the configured maximum are rejected without changing durable bytes. Successful activity extends the session expiry to 24 hours after the latest chunk.
+         * @description Upload-Offset must equal the session's durable offset. The raw request body is hashed by strict NIP-98 and streamed to the temporary file. Empty chunks, overlaps, gaps, declaration overflow, and chunks above 16 MiB are rejected without changing durable bytes. Successful activity extends the session expiry to 24 hours after the latest chunk.
          */
         patch: operations["appendArtifactUploadChunk"];
         trace?: never;
@@ -1438,7 +1438,7 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Chunk exceeds the configured maximum chunk size; durable progress is unchanged */
+        /** @description Chunk exceeds the hub's maximum of at least 16 MiB; durable progress is unchanged */
         UploadChunkTooLarge: {
             headers: {
                 [name: string]: unknown;
@@ -2638,7 +2638,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Content-addressed artifact already exists or upload is complete */
+            /** @description Active session resumed, or the content-addressed artifact already exists */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2657,7 +2657,7 @@ export interface operations {
                     "application/json": components["schemas"]["UploadStatus"];
                 };
             };
-            /** @description Upload session created or active session resumed */
+            /** @description Upload session created */
             201: {
                 headers: {
                     [name: string]: unknown;
