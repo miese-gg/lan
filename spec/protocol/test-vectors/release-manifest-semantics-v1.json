@@ -355,6 +355,534 @@
           }
         ]
       }
+    },
+    {
+      "name": "valid-portable-near-misses",
+      "valid": true,
+      "expected_errors": [],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "console.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false},
+              {"path": "com10.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false},
+              {"path": "nul-data/a", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false},
+              {"path": ".config/a", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false},
+              {"path": "bin2", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false},
+              {"path": "Grüße/ä b.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-reserved-windows-name",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "CON", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-reserved-windows-name-with-extension",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data/nul.tar.gz", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-reserved-windows-name-space-before-extension",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "Aux .txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-reserved-windows-directory",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "com1/readme.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-reserved-windows-superscript-name",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "LPT².txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-reserved-windows-console-name",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "conout$", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-windows-character-less-than",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data/a<b.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-windows-character-greater-than",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data/a>b.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-windows-character-colon",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data/a:b.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-windows-character-quote",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data/a\"b.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-windows-character-pipe",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data/a|b.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-windows-character-question-mark",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data/a?b.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-windows-character-asterisk",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data/a*b.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-trailing-space",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "trailing ", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-trailing-dot-directory",
+      "valid": false,
+      "expected_errors": ["nonportable_file_path"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "data./a.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-file-is-also-directory",
+      "valid": false,
+      "expected_errors": ["file_directory_conflict"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "bin/quake3/data.txt", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-file-is-also-directory-case-insensitive",
+      "valid": false,
+      "expected_errors": ["file_directory_conflict"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
+              {"path": "Data", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false},
+              {"path": "data/levels/one.map", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
     }
   ]
 }

@@ -150,7 +150,8 @@ paths:
       description: >-
         Requires both a replace-key recovery code and NIP-98 signed by the new key
         using the key_replacement policy. The hub atomically revokes the old key,
-        activates the new key, replaces the ncryptsec backup, and records the recovery.
+        activates the new key, replaces the ncryptsec backup, revokes the user's browser
+        sessions and unused browser login codes, and records the recovery.
         Stable user/game ownership is preserved; historical releases are not re-signed.
         Mumble rotation is best-effort and voice_status=pending means it remains pending.
         See auth/recovery.md for code binding, secrecy, and non-enumerating error rules.
@@ -732,6 +733,7 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/UploadUnavailable"
+  /api/v1/artifact-uploads/{upload_id}/complete:
     post:
       operationId: completeArtifactUpload
       summary: Verify and finalize a complete artifact upload

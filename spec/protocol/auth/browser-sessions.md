@@ -18,6 +18,9 @@ Codes:
 - Are single-use and stored only as hashes with state/timestamps.
 - Are returned once and never logged.
 
+Issuing a code commits the code and its audit event in one transaction. The event records the user
+and purpose, never the code.
+
 Admin purpose is checked against the **current role at issuance and exchange**. A role downgrade
 before exchange rejects the code without redeeming it. The host CLI `hub browser-login` can
 bootstrap codes outside this API after host-admin authentication.
@@ -93,6 +96,9 @@ Origin. Browser WebSocket clients do not attach NIP-98 headers; desktop WebSocke
 `POST /api/v1/auth/browser/logout` requires a valid session, CSRF token, and Origin. It atomically
 revokes that session and expires the cookie matching its purpose with `Max-Age=0`. CSRF/Origin
 failure leaves the session active. Logout does not revoke NIP-98 user keys or other sessions.
+
+[Lost-key replacement](./recovery.md#replacing-a-lost-key) revokes all of the user's sessions and
+unused login codes, for both purposes, in the same transaction that activates the new key.
 
 ## Errors
 

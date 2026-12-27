@@ -86,7 +86,7 @@ def prevalidate(
 
 
 def success(
-    context: dict[str, Any], now: int, *, voice_available: bool
+    state: dict[str, Any], context: dict[str, Any], now: int, *, voice_available: bool
 ) -> dict[str, Any]:
     """Atomically redeem the code and apply account changes."""
     code = context["code"]
@@ -109,6 +109,10 @@ def success(
         account["revoked_pubkeys"].append(account["active_pubkey"])
     account["active_pubkey"] = new_pubkey
     account["backup_id"] = request["ncryptsec"]
+    for item in state["browser_sessions"] + state["browser_codes"]:
+        unused = item.get("redeemed_at") is None
+        if item["user_id"] == context["user_id"] and unused and item["revoked_at"] is None:
+            item["revoked_at"] = now
     return {
         "status": 200,
         "error": None,
@@ -130,4 +134,4 @@ def evaluate(
     context = prevalidate(state, operation, request, now, nip98_valid=nip98_valid)
     if "code" not in context:
         return context
-    return success(context, now, voice_available=voice_available)
+    return success(state, context, now, voice_available=voice_available)

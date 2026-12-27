@@ -67,6 +67,8 @@ def issue(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
     purpose = operation["request"].get("purpose", "member")
     if purpose == "admin" and account["role"] != "admin":
         return rejection(403, "purpose_role")
+    if not operation["commit_ok"]:
+        return rejection(503, "commit_failed")
 
     fixture = operation["code"]
     code = {
@@ -79,6 +81,7 @@ def issue(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
         "revoked_at": None,
     }
     state["codes"].append(code)
+    state["issue_audit"].append({"user_id": operation["user_id"], "purpose": purpose})
     return success(201, purpose=purpose, code_id=code["id"])
 
 

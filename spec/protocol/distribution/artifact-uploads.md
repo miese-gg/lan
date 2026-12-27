@@ -46,8 +46,8 @@ Concurrent chunks for one session are serialized. A race loser receives
 
 ## Completion
 
-`POST /complete` requires `offset == expected_size`; otherwise it returns `upload_incomplete`
-with the durable offset.
+`POST /api/v1/artifact-uploads/{upload_id}/complete` requires `offset == expected_size`; otherwise
+it returns `upload_incomplete` with the durable offset.
 
 The hub then:
 
@@ -66,8 +66,20 @@ and never create duplicate objects. Chunks are not accepted after completion.
 
 An upload expires when `now >= expires_at`. Expiration creates no artifact and allows temporary
 bytes to be reclaimed. Accessing an expired session returns `upload_expired`; after cleanup it
-may return `upload_not_found`. Only unreferenced temporary state is deleted; finalized
-content-addressed artifacts are unaffected.
+may return `upload_not_found`. Upload expiry never deletes a finalized artifact.
+
+## Deleting unused artifacts
+
+The hub may delete a finalized artifact once it has been unreferenced for at least 7 days. The
+period starts at completion, or when the last reference is removed. It restarts whenever an upload
+declaration or completion returns `complete` for the same content.
+
+Artifacts referenced by a release, including a yanked one, a chat message, or a knowledge-base
+note are never deleted. Deletion and the creation of a reference are serialized, so a committed
+release never points to a deleted artifact.
+
+Deleting an artifact also removes its completed upload sessions, which then return
+`upload_not_found`. The content can be declared and uploaded again.
 
 Temporary upload state and artifact metadata are transactional with respect to completion. A
 crash may leave an incomplete temporary file for later resume/cleanup, but never a visible
@@ -97,4 +109,5 @@ uv run python tools/validate_artifact_upload_state.py
 ```
 
 The stateful suite covers create/resume conflicts, chunk offsets, wrong owners, expiry,
-incomplete/hash-mismatch completion, deduplication, retry, and concurrent append/completion.
+incomplete/hash-mismatch completion, deduplication, retry, concurrent append/completion, and
+deletion of unused artifacts, including races with publication.

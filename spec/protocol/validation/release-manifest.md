@@ -33,6 +33,26 @@ The portable key is only for collision detection. It MUST NOT change the path th
 to disk. This conservative comparison prevents different manifest entries from overwriting one
 another on common case-insensitive or normalization-insensitive filesystems.
 
+3. No file's portable key may be a parent directory of another file's portable key, because a
+   path cannot be both a file and a directory.
+   - Failure: `file_directory_conflict`
+
+## Portable file names
+
+No path segment may:
+
+- contain any of `<`, `>`, `:`, `"`, `|`, `?`, or `*`;
+- end in a dot or a space; or
+- be a reserved Windows name: `CON`, `PRN`, `AUX`, `NUL`, `CONIN$`, `CONOUT$`, `COM1`–`COM9`, or
+  `LPT1`–`LPT9`, including the superscript digits `¹`, `²`, and `³`.
+
+Reserved names are compared case-insensitively, using the part of the segment before its first dot
+without trailing spaces. `nul.txt` is therefore reserved, while `console.txt` is not.
+
+- Failure: `nonportable_file_path`
+
+These rules apply to every artifact, whatever its target OS.
+
 ## Launch target
 
 For every artifact:

@@ -34,6 +34,12 @@ def assert_final(state: dict[str, Any], expected: dict[str, Any], label: str) ->
         f"{label}: redeemed codes: expected {expected['redeemed_codes']}, got {redeemed}"
     )
 
+    for key in ("browser_sessions", "browser_codes"):
+        revoked = sorted(item["id"] for item in state[key] if item["revoked_at"] is not None)
+        assert revoked == expected[f"revoked_{key}"], (
+            f"{label}: revoked {key}: expected {expected[f'revoked_{key}']}, got {revoked}"
+        )
+
 
 def run_case(case: dict[str, Any], fixtures: dict[str, Any]) -> None:
     state = copy.deepcopy(fixtures)
@@ -54,7 +60,7 @@ def run_case(case: dict[str, Any], fixtures: dict[str, Any]) -> None:
             for operation in operations
         ]
         assert all("code" in context for context in contexts), case["name"]
-        results.append(success(contexts[0], operations[0]["now"], voice_available=operations[0]["voice_available"]))
+        results.append(success(state, contexts[0], operations[0]["now"], voice_available=operations[0]["voice_available"]))
         loser_status = 401 if operations[1]["action"] == "fetch" else 409
         results.append(rejection(loser_status, "redemption_race"))
     else:

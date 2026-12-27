@@ -6,6 +6,7 @@ import hashlib
 from typing import Any
 
 EXPIRY_SECONDS = 86400
+UNUSED_SECONDS = 7 * 86400
 
 
 def rejection(status: int, error: str, reason: str, **values: Any) -> dict[str, Any]:
@@ -60,6 +61,7 @@ def create(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
     request = operation["request"]
     expected_hash = request["expected_sha256"]
     if expected_hash in state["artifacts"]:
+        state["artifacts"][expected_hash]["unused_since"] = operation["now"]
         candidates = [
             item for item in state["sessions"].values()
             if item["expected_sha256"] == expected_hash and item["owner"] == operation["owner"]
@@ -168,6 +170,7 @@ def prevalidate_complete(state: dict[str, Any], operation: dict[str, Any]) -> di
 def commit_complete(state: dict[str, Any], operation: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
     session = context["session"]
     if context["already_complete"]:
+        state["artifacts"][session["expected_sha256"]]["unused_since"] = operation["now"]
         return status_result(session)
     actual_hash = hashlib.sha256(session["temp_bytes"]).hexdigest()
     if actual_hash != session["expected_sha256"]:
@@ -176,14 +179,16 @@ def commit_complete(state: dict[str, Any], operation: dict[str, Any], context: d
         return rejection(422, "upload_hash_mismatch", "hash_mismatch", upload_id=session["id"], session_status="failed")
     if not operation["commit_ok"]:
         return rejection(503, "upload_unavailable", "commit_failed", upload_id=session["id"], offset=session["offset"], session_status=session["status"])
-    state["artifacts"].setdefault(
+    artifact = state["artifacts"].setdefault(
         session["expected_sha256"],
         {
             "bytes": session["temp_bytes"],
             "filename": session["filename"],
             "mime": session["mime"],
+            "referenced": False,
         },
     )
+    artifact["unused_since"] = operation["now"]
     session["status"] = "complete"
     session["temp_bytes"] = None
     return status_result(session)
@@ -204,6 +209,29 @@ def cleanup(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
     return success(200, cleanup_count=count)
 
 
+def reference(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
+    """Model the artifact check and link inside a release-publication transaction."""
+    artifact = state["artifacts"].get(operation["sha256"])
+    if artifact is None:
+        return rejection(422, "release_artifacts_missing", "artifacts_missing")
+    artifact["referenced"] = True
+    return success(201, artifact_sha256=operation["sha256"])
+
+
+def delete_unused(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
+    unused = [
+        key for key, artifact in state["artifacts"].items()
+        if not artifact["referenced"] and operation["now"] >= artifact["unused_since"] + UNUSED_SECONDS
+    ]
+    for key in unused:
+        del state["artifacts"][key]
+    state["sessions"] = {
+        key: session for key, session in state["sessions"].items()
+        if session["status"] != "complete" or session["expected_sha256"] not in unused
+    }
+    return success(200, cleanup_count=len(unused))
+
+
 def evaluate(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
     action = operation["action"]
     if action == "create":
@@ -216,4 +244,8 @@ def evaluate(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]
         return complete(state, operation)
     if action == "cleanup":
         return cleanup(state, operation)
+    if action == "reference":
+        return reference(state, operation)
+    if action == "delete_unused":
+        return delete_unused(state, operation)
     raise AssertionError(f"unknown action {action}")

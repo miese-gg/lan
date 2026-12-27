@@ -75,6 +75,7 @@ Flow:
    - Revoke the previous active key with reason `recovery`.
    - Activate the new key as the user's single active v1 publishing key.
    - Replace the stored `ncryptsec` backup.
+   - Revoke all of the user's browser sessions and unused browser login codes, for both purposes.
    - Preserve the stable `user_id`, nickname, role, and game ownership.
    - Write a high-visibility recovery audit event.
 5. Attempt Mumble credential rotation with the new independent secret. Return the current
@@ -121,5 +122,5 @@ uv run python tools/validate_recovery_state.py
 `recovery-v1.json` covers structural rejection. `recovery-state-v1.json` additionally covers
 well-formed wrong codes, unknown nicknames, wrong user/kind, expiry boundaries, used/revoked
 codes, sequential replay, concurrent redemption, NIP-98 failure, duplicate keys, voice-pending
-success, and final account/code mutations. Hub integration tests must later prove the same
-state transitions against a real database and audit log.
+success, browser session and login-code revocation, and final account/code mutations. Hub
+integration tests must later prove the same state transitions against a real database and audit log.

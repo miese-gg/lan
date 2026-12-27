@@ -19,6 +19,8 @@ HASH = hashlib.sha256(CONTENT).hexdigest()
 FULL_HASH = hashlib.sha256(FULL_CONTENT).hexdigest()
 NEW_HASH = hashlib.sha256(NEW_CONTENT).hexdigest()
 EXPIRED_HASH = hashlib.sha256(EXPIRED_CONTENT).hexdigest()
+UNUSED_SINCE = 1000
+DELETABLE_AT = UNUSED_SINCE + 7 * 86400
 
 
 def operation(action: str, **overrides: Any) -> dict[str, Any]:
@@ -129,12 +131,22 @@ def main() -> None:
             "upload-retry": session("upload-retry", HASH, len(CONTENT), b"abc", "receiving"),
         },
         "artifacts": {
-            HASH: {"bytes": CONTENT, "filename": "quake3.zip", "mime": "application/octet-stream"},
+            HASH: {"bytes": CONTENT, "filename": "quake3.zip", "mime": "application/octet-stream", "referenced": False, "unused_since": UNUSED_SINCE},
         },
     }
     # A completed session has no temporary bytes, but its offset remains the artifact size.
     fixtures["sessions"]["upload-complete"]["offset"] = len(CONTENT)
     unchanged = final(fixtures)
+    # Deleting the artifact also removes its completed upload session.
+    deleted = copy.deepcopy(unchanged)
+    del deleted["artifacts"][HASH]
+    for key in ("session_status", "offsets", "temp_hex", "expires_at"):
+        del deleted[key]["upload-complete"]
+    delete_early = operation("delete_unused", now=DELETABLE_AT - 1)
+    delete_due = operation("delete_unused", now=DELETABLE_AT)
+    publish = operation("reference", sha256=HASH, now=DELETABLE_AT)
+    none_deleted = expected(200, "ok", cleanup_count=0)
+    one_deleted = expected(200, "ok", cleanup_count=1)
     cases = [
         case(
             "valid-create-new-upload",
@@ -238,6 +250,33 @@ def main() -> None:
             with_new_session(final(fixtures, session_status={"upload-expired": "expired"}, temp_hex={"upload-expired": None}), "upload-new-expired", 88000),
         ),
         case("invalid-patch-after-complete", [patch("upload-complete", 8, b"z")], [expected(409, "already_complete", upload_id="upload-complete", offset=8)], unchanged),
+        case("valid-unused-artifact-kept-before-seven-days", [delete_early], [none_deleted], unchanged),
+        case(
+            "valid-unused-artifact-deleted-at-seven-days",
+            [delete_due, status("upload-complete", now=DELETABLE_AT)],
+            [one_deleted, expected(404, "not_owner", upload_id="upload-complete")],
+            deleted,
+        ),
+        case(
+            "stateful-declaration-restarts-unused-period",
+            [create(CONTENT, upload_id="upload-other", now=DELETABLE_AT - 1), delete_due],
+            [expected(200, "ok", session_status="complete", artifact_sha256=HASH), none_deleted],
+            unchanged,
+        ),
+        case(
+            "stateful-completion-retry-restarts-unused-period",
+            [complete("upload-complete", now=DELETABLE_AT - 1), delete_due],
+            [expected(200, "ok", session_status="complete", artifact_sha256=HASH), none_deleted],
+            unchanged,
+        ),
+        case(
+            "stateful-referenced-artifact-kept",
+            [operation("reference", sha256=HASH), operation("delete_unused", now=DELETABLE_AT * 10)],
+            [expected(201, "ok", artifact_sha256=HASH), none_deleted],
+            unchanged,
+        ),
+        case("concurrent-publication-before-deletion", [publish, delete_due], [expected(201, "ok", artifact_sha256=HASH), none_deleted], unchanged),
+        case("concurrent-deletion-before-publication", [delete_due, publish], [one_deleted, expected(422, "artifacts_missing")], deleted),
     ]
 
     output = {

@@ -34,12 +34,13 @@ def operation(action: str, request: dict[str, Any], **overrides: Any) -> dict[st
     return result
 
 
-def issue(user_id: str, purpose: str, code_id: str) -> dict[str, Any]:
+def issue(user_id: str, purpose: str, code_id: str, **overrides: Any) -> dict[str, Any]:
     return operation(
         "issue",
         {"purpose": purpose},
         user_id=user_id,
         code={"id": code_id, "secret": code_id + "-secret"},
+        **overrides,
     )
 
 
@@ -90,12 +91,14 @@ def final(
     issued: list[str] | None = None,
     created: list[str] | None = None,
     anni_role: str = "admin",
+    audit: tuple[str, str] | None = None,
 ) -> dict[str, Any]:
     return {
         "redeemed_codes": sorted({"member-used", *(redeemed or [])}),
         "revoked_sessions": sorted({"member-revoked", *(revoked or [])}),
         "issued_codes": sorted(issued or []),
         "created_sessions": sorted(created or []),
+        "issue_audit": [{"user_id": audit[0], "purpose": audit[1]}] if audit else [],
         "roles": {
             "user_flo_1234": "member",
             "user_anni_1234": anni_role,
@@ -128,14 +131,16 @@ def main() -> None:
             {"id": "admin-valid", "token": "admin-token-valid", "csrf_token": "csrf-admin-valid", "user_id": "user_anni_1234", "purpose": "admin", "expires_at": 2000, "revoked_at": None},
         ],
     }
+    fixtures["issue_audit"] = []
     unchanged = final()
     valid_member_exchange = exchange("member-code-valid")
     valid_admin_exchange = exchange("admin-code-valid", "admin-session-new", user_id="user_anni_1234", https=True)
     cases = [
-        case("valid-member-issue", [issue("user_flo_1234", "member", "issued-member")], [expected(201, "ok", purpose="member", code_id="issued-member")], final(issued=["issued-member"])),
+        case("valid-member-issue", [issue("user_flo_1234", "member", "issued-member")], [expected(201, "ok", purpose="member", code_id="issued-member")], final(issued=["issued-member"], audit=("user_flo_1234", "member"))),
         case("invalid-admin-issue-by-member", [issue("user_flo_1234", "admin", "issued-admin")], [expected(403, "purpose_role")], unchanged),
-        case("valid-admin-issue-by-admin", [issue("user_anni_1234", "admin", "issued-admin")], [expected(201, "ok", purpose="admin", code_id="issued-admin")], final(issued=["issued-admin"])),
-        case("valid-member-issue-by-admin", [issue("user_anni_1234", "member", "issued-member-by-admin")], [expected(201, "ok", purpose="member", code_id="issued-member-by-admin")], final(issued=["issued-member-by-admin"])),
+        case("valid-admin-issue-by-admin", [issue("user_anni_1234", "admin", "issued-admin")], [expected(201, "ok", purpose="admin", code_id="issued-admin")], final(issued=["issued-admin"], audit=("user_anni_1234", "admin"))),
+        case("valid-member-issue-by-admin", [issue("user_anni_1234", "member", "issued-member-by-admin")], [expected(201, "ok", purpose="member", code_id="issued-member-by-admin")], final(issued=["issued-member-by-admin"], audit=("user_anni_1234", "member"))),
+        case("invalid-issue-commit-failure", [issue("user_flo_1234", "member", "issued-member", commit_ok=False)], [expected(503, "commit_failed")], unchanged),
         case("valid-member-exchange-http", [valid_member_exchange], [expected(200, "ok", purpose="member", cookie_value=cookie("member", "session-new-1-token"), code_id="member-valid", session_id="session-new-1")], final(redeemed=["member-valid"], created=["session-new-1"])),
         case("valid-admin-exchange-https", [valid_admin_exchange], [expected(200, "ok", purpose="admin", cookie_value=cookie("admin", "admin-session-new-token", https=True), code_id="admin-valid", session_id="admin-session-new")], final(redeemed=["admin-valid"], created=["admin-session-new"])),
         case("invalid-exchange-wellformed-wrong-code", [exchange("wrong-but-wellformed-code")], [expected(401, "wrong_code")], unchanged),

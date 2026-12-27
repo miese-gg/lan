@@ -107,7 +107,9 @@
           "$bytes_hex": "6162636465666768"
         },
         "filename": "quake3.zip",
-        "mime": "application/octet-stream"
+        "mime": "application/octet-stream",
+        "referenced": false,
+        "unused_since": 1000
       }
     }
   },
@@ -1858,6 +1860,493 @@
           "upload-full-new": 2000,
           "upload-wrong-hash": 2000,
           "upload-complete": 2000,
+          "upload-expired": 1400,
+          "upload-retry": 2000
+        }
+      }
+    },
+    {
+      "name": "valid-unused-artifact-kept-before-seven-days",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "delete_unused",
+          "owner": "user_flo_1234",
+          "now": 605799,
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "cleanup_count": 0
+        }
+      ],
+      "final": {
+        "session_status": {
+          "upload-1": "receiving",
+          "upload-partial": "receiving",
+          "upload-full-new": "awaiting_completion",
+          "upload-wrong-hash": "awaiting_completion",
+          "upload-complete": "complete",
+          "upload-expired": "receiving",
+          "upload-retry": "receiving"
+        },
+        "offsets": {
+          "upload-1": 0,
+          "upload-partial": 3,
+          "upload-full-new": 8,
+          "upload-wrong-hash": 8,
+          "upload-complete": 8,
+          "upload-expired": 3,
+          "upload-retry": 3
+        },
+        "temp_hex": {
+          "upload-1": "",
+          "upload-partial": "616263",
+          "upload-full-new": "66756c6c67616d65",
+          "upload-wrong-hash": "6162636465666768",
+          "upload-complete": null,
+          "upload-expired": "657870",
+          "upload-retry": "616263"
+        },
+        "artifacts": {
+          "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab": "6162636465666768"
+        },
+        "expires_at": {
+          "upload-1": 2000,
+          "upload-partial": 2000,
+          "upload-full-new": 2000,
+          "upload-wrong-hash": 2000,
+          "upload-complete": 2000,
+          "upload-expired": 1400,
+          "upload-retry": 2000
+        }
+      }
+    },
+    {
+      "name": "valid-unused-artifact-deleted-at-seven-days",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "delete_unused",
+          "owner": "user_flo_1234",
+          "now": 605800,
+          "commit_ok": true
+        },
+        {
+          "action": "status",
+          "owner": "user_flo_1234",
+          "now": 605800,
+          "commit_ok": true,
+          "upload_id": "upload-complete"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "cleanup_count": 1
+        },
+        {
+          "status": 404,
+          "reason": "not_owner",
+          "upload_id": "upload-complete"
+        }
+      ],
+      "final": {
+        "session_status": {
+          "upload-1": "receiving",
+          "upload-partial": "receiving",
+          "upload-full-new": "awaiting_completion",
+          "upload-wrong-hash": "awaiting_completion",
+          "upload-expired": "receiving",
+          "upload-retry": "receiving"
+        },
+        "offsets": {
+          "upload-1": 0,
+          "upload-partial": 3,
+          "upload-full-new": 8,
+          "upload-wrong-hash": 8,
+          "upload-expired": 3,
+          "upload-retry": 3
+        },
+        "temp_hex": {
+          "upload-1": "",
+          "upload-partial": "616263",
+          "upload-full-new": "66756c6c67616d65",
+          "upload-wrong-hash": "6162636465666768",
+          "upload-expired": "657870",
+          "upload-retry": "616263"
+        },
+        "artifacts": {},
+        "expires_at": {
+          "upload-1": 2000,
+          "upload-partial": 2000,
+          "upload-full-new": 2000,
+          "upload-wrong-hash": 2000,
+          "upload-expired": 1400,
+          "upload-retry": 2000
+        }
+      }
+    },
+    {
+      "name": "stateful-declaration-restarts-unused-period",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "owner": "user_flo_1234",
+          "now": 605799,
+          "commit_ok": true,
+          "upload_id": "upload-other",
+          "request": {
+            "expected_sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab",
+            "expected_size": 8,
+            "filename": "quake3.zip",
+            "mime": "application/octet-stream"
+          }
+        },
+        {
+          "action": "delete_unused",
+          "owner": "user_flo_1234",
+          "now": 605800,
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "session_status": "complete",
+          "artifact_sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "cleanup_count": 0
+        }
+      ],
+      "final": {
+        "session_status": {
+          "upload-1": "receiving",
+          "upload-partial": "receiving",
+          "upload-full-new": "awaiting_completion",
+          "upload-wrong-hash": "awaiting_completion",
+          "upload-complete": "complete",
+          "upload-expired": "receiving",
+          "upload-retry": "receiving"
+        },
+        "offsets": {
+          "upload-1": 0,
+          "upload-partial": 3,
+          "upload-full-new": 8,
+          "upload-wrong-hash": 8,
+          "upload-complete": 8,
+          "upload-expired": 3,
+          "upload-retry": 3
+        },
+        "temp_hex": {
+          "upload-1": "",
+          "upload-partial": "616263",
+          "upload-full-new": "66756c6c67616d65",
+          "upload-wrong-hash": "6162636465666768",
+          "upload-complete": null,
+          "upload-expired": "657870",
+          "upload-retry": "616263"
+        },
+        "artifacts": {
+          "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab": "6162636465666768"
+        },
+        "expires_at": {
+          "upload-1": 2000,
+          "upload-partial": 2000,
+          "upload-full-new": 2000,
+          "upload-wrong-hash": 2000,
+          "upload-complete": 2000,
+          "upload-expired": 1400,
+          "upload-retry": 2000
+        }
+      }
+    },
+    {
+      "name": "stateful-completion-retry-restarts-unused-period",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "complete",
+          "owner": "user_flo_1234",
+          "now": 605799,
+          "commit_ok": true,
+          "upload_id": "upload-complete"
+        },
+        {
+          "action": "delete_unused",
+          "owner": "user_flo_1234",
+          "now": 605800,
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "session_status": "complete",
+          "artifact_sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "cleanup_count": 0
+        }
+      ],
+      "final": {
+        "session_status": {
+          "upload-1": "receiving",
+          "upload-partial": "receiving",
+          "upload-full-new": "awaiting_completion",
+          "upload-wrong-hash": "awaiting_completion",
+          "upload-complete": "complete",
+          "upload-expired": "receiving",
+          "upload-retry": "receiving"
+        },
+        "offsets": {
+          "upload-1": 0,
+          "upload-partial": 3,
+          "upload-full-new": 8,
+          "upload-wrong-hash": 8,
+          "upload-complete": 8,
+          "upload-expired": 3,
+          "upload-retry": 3
+        },
+        "temp_hex": {
+          "upload-1": "",
+          "upload-partial": "616263",
+          "upload-full-new": "66756c6c67616d65",
+          "upload-wrong-hash": "6162636465666768",
+          "upload-complete": null,
+          "upload-expired": "657870",
+          "upload-retry": "616263"
+        },
+        "artifacts": {
+          "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab": "6162636465666768"
+        },
+        "expires_at": {
+          "upload-1": 2000,
+          "upload-partial": 2000,
+          "upload-full-new": 2000,
+          "upload-wrong-hash": 2000,
+          "upload-complete": 2000,
+          "upload-expired": 1400,
+          "upload-retry": 2000
+        }
+      }
+    },
+    {
+      "name": "stateful-referenced-artifact-kept",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "reference",
+          "owner": "user_flo_1234",
+          "now": 1500,
+          "commit_ok": true,
+          "sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"
+        },
+        {
+          "action": "delete_unused",
+          "owner": "user_flo_1234",
+          "now": 6058000,
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "artifact_sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "cleanup_count": 0
+        }
+      ],
+      "final": {
+        "session_status": {
+          "upload-1": "receiving",
+          "upload-partial": "receiving",
+          "upload-full-new": "awaiting_completion",
+          "upload-wrong-hash": "awaiting_completion",
+          "upload-complete": "complete",
+          "upload-expired": "receiving",
+          "upload-retry": "receiving"
+        },
+        "offsets": {
+          "upload-1": 0,
+          "upload-partial": 3,
+          "upload-full-new": 8,
+          "upload-wrong-hash": 8,
+          "upload-complete": 8,
+          "upload-expired": 3,
+          "upload-retry": 3
+        },
+        "temp_hex": {
+          "upload-1": "",
+          "upload-partial": "616263",
+          "upload-full-new": "66756c6c67616d65",
+          "upload-wrong-hash": "6162636465666768",
+          "upload-complete": null,
+          "upload-expired": "657870",
+          "upload-retry": "616263"
+        },
+        "artifacts": {
+          "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab": "6162636465666768"
+        },
+        "expires_at": {
+          "upload-1": 2000,
+          "upload-partial": 2000,
+          "upload-full-new": 2000,
+          "upload-wrong-hash": 2000,
+          "upload-complete": 2000,
+          "upload-expired": 1400,
+          "upload-retry": 2000
+        }
+      }
+    },
+    {
+      "name": "concurrent-publication-before-deletion",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "reference",
+          "owner": "user_flo_1234",
+          "now": 605800,
+          "commit_ok": true,
+          "sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"
+        },
+        {
+          "action": "delete_unused",
+          "owner": "user_flo_1234",
+          "now": 605800,
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "artifact_sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "cleanup_count": 0
+        }
+      ],
+      "final": {
+        "session_status": {
+          "upload-1": "receiving",
+          "upload-partial": "receiving",
+          "upload-full-new": "awaiting_completion",
+          "upload-wrong-hash": "awaiting_completion",
+          "upload-complete": "complete",
+          "upload-expired": "receiving",
+          "upload-retry": "receiving"
+        },
+        "offsets": {
+          "upload-1": 0,
+          "upload-partial": 3,
+          "upload-full-new": 8,
+          "upload-wrong-hash": 8,
+          "upload-complete": 8,
+          "upload-expired": 3,
+          "upload-retry": 3
+        },
+        "temp_hex": {
+          "upload-1": "",
+          "upload-partial": "616263",
+          "upload-full-new": "66756c6c67616d65",
+          "upload-wrong-hash": "6162636465666768",
+          "upload-complete": null,
+          "upload-expired": "657870",
+          "upload-retry": "616263"
+        },
+        "artifacts": {
+          "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab": "6162636465666768"
+        },
+        "expires_at": {
+          "upload-1": 2000,
+          "upload-partial": 2000,
+          "upload-full-new": 2000,
+          "upload-wrong-hash": 2000,
+          "upload-complete": 2000,
+          "upload-expired": 1400,
+          "upload-retry": 2000
+        }
+      }
+    },
+    {
+      "name": "concurrent-deletion-before-publication",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "delete_unused",
+          "owner": "user_flo_1234",
+          "now": 605800,
+          "commit_ok": true
+        },
+        {
+          "action": "reference",
+          "owner": "user_flo_1234",
+          "now": 605800,
+          "commit_ok": true,
+          "sha256": "9c56cc51b374c3ba189210d5b6d4bf57790d351c96c47c02190ecf1e430635ab"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "cleanup_count": 1
+        },
+        {
+          "status": 422,
+          "reason": "artifacts_missing"
+        }
+      ],
+      "final": {
+        "session_status": {
+          "upload-1": "receiving",
+          "upload-partial": "receiving",
+          "upload-full-new": "awaiting_completion",
+          "upload-wrong-hash": "awaiting_completion",
+          "upload-expired": "receiving",
+          "upload-retry": "receiving"
+        },
+        "offsets": {
+          "upload-1": 0,
+          "upload-partial": 3,
+          "upload-full-new": 8,
+          "upload-wrong-hash": 8,
+          "upload-expired": 3,
+          "upload-retry": 3
+        },
+        "temp_hex": {
+          "upload-1": "",
+          "upload-partial": "616263",
+          "upload-full-new": "66756c6c67616d65",
+          "upload-wrong-hash": "6162636465666768",
+          "upload-expired": "657870",
+          "upload-retry": "616263"
+        },
+        "artifacts": {},
+        "expires_at": {
+          "upload-1": 2000,
+          "upload-partial": 2000,
+          "upload-full-new": 2000,
+          "upload-wrong-hash": 2000,
           "upload-expired": 1400,
           "upload-retry": 2000
         }

@@ -28,6 +28,7 @@ ERROR_BY_REASON = {
     "failed": "upload_rejected",
     "hash_mismatch": "upload_hash_mismatch",
     "expired": "upload_expired",
+    "artifacts_missing": "release_artifacts_missing",
     "not_owner": "upload_not_found",
     "chunk_too_large": "upload_chunk_too_large",
     "commit_failed": "upload_unavailable",

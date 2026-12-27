@@ -9,6 +9,11 @@ from __future__ import annotations
 import unicodedata
 from typing import Any
 
+FORBIDDEN_CHARACTERS = '<>:"|?*'
+RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} | {
+    device + digit for device in ("COM", "LPT") for digit in "123456789¹²³"
+}
+
 
 def portable_path_key(path: str) -> str:
     """Return the collision-detection key without changing the install path."""
@@ -16,6 +21,18 @@ def portable_path_key(path: str) -> str:
         unicodedata.normalize("NFC", segment).casefold()
         for segment in path.split("/")
     )
+
+
+def is_portable_path(path: str) -> bool:
+    """Return whether every segment is a usable file name on all supported systems."""
+    for segment in path.split("/"):
+        if any(character in FORBIDDEN_CHARACTERS for character in segment):
+            return False
+        if segment.endswith((".", " ")):
+            return False
+        if segment.split(".")[0].rstrip(" ").upper() in RESERVED_NAMES:
+            return False
+    return True
 
 
 def validate_manifest(manifest: dict[str, Any]) -> list[str]:
@@ -42,11 +59,19 @@ def validate_manifest(manifest: dict[str, Any]) -> list[str]:
                 continue
             files_by_path[path] = file_entry
 
+            if not is_portable_path(path):
+                reject("nonportable_file_path")
+
             key = portable_path_key(path)
             if key in portable_paths:
                 reject("case_insensitive_file_collision")
             else:
                 portable_paths[key] = path
+
+        for key in portable_paths:
+            segments = key.split("/")
+            if any("/".join(segments[:end]) in portable_paths for end in range(1, len(segments))):
+                reject("file_directory_conflict")
 
         launch_path = artifact["launch"]["path"]
         launch_file = files_by_path.get(launch_path)

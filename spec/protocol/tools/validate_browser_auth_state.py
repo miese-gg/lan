@@ -46,6 +46,8 @@ def assert_final(
     roles = {user_id: account["role"] for user_id, account in state["accounts"].items()}
     assert roles == expected["roles"], (case["name"], roles, expected["roles"])
 
+    assert state["issue_audit"] == expected["issue_audit"], (case["name"], state["issue_audit"])
+
     for code in state["codes"]:
         if code["id"] in issued:
             operation = next(

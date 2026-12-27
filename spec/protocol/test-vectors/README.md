@@ -36,19 +36,19 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 
 | File | Coverage |
 |---|---|
-| `release-manifest-v1.json` | JSON Schema structure, required fields, encodings, path constraints, reserved client ID, and detached-signature exclusion |
-| `release-manifest-semantics-v1.json` | Unique targets/paths, portable path collisions, launch and working-directory consistency, and raw-artifact invariants |
+| `release-manifest-v1.json` | JSON Schema structure, required fields, encodings, path constraints, integer limits, reserved client ID, and detached-signature exclusion |
+| `release-manifest-semantics-v1.json` | Unique targets/paths, portable path collisions, portable file names, file/directory conflicts, launch and working-directory consistency, and raw-artifact invariants |
 | `release-manifest-signing-v1.json` | RFC 8785 canonical bytes, domain-separated digests, BIP-340 verification, tampering, and encoding failures |
 | `nip98-v1.json` | Full authorization headers, NIP-01 IDs/signatures, request binding, time windows, endpoint key policy, and replay |
 | `registration-v1.json` | Invite-registration request structure, NIP-49/Unicode examples, sensitive encodings, and invalid fields |
 | `recovery-v1.json` | Backup-fetch and lost-key replacement request structure, recovery codes, new-key material, and invalid fields |
-| `recovery-state-v1.json` | Wrong codes, user/kind binding, expiry, replay, races, NIP-98 failure, duplicate keys, and final state mutations |
+| `recovery-state-v1.json` | Wrong codes, user/kind binding, expiry, replay, races, NIP-98 failure, duplicate keys, browser session/login-code revocation, and final state mutations |
 | `browser-auth-v1.json` | Browser-code issue/exchange structure, purpose values, session responses, and invalid fields |
-| `browser-auth-state-v1.json` | Browser-code/session state, role changes, cookies, CSRF/Origin, replay/races, logout, and commit atomicity |
+| `browser-auth-state-v1.json` | Browser-code/session state, role changes, cookies, CSRF/Origin, replay/races, logout, code-issue audit events, and commit atomicity |
 | `admin-codes-v1.json` | Invite and recovery-code creation request structure, lifetimes, and invalid fields |
 | `admin-codes-state-v1.json` | Desktop/panel rights, role changes, code expiry, replacement, revocation, races, host commands, and audit events |
 | `artifact-uploads-v1.json` | Upload declaration structure, hashes, sizes, filenames, MIME types, and invalid fields |
-| `artifact-upload-state-v1.json` | Durable offsets, real content hashes, retries, races, expiry, hash mismatch, deduplication, and commit failures |
+| `artifact-upload-state-v1.json` | Durable offsets, real content hashes, retries, races, expiry, hash mismatch, deduplication, commit failures, and deletion of unused artifacts |
 | `artifact-download-state-v1.json` | Full/ranged downloads, suffixes, clamping, malformed/multiple/unsatisfiable ranges, ETags, and Content-Range |
 | `game-v1.json` | Game-creation request structure, IDs, titles, tags, and invalid fields |
 | `game-state-v1.json` | Ownership, permanent ID claims, retries, races, commit failure, lookup, filtering, and pagination |

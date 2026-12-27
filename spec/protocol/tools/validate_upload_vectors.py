@@ -30,7 +30,9 @@ def main() -> None:
     create = paths["/api/v1/artifact-uploads"]["post"]
     status = paths["/api/v1/artifact-uploads/{upload_id}"]["get"]
     patch = paths["/api/v1/artifact-uploads/{upload_id}"]["patch"]
-    complete = paths["/api/v1/artifact-uploads/{upload_id}"]["post"]
+    complete = paths["/api/v1/artifact-uploads/{upload_id}/complete"]["post"]
+    # NIP-98 signs the exact URL, so completion must exist at one path only.
+    assert "post" not in paths["/api/v1/artifact-uploads/{upload_id}"]
     for operation in (create, status, patch, complete):
         assert operation["security"] == [{"NIP98": []}]
     assert create["requestBody"]["required"] is True
