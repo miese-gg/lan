@@ -595,6 +595,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/ws/v1": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open the WebSocket for live messages
+         * @description WebSocket upgrade with desktop NIP-98 or a browser session cookie plus Origin. The hub then sends LiveMessage objects as text frames. The NIP-98 u tag uses the http or https form of this URL. See live/live-messages.md.
+         */
+        get: operations["openLiveConnection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -948,6 +968,16 @@ export interface components {
             /** @description Last returned game_id when more results exist, otherwise null */
             next_after: components["schemas"]["GameSlug"] | null;
         };
+        /**
+         * @example {
+         *       "type": "game_changed",
+         *       "game_id": "quake-iii"
+         *     }
+         */
+        LiveMessage: {
+            /** @description Clients ignore unknown types */
+            type: string;
+        };
         /** @description Private IPv4 address in 10.0.0.0/8, 172.16.0.0/12, or 192.168.0.0/16 */
         PeerAddress: string;
         PeerPort: number;
@@ -1285,6 +1315,20 @@ export interface components {
                 /**
                  * @example {
                  *       "error": "artifact_unavailable"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description Live messages are unavailable; the rest of the API may still work */
+        LiveUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "live_unavailable"
                  *     }
                  */
                 "application/json": components["schemas"]["ApiError"];
@@ -3555,6 +3599,35 @@ export interface operations {
             404: components["responses"]["ReleaseNotFound"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["GameUnavailable"];
+        };
+    };
+    openLiveConnection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
+                 * @example http://lanbox.local:8080
+                 */
+                Origin?: components["parameters"]["PanelOrigin"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Connection open; the hub sends LiveMessage objects */
+            101: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["BrowserRequestRejected"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["LiveUnavailable"];
         };
     };
 }
