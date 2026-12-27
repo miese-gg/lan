@@ -95,7 +95,7 @@ export interface paths {
         put?: never;
         /**
          * Replace a lost key with an admin-issued recovery code
-         * @description Requires both a replace-key recovery code and NIP-98 signed by the new key using the key_replacement policy. The hub atomically revokes the old key, activates the new key, replaces the ncryptsec backup, and records the recovery. Stable user/game ownership is preserved; historical releases are not re-signed. Mumble rotation is best-effort and voice_status=pending means it remains pending. See auth/recovery.md for code binding, secrecy, and non-enumerating error rules.
+         * @description Requires both a replace-key recovery code and NIP-98 signed by the new key using the key_replacement policy. The hub atomically revokes the old key, activates the new key, replaces the ncryptsec backup, revokes the user's browser sessions and unused browser login codes, and records the recovery. Stable user/game ownership is preserved; historical releases are not re-signed. Mumble rotation is best-effort and voice_status=pending means it remains pending. See auth/recovery.md for code binding, secrecy, and non-enumerating error rules.
          */
         post: operations["replaceLostKey"];
         delete?: never;
@@ -298,11 +298,7 @@ export interface paths {
         /** Read the durable upload offset and status */
         get: operations["getArtifactUploadStatus"];
         put?: never;
-        /**
-         * Verify and finalize a complete artifact upload
-         * @description Requires offset == expected_size. The hub verifies the complete SHA-256, then atomically moves bytes to artifacts/<sha256>, deduplicates metadata, and marks the session complete. Completion is idempotent. Hash mismatch fails the session and removes temporary bytes; a transient commit failure preserves them for retry.
-         */
-        post: operations["completeArtifactUpload"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -311,6 +307,26 @@ export interface paths {
          * @description Upload-Offset must equal the session's durable offset. The raw request body is hashed by strict NIP-98 and streamed to the temporary file. Empty chunks, overlaps, gaps, declaration overflow, and chunks above the configured maximum are rejected without changing durable bytes. Successful activity extends the session expiry to 24 hours after the latest chunk.
          */
         patch: operations["appendArtifactUploadChunk"];
+        trace?: never;
+    };
+    "/api/v1/artifact-uploads/{upload_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify and finalize a complete artifact upload
+         * @description Requires offset == expected_size. The hub verifies the complete SHA-256, then atomically moves bytes to artifacts/<sha256>, deduplicates metadata, and marks the session complete. Completion is idempotent. Hash mismatch fails the session and removes temporary bytes; a transient commit failure preserves them for retry.
+         */
+        post: operations["completeArtifactUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/artifacts/{sha256}": {
@@ -326,6 +342,46 @@ export interface paths {
          */
         get: operations["downloadArtifact"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/artifacts/{sha256}/peers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List LAN clients that offer an artifact
+         * @description Returns up to 10 randomly chosen clients with a current registration, each with a short-lived grant for this artifact. The list is empty when nobody offers it or no non-yanked release uses it. See distribution/lan-sharing.md.
+         */
+        get: operations["listArtifactPeers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/peers/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Offer complete artifacts to other clients on the LAN
+         * @description Registers or renews this device for 5 minutes and replaces its previous address, port, and artifact list. An empty list stops sharing. The secret is used to check grants and stays the same until the registration expires.
+         */
+        put: operations["registerPeer"];
         post?: never;
         delete?: never;
         options?: never;
@@ -385,7 +441,7 @@ export interface paths {
         put?: never;
         /**
          * Finalize and publish a signed immutable release
-         * @description The request contains the exact RFC 8785 canonical manifest as a JSON string plus its detached BIP-340 signature. NIP-98 and the release signature must use the same active key, which must belong to the game's owner. The hub verifies schema/semantic rules, canonical bytes, artifact hashes/sizes, and the next version_seq in one transaction. Exact retries return the existing release.
+         * @description The request contains the exact RFC 8785 canonical manifest as a JSON string plus its detached BIP-340 signature. NIP-98 and the release signature must use the same active key, which must belong to the game's owner. The hub verifies schema/semantic rules, canonical bytes, artifact hashes/sizes/pieces, and the next version_seq in one transaction. Exact retries return the existing release.
          */
         post: operations["publishGameRelease"];
         delete?: never;
@@ -678,6 +734,28 @@ export interface components {
             games: components["schemas"]["Game"][];
             /** @description Last returned game_id when more results exist, otherwise null */
             next_after: components["schemas"]["GameSlug"] | null;
+        };
+        /** @description Private IPv4 address in 10.0.0.0/8, 172.16.0.0/12, or 192.168.0.0/16 */
+        PeerAddress: string;
+        PeerPort: number;
+        PeerRequest: {
+            address: components["schemas"]["PeerAddress"];
+            port: components["schemas"]["PeerPort"];
+            /** @description Complete artifacts offered by this device; empty stops sharing */
+            artifacts: components["schemas"]["Sha256"][];
+        };
+        PeerRegistration: {
+            /** @description Base64url-encoded 32-byte secret without padding, known only to the hub and this device */
+            readonly peer_secret: string;
+            expires_at: components["schemas"]["UtcTimestamp"];
+        };
+        PeerList: {
+            peers: {
+                address: components["schemas"]["PeerAddress"];
+                port: components["schemas"]["PeerPort"];
+                /** @description Expiry in Unix seconds and MAC, sent unchanged to the peer */
+                grant: string;
+            }[];
         };
         PublishReleaseRequest: {
             /** @description Exact RFC 8785 canonical manifest JSON text, not a nested object */
@@ -979,6 +1057,20 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
+        /** @description LAN sharing state is unavailable; clients download from the hub instead */
+        SharingUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "sharing_unavailable"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
         /** @description Declaration conflicts with an existing active upload session; durable progress is unchanged */
         UploadDeclarationConflict: {
             headers: {
@@ -1263,6 +1355,11 @@ export interface components {
          * @example release_01J3RELEASE7K2Q
          */
         ReleaseId: string;
+        /**
+         * @description Random identifier chosen by the client for this device; separate for each user
+         * @example device_01J3DEVICE7K2Q
+         */
+        DeviceId: string;
         /**
          * @description Optional single bytes=start-end, bytes=start-, or bytes=-suffix range; multiple ranges are rejected
          * @example bytes=3-5
@@ -2021,48 +2118,6 @@ export interface operations {
             503: components["responses"]["UploadUnavailable"];
         };
     };
-    completeArtifactUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /**
-                 * @description Opaque upload session identifier; only its owner may access it
-                 * @example upload_01J3UPLOAD7K2Q9F4
-                 */
-                upload_id: components["parameters"]["UploadId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Artifact verified and complete */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                     *       "size": 1000,
-                     *       "filename": "quake3.zip",
-                     *       "mime": "application/zip",
-                     *       "status": "complete"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["Artifact"];
-                };
-            };
-            401: components["responses"]["AuthenticationRequired"];
-            404: components["responses"]["UploadNotFound"];
-            409: components["responses"]["UploadIncomplete"];
-            410: components["responses"]["UploadExpired"];
-            422: components["responses"]["UploadHashMismatch"];
-            429: components["responses"]["RateLimited"];
-            503: components["responses"]["UploadUnavailable"];
-        };
-    };
     appendArtifactUploadChunk: {
         parameters: {
             query?: never;
@@ -2114,6 +2169,48 @@ export interface operations {
             409: components["responses"]["UploadOffsetConflict"];
             410: components["responses"]["UploadExpired"];
             413: components["responses"]["UploadChunkTooLarge"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["UploadUnavailable"];
+        };
+    };
+    completeArtifactUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Opaque upload session identifier; only its owner may access it
+                 * @example upload_01J3UPLOAD7K2Q9F4
+                 */
+                upload_id: components["parameters"]["UploadId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Artifact verified and complete */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                     *       "size": 1000,
+                     *       "filename": "quake3.zip",
+                     *       "mime": "application/zip",
+                     *       "status": "complete"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Artifact"];
+                };
+            };
+            401: components["responses"]["AuthenticationRequired"];
+            404: components["responses"]["UploadNotFound"];
+            409: components["responses"]["UploadIncomplete"];
+            410: components["responses"]["UploadExpired"];
+            422: components["responses"]["UploadHashMismatch"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["UploadUnavailable"];
         };
@@ -2179,6 +2276,97 @@ export interface operations {
             416: components["responses"]["RangeNotSatisfiable"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["ArtifactUnavailable"];
+        };
+    };
+    listArtifactPeers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Lowercase content-addressed SHA-256 identifier
+                 * @example aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                 */
+                sha256: components["parameters"]["ArtifactSha256"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Clients currently offering the artifact */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "peers": [
+                     *         {
+                     *           "address": "192.168.1.23",
+                     *           "port": 47800,
+                     *           "grant": "1798113600.abababababababababababababababababababababababababababababababab"
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["PeerList"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            404: components["responses"]["ArtifactNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["SharingUnavailable"];
+        };
+    };
+    registerPeer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Random identifier chosen by the client for this device; separate for each user
+                 * @example device_01J3DEVICE7K2Q
+                 */
+                device_id: components["parameters"]["DeviceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "address": "192.168.1.23",
+                 *       "port": 47800,
+                 *       "artifacts": [
+                 *         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["PeerRequest"];
+            };
+        };
+        responses: {
+            /** @description Device registered or renewed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "peer_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                     *       "expires_at": "2026-12-24T12:05:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["PeerRegistration"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["SharingUnavailable"];
         };
     };
     listGames: {
@@ -2400,8 +2588,8 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
-                 *       "manifest_sig": "f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a"
+                 *       "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+                 *       "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19"
                  *     }
                  */
                 "application/json": components["schemas"]["PublishReleaseRequest"];
@@ -2431,8 +2619,8 @@ export interface operations {
                      *       "version_seq": 1,
                      *       "signer_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
                      *       "published_at": "2026-12-23T12:00:00Z",
-                     *       "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
-                     *       "manifest_sig": "f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a",
+                     *       "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+                     *       "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19",
                      *       "yanked_at": null
                      *     }
                      */
@@ -2478,8 +2666,8 @@ export interface operations {
                      *       "version_seq": 1,
                      *       "signer_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
                      *       "published_at": "2026-12-23T12:00:00Z",
-                     *       "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
-                     *       "manifest_sig": "f282471ddccafcb8664b01741960caf7b014850664a2b39b932083a35fe46e93f123c069a75aa9012f8f69c248ea03c2268ac673b39dcfac05e900a6a32eac2a",
+                     *       "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
+                     *       "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19",
                      *       "yanked_at": null
                      *     }
                      */
