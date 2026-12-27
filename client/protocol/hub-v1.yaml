@@ -679,6 +679,83 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/games/{game_id}/version:
+    put:
+      operationId: chooseGameVersion
+      summary: Choose the version of a game that players should use
+      description: >-
+        Recommends or requires one release, or returns to the newest with a null
+        release_id. See distribution/release-control.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/GameSlug"
+        - $ref: "#/components/parameters/PanelOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChooseVersionRequest"
+            example:
+              release_id: release_01J3RELEASE7K2P
+              required: true
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: required
+                next_version_seq: 3
+                latest_release:
+                  release_id: release_01J3RELEASE7K2Q
+                  version: lan-2026.4
+                  version_seq: 2
+                  published_at: "2026-12-24T12:00:00Z"
+                  targets:
+                    - os: linux
+                      arch: x86_64
+                      size: 1000
+                selected_release:
+                  release_id: release_01J3RELEASE7K2P
+                  version: lan-2026.3
+                  version_seq: 1
+                  published_at: "2026-12-23T12:00:00Z"
+                  targets:
+                    - os: linux
+                      arch: x86_64
+                      size: 1000
+                yanked_releases: []
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/GameOrReleaseNotFound"
+        "409":
+          $ref: "#/components/responses/ReleaseConflict"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
   /api/v1/artifact-uploads:
     post:
       operationId: createArtifactUpload
@@ -948,7 +1025,7 @@ paths:
       description: >-
         Returns up to 10 randomly chosen clients with a current registration, each with
         a short-lived grant for this artifact. The list is empty when nobody offers it or
-        no non-yanked release uses it. See distribution/lan-sharing.md.
+        no available release uses it. See distribution/lan-sharing.md.
       security:
         - NIP98: []
       parameters:
@@ -1050,6 +1127,10 @@ paths:
                       active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
                     created_at: "2026-12-22T17:00:00Z"
                     yanked_at: null
+                    yank_reason: null
+                    version_rule: newest
+                    selected_release: null
+                    yanked_releases: []
                     next_version_seq: 2
                     latest_release:
                       release_id: release_01J3RELEASE7K2Q
@@ -1108,6 +1189,10 @@ paths:
                   active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
                 created_at: "2026-12-22T17:00:00Z"
                 yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                selected_release: null
+                yanked_releases: []
                 next_version_seq: 1
                 latest_release: null
         "200":
@@ -1152,6 +1237,10 @@ paths:
                   active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
                 created_at: "2026-12-22T17:00:00Z"
                 yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                selected_release: null
+                yanked_releases: []
                 next_version_seq: 2
                 latest_release:
                   release_id: release_01J3RELEASE7K2Q
@@ -1166,6 +1255,126 @@ paths:
           $ref: "#/components/responses/InvalidRequest"
         "401":
           $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+  /api/v1/games/{game_id}/yank:
+    post:
+      operationId: yankGame
+      summary: Withdraw a game
+      description: >-
+        Admins only. The game leaves the catalogue; existing installations keep
+        working. See distribution/release-control.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/GameSlug"
+        - $ref: "#/components/parameters/PanelOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/YankRequest"
+            example:
+              reason: Crashes when joining a server.
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: "2026-12-27T12:00:00Z"
+                yank_reason: Crashes when joining a server.
+                version_rule: newest
+                next_version_seq: 3
+                latest_release:
+                  release_id: release_01J3RELEASE7K2Q
+                  version: lan-2026.4
+                  version_seq: 2
+                  published_at: "2026-12-24T12:00:00Z"
+                  targets:
+                    - os: linux
+                      arch: x86_64
+                      size: 1000
+                selected_release: null
+                yanked_releases: []
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+    delete:
+      operationId: undoGameYank
+      summary: Undo the withdrawal of a game
+      description: >-
+        Admins only, by NIP-98 from the desktop client. See distribution/release-
+        control.md.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameSlug"
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                next_version_seq: 3
+                latest_release:
+                  release_id: release_01J3RELEASE7K2Q
+                  version: lan-2026.4
+                  version_seq: 2
+                  published_at: "2026-12-24T12:00:00Z"
+                  targets:
+                    - os: linux
+                      arch: x86_64
+                      size: 1000
+                selected_release: null
+                yanked_releases: []
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
         "404":
           $ref: "#/components/responses/GameNotFound"
         "429":
@@ -1212,6 +1421,7 @@ paths:
                 manifest_json: '{"artifacts":[{"arch":"x86_64","filename":"quake3","files":[{"executable":true,"path":"quake3","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"format":"raw","launch":{"args":[],"path":"quake3","working_dir":"."},"os":"linux","piece_sha256":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"changelog_md":"initial LAN release","created_at":"2026-12-22T18:00:00Z","game_id":"quake-iii","manifest_version":1,"signer_pubkey":"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa","version":"lan-2026.3","version_seq":1}'
                 manifest_sig: 38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19
                 yanked_at: null
+                yank_reason: null
         "200":
           description: Identical manifest was already published; existing release returned
           content:
@@ -1259,6 +1469,7 @@ paths:
                 manifest_json: '{"artifacts":[{"arch":"x86_64","filename":"quake3","files":[{"executable":true,"path":"quake3","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"format":"raw","launch":{"args":[],"path":"quake3","working_dir":"."},"os":"linux","piece_sha256":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","size":1000}],"changelog_md":"initial LAN release","created_at":"2026-12-22T18:00:00Z","game_id":"quake-iii","manifest_version":1,"signer_pubkey":"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa","version":"lan-2026.3","version_seq":1}'
                 manifest_sig: 38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19
                 yanked_at: null
+                yank_reason: null
         "401":
           $ref: "#/components/responses/AuthenticationRequired"
         "404":
@@ -1267,6 +1478,132 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/ReleaseUnavailable"
+  /api/v1/releases/{release_id}/yank:
+    post:
+      operationId: yankRelease
+      summary: Withdraw a release
+      description: >-
+        Allowed for the game's owner by NIP-98 and for admins. Existing
+        installations keep working. If the release was selected, the game returns to
+        the newest version. See distribution/release-control.md.
+      security:
+        - NIP98: []
+        - AdminSessionCookie: []
+          CsrfToken: []
+      parameters:
+        - $ref: "#/components/parameters/ReleaseId"
+        - $ref: "#/components/parameters/PanelOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/YankRequest"
+            example:
+              reason: Crashes when joining a server.
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                next_version_seq: 3
+                latest_release:
+                  release_id: release_01J3RELEASE7K2P
+                  version: lan-2026.3
+                  version_seq: 1
+                  published_at: "2026-12-23T12:00:00Z"
+                  targets:
+                    - os: linux
+                      arch: x86_64
+                      size: 1000
+                selected_release: null
+                yanked_releases:
+                  - release_id: release_01J3RELEASE7K2Q
+                    version: lan-2026.4
+                    version_seq: 2
+                    yanked_at: "2026-12-27T12:00:00Z"
+                    yank_reason: Crashes when joining a server.
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/ReleaseYankRejected"
+        "404":
+          $ref: "#/components/responses/ReleaseNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+    delete:
+      operationId: undoReleaseYank
+      summary: Undo the withdrawal of a release
+      description: >-
+        Admins only, by NIP-98 from the desktop client. See distribution/release-
+        control.md.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/ReleaseId"
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III
+                description_md: ioquake3 with the clan map pack.
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                next_version_seq: 3
+                latest_release:
+                  release_id: release_01J3RELEASE7K2Q
+                  version: lan-2026.4
+                  version_seq: 2
+                  published_at: "2026-12-24T12:00:00Z"
+                  targets:
+                    - os: linux
+                      arch: x86_64
+                      size: 1000
+                selected_release: null
+                yanked_releases: []
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "404":
+          $ref: "#/components/responses/ReleaseNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
 components:
   parameters:
     Origin:
@@ -1382,6 +1719,14 @@ components:
       description: Game slug or the reserved @miese-client identifier
       schema:
         $ref: "#/components/schemas/GameId"
+      example: quake-iii
+    GameSlug:
+      name: game_id
+      in: path
+      required: true
+      description: Game slug; the reserved @miese-client identifier is not accepted
+      schema:
+        $ref: "#/components/schemas/GameSlug"
       example: quake-iii
     GameQuery:
       name: q
@@ -1587,6 +1932,35 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: release_not_found
+    GameOrReleaseNotFound:
+      description: No game or release exists with the requested identifier
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            game:
+              value:
+                error: game_not_found
+            release:
+              value:
+                error: release_not_found
+    ReleaseYankRejected:
+      description: Neither the game's owner nor an admin, or a failed panel CSRF/Origin check
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            ownership:
+              value:
+                error: release_ownership_rejected
+            role:
+              value:
+                error: admin_required
+            browser:
+              value:
+                error: browser_request_rejected
     ReleaseOwnershipRejected:
       description: NIP-98 signer does not match the manifest signer or is not authorized for the game owner
       content:
@@ -1597,7 +1971,7 @@ components:
             error: release_ownership_rejected
     ReleaseConflict:
       description: >-
-        Sequence, duplicate-version, path-game, yanked-game, or publication-race conflict.
+        Sequence, duplicate-version, path-game, yanked game or release, or publication-race conflict.
         expected_version_seq is included only when useful for recovery.
       content:
         application/json:
@@ -2538,6 +2912,66 @@ components:
             - $ref: "#/components/schemas/Pubkey"
             - type: 'null'
           description: Owner's current key, or null if revoked without replacement; not proof of who signed old releases
+    YankReason:
+      type: string
+      minLength: 1
+      maxLength: 500
+      pattern: '\S'
+      description: Untrusted plain text shown to members
+    YankRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          $ref: "#/components/schemas/YankReason"
+    ChooseVersionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - release_id
+        - required
+      properties:
+        release_id:
+          type: [string, 'null']
+          pattern: '^[A-Za-z0-9_-]{12,64}$'
+          description: Release to recommend or require, or null for the newest
+        required:
+          type: boolean
+          description: Whether players must switch to this version before playing
+      if:
+        properties:
+          release_id:
+            type: 'null'
+      then:
+        properties:
+          required:
+            const: false
+    YankedRelease:
+      type: object
+      required:
+        - release_id
+        - version
+        - version_seq
+        - yanked_at
+        - yank_reason
+      properties:
+        release_id:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{12,64}$'
+        version:
+          type: string
+          minLength: 1
+          maxLength: 64
+        version_seq:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        yanked_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        yank_reason:
+          $ref: "#/components/schemas/YankReason"
     LatestRelease:
       type: object
       required:
@@ -2585,6 +3019,10 @@ components:
         - owner
         - created_at
         - yanked_at
+        - yank_reason
+        - version_rule
+        - selected_release
+        - yanked_releases
         - next_version_seq
         - latest_release
       properties:
@@ -2604,6 +3042,25 @@ components:
           oneOf:
             - $ref: "#/components/schemas/UtcTimestamp"
             - type: 'null'
+        yank_reason:
+          oneOf:
+            - $ref: "#/components/schemas/YankReason"
+            - type: 'null'
+          description: Present exactly when yanked_at is set
+        version_rule:
+          type: string
+          enum: [newest, recommended, required]
+          description: Which release players should use; selected_release is null exactly for newest
+        selected_release:
+          oneOf:
+            - $ref: "#/components/schemas/LatestRelease"
+            - type: 'null'
+          description: Release chosen by an admin, or null
+        yanked_releases:
+          type: array
+          items:
+            $ref: "#/components/schemas/YankedRelease"
+          description: All withdrawn releases in ascending version_seq order
         next_version_seq:
           type: integer
           minimum: 1
@@ -2733,6 +3190,7 @@ components:
         - manifest_json
         - manifest_sig
         - yanked_at
+        - yank_reason
       properties:
         release_id:
           type: string
@@ -2768,6 +3226,11 @@ components:
             - $ref: "#/components/schemas/UtcTimestamp"
             - type: 'null'
           description: Tombstone timestamp when yanked, otherwise null
+        yank_reason:
+          oneOf:
+            - $ref: "#/components/schemas/YankReason"
+            - type: 'null'
+          description: Present exactly when yanked_at is set
     ApiError:
       type: object
       required:

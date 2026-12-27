@@ -308,6 +308,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/games/{game_id}/version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose the version of a game that players should use
+         * @description Recommends or requires one release, or returns to the newest with a null release_id. See distribution/release-control.md.
+         */
+        put: operations["chooseGameVersion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/artifact-uploads": {
         parameters: {
             query?: never;
@@ -398,7 +418,7 @@ export interface paths {
         };
         /**
          * List LAN clients that offer an artifact
-         * @description Returns up to 10 randomly chosen clients with a current registration, each with a short-lived grant for this artifact. The list is empty when nobody offers it or no non-yanked release uses it. See distribution/lan-sharing.md.
+         * @description Returns up to 10 randomly chosen clients with a current registration, each with a short-lived grant for this artifact. The list is empty when nobody offers it or no available release uses it. See distribution/lan-sharing.md.
          */
         get: operations["listArtifactPeers"];
         put?: never;
@@ -470,6 +490,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/games/{game_id}/yank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a game
+         * @description Admins only. The game leaves the catalogue; existing installations keep working. See distribution/release-control.md.
+         */
+        post: operations["yankGame"];
+        /**
+         * Undo the withdrawal of a game
+         * @description Admins only, by NIP-98 from the desktop client. See distribution/release- control.md.
+         */
+        delete: operations["undoGameYank"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/games/{game_id}/releases": {
         parameters: {
             query?: never;
@@ -502,6 +546,30 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/releases/{release_id}/yank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a release
+         * @description Allowed for the game's owner by NIP-98 and for admins. Existing installations keep working. If the release was selected, the game returns to the newest version. See distribution/release-control.md.
+         */
+        post: operations["yankRelease"];
+        /**
+         * Undo the withdrawal of a release
+         * @description Admins only, by NIP-98 from the desktop client. See distribution/release- control.md.
+         */
+        delete: operations["undoReleaseYank"];
         options?: never;
         head?: never;
         patch?: never;
@@ -769,6 +837,24 @@ export interface components {
             /** @description Owner's current key, or null if revoked without replacement; not proof of who signed old releases */
             active_pubkey: components["schemas"]["Pubkey"] | null;
         };
+        /** @description Untrusted plain text shown to members */
+        YankReason: string;
+        YankRequest: {
+            reason: components["schemas"]["YankReason"];
+        };
+        ChooseVersionRequest: {
+            /** @description Release to recommend or require, or null for the newest */
+            release_id: string | null;
+            /** @description Whether players must switch to this version before playing */
+            required: boolean;
+        };
+        YankedRelease: {
+            release_id: string;
+            version: string;
+            version_seq: number;
+            yanked_at: components["schemas"]["UtcTimestamp"];
+            yank_reason: components["schemas"]["YankReason"];
+        };
         LatestRelease: {
             release_id: string;
             version: string;
@@ -789,6 +875,17 @@ export interface components {
             owner: components["schemas"]["GameOwner"];
             created_at: components["schemas"]["UtcTimestamp"];
             yanked_at: components["schemas"]["UtcTimestamp"] | null;
+            /** @description Present exactly when yanked_at is set */
+            yank_reason: components["schemas"]["YankReason"] | null;
+            /**
+             * @description Which release players should use; selected_release is null exactly for newest
+             * @enum {string}
+             */
+            version_rule: "newest" | "recommended" | "required";
+            /** @description Release chosen by an admin, or null */
+            selected_release: components["schemas"]["LatestRelease"] | null;
+            /** @description All withdrawn releases in ascending version_seq order */
+            yanked_releases: components["schemas"]["YankedRelease"][];
             /** @description Internal release counter for the next publication, filled in by the publishing client; yanked releases still count. It is not the version name, which is always chosen by the publisher. */
             next_version_seq: number;
             /** @description Highest-sequence non-yanked release, or null */
@@ -844,6 +941,8 @@ export interface components {
             readonly manifest_sig: string;
             /** @description Tombstone timestamp when yanked, otherwise null */
             yanked_at: components["schemas"]["UtcTimestamp"] | null;
+            /** @description Present exactly when yanked_at is set */
+            yank_reason: components["schemas"]["YankReason"] | null;
         };
         ApiError: {
             /** @description Generic machine-readable error; no secret or account-state details */
@@ -1028,6 +1127,24 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
+        /** @description No game or release exists with the requested identifier */
+        GameOrReleaseNotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description Neither the game's owner nor an admin, or a failed panel CSRF/Origin check */
+        ReleaseYankRejected: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
         /** @description NIP-98 signer does not match the manifest signer or is not authorized for the game owner */
         ReleaseOwnershipRejected: {
             headers: {
@@ -1042,7 +1159,7 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Sequence, duplicate-version, path-game, yanked-game, or publication-race conflict. expected_version_seq is included only when useful for recovery. */
+        /** @description Sequence, duplicate-version, path-game, yanked game or release, or publication-race conflict. expected_version_seq is included only when useful for recovery. */
         ReleaseConflict: {
             headers: {
                 [name: string]: unknown;
@@ -1453,6 +1570,11 @@ export interface components {
          * @example quake-iii
          */
         GameId: components["schemas"]["GameId"];
+        /**
+         * @description Game slug; the reserved @miese-client identifier is not accepted
+         * @example quake-iii
+         */
+        GameSlug: components["schemas"]["GameSlug"];
         /** @description Case-insensitive literal substring matched against title and game_id */
         GameQuery: string;
         /** @description Exact tag; may be given once */
@@ -2223,6 +2345,103 @@ export interface operations {
             503: components["responses"]["AdminUnavailable"];
         };
     };
+    chooseGameVersion: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
+                 * @example http://lanbox.local:8080
+                 */
+                Origin?: components["parameters"]["PanelOrigin"];
+            };
+            path: {
+                /**
+                 * @description Game slug; the reserved @miese-client identifier is not accepted
+                 * @example quake-iii
+                 */
+                game_id: components["parameters"]["GameSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "release_id": "release_01J3RELEASE7K2P",
+                 *       "required": true
+                 *     }
+                 */
+                "application/json": components["schemas"]["ChooseVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description Resulting game */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "quake-iii",
+                     *       "title": "Quake III",
+                     *       "description_md": "ioquake3 with the clan map pack.",
+                     *       "tags": [
+                     *         "arena",
+                     *         "shooter"
+                     *       ],
+                     *       "owner": {
+                     *         "user_id": "user_01J3MIESE7K2Q9F4",
+                     *         "nickname": "flo",
+                     *         "active_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+                     *       },
+                     *       "created_at": "2026-12-22T17:00:00Z",
+                     *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "required",
+                     *       "next_version_seq": 3,
+                     *       "latest_release": {
+                     *         "release_id": "release_01J3RELEASE7K2Q",
+                     *         "version": "lan-2026.4",
+                     *         "version_seq": 2,
+                     *         "published_at": "2026-12-24T12:00:00Z",
+                     *         "targets": [
+                     *           {
+                     *             "os": "linux",
+                     *             "arch": "x86_64",
+                     *             "size": 1000
+                     *           }
+                     *         ]
+                     *       },
+                     *       "selected_release": {
+                     *         "release_id": "release_01J3RELEASE7K2P",
+                     *         "version": "lan-2026.3",
+                     *         "version_seq": 1,
+                     *         "published_at": "2026-12-23T12:00:00Z",
+                     *         "targets": [
+                     *           {
+                     *             "os": "linux",
+                     *             "arch": "x86_64",
+                     *             "size": 1000
+                     *           }
+                     *         ]
+                     *       },
+                     *       "yanked_releases": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["AdminRejected"];
+            404: components["responses"]["GameOrReleaseNotFound"];
+            409: components["responses"]["ReleaseConflict"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
+        };
+    };
     createArtifactUpload: {
         parameters: {
             query?: never;
@@ -2623,6 +2842,10 @@ export interface operations {
                      *           },
                      *           "created_at": "2026-12-22T17:00:00Z",
                      *           "yanked_at": null,
+                     *           "yank_reason": null,
+                     *           "version_rule": "newest",
+                     *           "selected_release": null,
+                     *           "yanked_releases": [],
                      *           "next_version_seq": 2,
                      *           "latest_release": {
                      *             "release_id": "release_01J3RELEASE7K2Q",
@@ -2706,6 +2929,10 @@ export interface operations {
                      *       },
                      *       "created_at": "2026-12-22T17:00:00Z",
                      *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "selected_release": null,
+                     *       "yanked_releases": [],
                      *       "next_version_seq": 1,
                      *       "latest_release": null
                      *     }
@@ -2757,6 +2984,10 @@ export interface operations {
                      *       },
                      *       "created_at": "2026-12-22T17:00:00Z",
                      *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "selected_release": null,
+                     *       "yanked_releases": [],
                      *       "next_version_seq": 2,
                      *       "latest_release": {
                      *         "release_id": "release_01J3RELEASE7K2Q",
@@ -2778,6 +3009,157 @@ export interface operations {
             };
             400: components["responses"]["InvalidRequest"];
             401: components["responses"]["AuthenticationRequired"];
+            404: components["responses"]["GameNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
+        };
+    };
+    yankGame: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
+                 * @example http://lanbox.local:8080
+                 */
+                Origin?: components["parameters"]["PanelOrigin"];
+            };
+            path: {
+                /**
+                 * @description Game slug; the reserved @miese-client identifier is not accepted
+                 * @example quake-iii
+                 */
+                game_id: components["parameters"]["GameSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Crashes when joining a server."
+                 *     }
+                 */
+                "application/json": components["schemas"]["YankRequest"];
+            };
+        };
+        responses: {
+            /** @description Resulting game */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "quake-iii",
+                     *       "title": "Quake III",
+                     *       "description_md": "ioquake3 with the clan map pack.",
+                     *       "tags": [
+                     *         "arena",
+                     *         "shooter"
+                     *       ],
+                     *       "owner": {
+                     *         "user_id": "user_01J3MIESE7K2Q9F4",
+                     *         "nickname": "flo",
+                     *         "active_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+                     *       },
+                     *       "created_at": "2026-12-22T17:00:00Z",
+                     *       "yanked_at": "2026-12-27T12:00:00Z",
+                     *       "yank_reason": "Crashes when joining a server.",
+                     *       "version_rule": "newest",
+                     *       "next_version_seq": 3,
+                     *       "latest_release": {
+                     *         "release_id": "release_01J3RELEASE7K2Q",
+                     *         "version": "lan-2026.4",
+                     *         "version_seq": 2,
+                     *         "published_at": "2026-12-24T12:00:00Z",
+                     *         "targets": [
+                     *           {
+                     *             "os": "linux",
+                     *             "arch": "x86_64",
+                     *             "size": 1000
+                     *           }
+                     *         ]
+                     *       },
+                     *       "selected_release": null,
+                     *       "yanked_releases": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["AdminRejected"];
+            404: components["responses"]["GameNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
+        };
+    };
+    undoGameYank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Game slug; the reserved @miese-client identifier is not accepted
+                 * @example quake-iii
+                 */
+                game_id: components["parameters"]["GameSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resulting game */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "quake-iii",
+                     *       "title": "Quake III",
+                     *       "description_md": "ioquake3 with the clan map pack.",
+                     *       "tags": [
+                     *         "arena",
+                     *         "shooter"
+                     *       ],
+                     *       "owner": {
+                     *         "user_id": "user_01J3MIESE7K2Q9F4",
+                     *         "nickname": "flo",
+                     *         "active_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+                     *       },
+                     *       "created_at": "2026-12-22T17:00:00Z",
+                     *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "next_version_seq": 3,
+                     *       "latest_release": {
+                     *         "release_id": "release_01J3RELEASE7K2Q",
+                     *         "version": "lan-2026.4",
+                     *         "version_seq": 2,
+                     *         "published_at": "2026-12-24T12:00:00Z",
+                     *         "targets": [
+                     *           {
+                     *             "os": "linux",
+                     *             "arch": "x86_64",
+                     *             "size": 1000
+                     *           }
+                     *         ]
+                     *       },
+                     *       "selected_release": null,
+                     *       "yanked_releases": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["AdminRejected"];
             404: components["responses"]["GameNotFound"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["GameUnavailable"];
@@ -2833,7 +3215,8 @@ export interface operations {
                      *       "published_at": "2026-12-23T12:00:00Z",
                      *       "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
                      *       "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19",
-                     *       "yanked_at": null
+                     *       "yanked_at": null,
+                     *       "yank_reason": null
                      *     }
                      */
                     "application/json": components["schemas"]["Release"];
@@ -2880,7 +3263,8 @@ export interface operations {
                      *       "published_at": "2026-12-23T12:00:00Z",
                      *       "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"quake3\",\"files\":[{\"executable\":true,\"path\":\"quake3\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"format\":\"raw\",\"launch\":{\"args\":[],\"path\":\"quake3\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000}],\"changelog_md\":\"initial LAN release\",\"created_at\":\"2026-12-22T18:00:00Z\",\"game_id\":\"quake-iii\",\"manifest_version\":1,\"signer_pubkey\":\"4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa\",\"version\":\"lan-2026.3\",\"version_seq\":1}",
                      *       "manifest_sig": "38be6a727b54290a38e8391e71a7cc9b2651c1027349aa5a0cfea1002d6aaea1f6d975a8809bf17f0608c28cdb6cddafceed6c51b024d0b0c6e2734980682a19",
-                     *       "yanked_at": null
+                     *       "yanked_at": null,
+                     *       "yank_reason": null
                      *     }
                      */
                     "application/json": components["schemas"]["Release"];
@@ -2890,6 +3274,165 @@ export interface operations {
             404: components["responses"]["ReleaseNotFound"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["ReleaseUnavailable"];
+        };
+    };
+    yankRelease: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
+                 * @example http://lanbox.local:8080
+                 */
+                Origin?: components["parameters"]["PanelOrigin"];
+            };
+            path: {
+                /**
+                 * @description Opaque immutable release identifier
+                 * @example release_01J3RELEASE7K2Q
+                 */
+                release_id: components["parameters"]["ReleaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Crashes when joining a server."
+                 *     }
+                 */
+                "application/json": components["schemas"]["YankRequest"];
+            };
+        };
+        responses: {
+            /** @description Resulting game */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "quake-iii",
+                     *       "title": "Quake III",
+                     *       "description_md": "ioquake3 with the clan map pack.",
+                     *       "tags": [
+                     *         "arena",
+                     *         "shooter"
+                     *       ],
+                     *       "owner": {
+                     *         "user_id": "user_01J3MIESE7K2Q9F4",
+                     *         "nickname": "flo",
+                     *         "active_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+                     *       },
+                     *       "created_at": "2026-12-22T17:00:00Z",
+                     *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "next_version_seq": 3,
+                     *       "latest_release": {
+                     *         "release_id": "release_01J3RELEASE7K2P",
+                     *         "version": "lan-2026.3",
+                     *         "version_seq": 1,
+                     *         "published_at": "2026-12-23T12:00:00Z",
+                     *         "targets": [
+                     *           {
+                     *             "os": "linux",
+                     *             "arch": "x86_64",
+                     *             "size": 1000
+                     *           }
+                     *         ]
+                     *       },
+                     *       "selected_release": null,
+                     *       "yanked_releases": [
+                     *         {
+                     *           "release_id": "release_01J3RELEASE7K2Q",
+                     *           "version": "lan-2026.4",
+                     *           "version_seq": 2,
+                     *           "yanked_at": "2026-12-27T12:00:00Z",
+                     *           "yank_reason": "Crashes when joining a server."
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["ReleaseYankRejected"];
+            404: components["responses"]["ReleaseNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
+        };
+    };
+    undoReleaseYank: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Opaque immutable release identifier
+                 * @example release_01J3RELEASE7K2Q
+                 */
+                release_id: components["parameters"]["ReleaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resulting game */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "quake-iii",
+                     *       "title": "Quake III",
+                     *       "description_md": "ioquake3 with the clan map pack.",
+                     *       "tags": [
+                     *         "arena",
+                     *         "shooter"
+                     *       ],
+                     *       "owner": {
+                     *         "user_id": "user_01J3MIESE7K2Q9F4",
+                     *         "nickname": "flo",
+                     *         "active_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+                     *       },
+                     *       "created_at": "2026-12-22T17:00:00Z",
+                     *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "next_version_seq": 3,
+                     *       "latest_release": {
+                     *         "release_id": "release_01J3RELEASE7K2Q",
+                     *         "version": "lan-2026.4",
+                     *         "version_seq": 2,
+                     *         "published_at": "2026-12-24T12:00:00Z",
+                     *         "targets": [
+                     *           {
+                     *             "os": "linux",
+                     *             "arch": "x86_64",
+                     *             "size": 1000
+                     *           }
+                     *         ]
+                     *       },
+                     *       "selected_release": null,
+                     *       "yanked_releases": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["AdminRejected"];
+            404: components["responses"]["ReleaseNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
         };
     };
 }

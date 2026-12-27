@@ -80,6 +80,7 @@ export const sampleReleases: Release[] = SAMPLES.flatMap((sample) => {
     manifest_json: JSON.stringify({ changelog_md: notes }),
     manifest_sig: "00".repeat(64),
     yanked_at: null,
+    yank_reason: null,
   };
 });
 
@@ -93,6 +94,10 @@ export const sampleGames: Game[] = SAMPLES.map((sample) => {
     owner: OWNERS[sample.owner],
     created_at: "2026-11-01T18:00:00Z",
     yanked_at: null,
+    yank_reason: null,
+    version_rule: "newest",
+    selected_release: null,
+    yanked_releases: [],
     next_version_seq: (release?.version_seq ?? 0) + 1,
     latest_release:
       release && sample.release
