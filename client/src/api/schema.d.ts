@@ -308,6 +308,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the audit log, newest first
+         * @description Requires a current admin through desktop NIP-98 or an admin browser session. Entries are append-only and never contain secrets. See auth/audit-log.md.
+         */
+        get: operations["listAuditEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/games/{game_id}/version": {
         parameters: {
             query?: never;
@@ -760,6 +780,38 @@ export interface components {
         AdminUserList: {
             users: components["schemas"]["AdminUser"][];
             next_after: components["schemas"]["UserId"] | null;
+        };
+        /** @description Action listed in auth/audit-log.md; later versions may add more */
+        AuditActionName: string;
+        AuditEntry: {
+            seq: number;
+            at: components["schemas"]["UtcTimestamp"];
+            action: components["schemas"]["AuditActionName"];
+            /** @enum {string} */
+            actor_type: "user" | "code" | "host";
+            actor_user_id: components["schemas"]["UserId"] | null;
+            /** @enum {unknown} */
+            via: "desktop" | "panel" | null;
+            /** @description Exactly the fields listed for the action in auth/audit-log.md */
+            details: {
+                user_id?: components["schemas"]["UserId"];
+                invite_id?: components["schemas"]["AdminObjectId"];
+                recovery_id?: components["schemas"]["AdminObjectId"];
+                role?: components["schemas"]["UserRole"];
+                kind?: components["schemas"]["RecoveryKind"];
+                purpose?: components["schemas"]["BrowserPurpose"];
+                sha256?: components["schemas"]["Sha256"];
+                game_id?: components["schemas"]["GameId"];
+                release_id?: string | null;
+                version?: string;
+                /** @enum {string} */
+                version_rule?: "newest" | "recommended" | "required";
+                reason?: components["schemas"]["YankReason"];
+            };
+        };
+        AuditPage: {
+            entries: components["schemas"]["AuditEntry"][];
+            next_before: number | null;
         };
         /** @enum {string} */
         InviteStatus: "open" | "used" | "revoked" | "expired";
@@ -1549,6 +1601,11 @@ export interface components {
         InviteStatusFilter: components["schemas"]["InviteStatus"];
         /** @description Last invite ID of the previous page */
         InviteAfter: components["schemas"]["AdminObjectId"];
+        /** @description Return only entries with a lower seq; use next_before from the previous page */
+        AuditBefore: number;
+        AuditAction: components["schemas"]["AuditActionName"];
+        /** @description Matches the acting user or the affected user */
+        AuditUser: components["schemas"]["UserId"];
         AdminLimit: number;
         /**
          * @description Opaque upload session identifier; only its owner may access it
@@ -2341,6 +2398,71 @@ export interface operations {
             403: components["responses"]["AdminRejected"];
             404: components["responses"]["RecoveryCodeNotFound"];
             409: components["responses"]["CodeAlreadyUsed"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["AdminUnavailable"];
+        };
+    };
+    listAuditEntries: {
+        parameters: {
+            query?: {
+                /** @description Return only entries with a lower seq; use next_before from the previous page */
+                before?: components["parameters"]["AuditBefore"];
+                action?: components["parameters"]["AuditAction"];
+                /** @description Matches the acting user or the affected user */
+                user_id?: components["parameters"]["AuditUser"];
+                limit?: components["parameters"]["AdminLimit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of audit entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "entries": [
+                     *         {
+                     *           "seq": 42,
+                     *           "at": "2026-12-27T12:00:00Z",
+                     *           "action": "release_yank",
+                     *           "actor_type": "user",
+                     *           "actor_user_id": "user_01J3ADMIN7K2Q9F4",
+                     *           "via": "panel",
+                     *           "details": {
+                     *             "game_id": "quake-iii",
+                     *             "release_id": "release_01J3RELEASE7K2Q",
+                     *             "reason": "Crashes when joining a server."
+                     *           }
+                     *         },
+                     *         {
+                     *           "seq": 41,
+                     *           "at": "2026-12-27T11:30:00Z",
+                     *           "action": "invite_redeem",
+                     *           "actor_type": "code",
+                     *           "actor_user_id": null,
+                     *           "via": null,
+                     *           "details": {
+                     *             "invite_id": "invite_01J3INVITE7K2Q",
+                     *             "user_id": "user_01J3MIESE7K2Q9F4",
+                     *             "role": "member"
+                     *           }
+                     *         }
+                     *       ],
+                     *       "next_before": 41
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AuditPage"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["AdminRejected"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["AdminUnavailable"];
         };
