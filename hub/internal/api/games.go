@@ -38,6 +38,12 @@ type yankedRelease struct {
 	YankReason string `json:"yank_reason"`
 }
 
+type gamePicture struct {
+	SHA256 string `json:"sha256"`
+	MIME   string `json:"mime"`
+	Size   int64  `json:"size"`
+}
+
 type game struct {
 	GameID          string          `json:"game_id"`
 	Title           string          `json:"title"`
@@ -48,6 +54,7 @@ type game struct {
 	YankedAt        *string         `json:"yanked_at"`
 	YankReason      *string         `json:"yank_reason"`
 	VersionRule     string          `json:"version_rule"`
+	Picture         *gamePicture    `json:"picture"`
 	SelectedRelease *releaseSummary `json:"selected_release"`
 	YankedReleases  []yankedRelease `json:"yanked_releases"`
 	NextVersionSeq  int64           `json:"next_version_seq"`
@@ -65,6 +72,9 @@ func gameOf(g store.Game) game {
 		Owner:     gameOwner{g.Owner.ID, g.Owner.Nickname, orNull(g.Owner.PubKey)},
 		CreatedAt: timestamp(g.CreatedAt), YankedAt: timestampOrNull(g.YankedAt), YankReason: orNull(g.YankReason),
 		VersionRule: "newest", YankedReleases: []yankedRelease{}, NextVersionSeq: 1,
+	}
+	if g.Picture != nil {
+		result.Picture = &gamePicture{g.Picture.SHA256, g.Picture.MIME, g.Picture.Size}
 	}
 	for _, r := range g.Releases {
 		result.NextVersionSeq = r.Seq + 1
@@ -109,9 +119,15 @@ func parseNewGame(body []byte) (store.NewGame, bool) {
 	if err != nil {
 		return store.NewGame{}, false
 	}
+	result, ok := parseGameTexts(object)
+	result.ID, _ = object["game_id"].(string)
+	return result, ok && validSlug(result.ID, 64)
+}
+
+// parseGameTexts reads the fields that can be edited later.
+func parseGameTexts(object map[string]any) (store.NewGame, bool) {
 	var result store.NewGame
 	var descriptionOK bool
-	result.ID, _ = object["game_id"].(string)
 	result.Title, _ = object["title"].(string)
 	result.DescriptionMD, descriptionOK = object["description_md"].(string)
 	tags, tagsOK := object["tags"].([]any)
@@ -124,7 +140,7 @@ func parseNewGame(body []byte) (store.NewGame, bool) {
 		seen[tag] = true
 		result.Tags = append(result.Tags, tag)
 	}
-	return result, tagsOK && len(tags) <= 10 && validSlug(result.ID, 64) && validTitle(result.Title) &&
+	return result, tagsOK && len(tags) <= 10 && validTitle(result.Title) &&
 		descriptionOK && utf8.RuneCountInString(result.DescriptionMD) <= 65536
 }
 

@@ -21,6 +21,7 @@ var files = []string{
 	"test-vectors/artifact-upload-state-v1.json",
 	"test-vectors/artifact-uploads-v1.json",
 	"test-vectors/audit-log-v1.json",
+	"test-vectors/game-editing-v1.json",
 	"test-vectors/game-state-v1.json",
 	"test-vectors/game-v1.json",
 	"test-vectors/nip98-v1.json",

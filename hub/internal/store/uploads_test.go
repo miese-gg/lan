@@ -551,7 +551,7 @@ cases:
 				if g.Yanked {
 					at, reason = 5, "broken"
 				}
-				store.mustExec(t, "INSERT INTO games VALUES (?, ?, ?, ?, ?, 1, ?, ?, NULL, 0)", id, g.Title, g.Description, string(tags), g.Owner, at, reason)
+				store.mustExec(t, "INSERT INTO games VALUES (?, ?, ?, ?, ?, 1, ?, ?, NULL, 0, NULL)", id, g.Title, g.Description, string(tags), g.Owner, at, reason)
 				for _, r := range g.Releases {
 					store.addRelease(t, id, fmt.Sprint(id, r.Seq), r.Seq, r.Yanked)
 				}

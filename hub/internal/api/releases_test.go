@@ -123,7 +123,7 @@ func TestSharedPublicationVectors(t *testing.T) {
 				if g.Yanked {
 					at, reason = 5, "broken"
 				}
-				hub.exec("INSERT INTO games VALUES (?, 'Game', '', '[]', ?, 1, ?, ?, NULL, 0)", id, g.Owner, at, reason)
+				hub.exec("INSERT INTO games VALUES (?, 'Game', '', '[]', ?, 1, ?, ?, NULL, 0, NULL)", id, g.Owner, at, reason)
 			}
 			for hash, a := range file.Fixtures.Artifacts {
 				pieces, err := json.Marshal(a.Pieces)

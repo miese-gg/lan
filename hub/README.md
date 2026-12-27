@@ -2,7 +2,7 @@
 
 The server of the miese.gg LAN platform, written in Go. It is one program with a SQLite database.
 
-**Status:** early development. Accounts and games work, from uploading and publishing to withdrawing releases.
+**Status:** early development. Accounts and games work, from uploading and publishing to editing and withdrawing.
 Recovery, live messages, LAN sharing, and the web pages will follow.
 
 ## Getting started

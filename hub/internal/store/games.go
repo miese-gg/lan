@@ -46,7 +46,8 @@ type ReleaseSummary struct {
 
 type Game struct {
 	NewGame
-	Owner      User // PubKey is empty if the owner has no active key.
+	Picture    *Picture // without its content
+	Owner      User     // PubKey is empty if the owner has no active key.
 	CreatedAt  int64
 	YankedAt   *int64
 	YankReason string
@@ -69,18 +70,14 @@ func (s *Store) CreateGame(ctx context.Context, owner string, game NewGame, now 
 		return Game{}, false, err
 	}
 	defer tx.Rollback()
-	tags := slices.Sorted(slices.Values(game.Tags))
-	if tags == nil {
-		tags = []string{}
-	}
-	encoded, err := json.Marshal(tags)
+	tags, encoded, err := sortTags(game.Tags)
 	if err != nil {
 		return Game{}, false, err
 	}
 	inserted, err := tx.ExecContext(ctx, `
 		INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at)
 		VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
-		game.ID, game.Title, game.DescriptionMD, string(encoded), owner, now.UnixMilli())
+		game.ID, game.Title, game.DescriptionMD, encoded, owner, now.UnixMilli())
 	if err != nil {
 		return Game{}, false, err
 	}
@@ -108,18 +105,32 @@ func (s *Store) CreateGame(ctx context.Context, owner string, game NewGame, now 
 	return result, added == 1, nil
 }
 
+// sortTags returns the tags in their stored order, and as they are written to the database.
+func sortTags(given []string) (tags []string, encoded string, err error) {
+	tags = slices.Sorted(slices.Values(given))
+	if tags == nil {
+		tags = []string{}
+	}
+	data, err := json.Marshal(tags)
+	return tags, string(data), err
+}
+
 // Game returns one game with all its releases, also if it was withdrawn.
 func (s *Store) Game(ctx context.Context, id string) (Game, error) {
 	game := Game{NewGame: NewGame{ID: id}}
 	var tags string
+	var picture Picture
 	err := s.db.QueryRowContext(ctx, `
 		SELECT title, description_md, tags_json, games.created_at, yanked_at, coalesce(yank_reason, ''),
-			coalesce(selected_release_id, ''), required, users.id, users.nickname, users.role, coalesce(user_keys.pubkey, '')
+			coalesce(selected_release_id, ''), required, users.id, users.nickname, users.role, coalesce(user_keys.pubkey, ''),
+			coalesce(pictures.sha256, ''), coalesce(pictures.mime, ''), coalesce(length(pictures.content), 0)
 		FROM games JOIN users ON users.id = owner_user_id
+		LEFT JOIN pictures ON pictures.sha256 = picture_sha256
 		LEFT JOIN user_keys ON user_keys.user_id = users.id AND user_keys.revoked_at IS NULL
 		WHERE games.id = ?`, id,
 	).Scan(&game.Title, &game.DescriptionMD, &tags, &game.CreatedAt, &game.YankedAt, &game.YankReason,
-		&game.SelectedID, &game.Required, &game.Owner.ID, &game.Owner.Nickname, &game.Owner.Role, &game.Owner.PubKey)
+		&game.SelectedID, &game.Required, &game.Owner.ID, &game.Owner.Nickname, &game.Owner.Role, &game.Owner.PubKey,
+		&picture.SHA256, &picture.MIME, &picture.Size)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Game{}, ErrGameNotFound
 	}
@@ -128,6 +139,9 @@ func (s *Store) Game(ctx context.Context, id string) (Game, error) {
 	}
 	if err := json.Unmarshal([]byte(tags), &game.Tags); err != nil {
 		return Game{}, err
+	}
+	if picture.SHA256 != "" {
+		game.Picture = &picture
 	}
 
 	rows, err := s.db.QueryContext(ctx, `

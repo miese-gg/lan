@@ -118,6 +118,7 @@ func (s *server) releaseFailed(w http.ResponseWriter, r *http.Request, unavailab
 	}{
 		{store.ErrKeyNotActive, http.StatusUnauthorized, "authentication_required"},
 		{store.ErrNotOwner, http.StatusForbidden, "release_ownership_rejected"},
+		{store.ErrEditRejected, http.StatusForbidden, "game_ownership_rejected"},
 		{store.ErrAdminRequired, http.StatusForbidden, "admin_required"},
 		{store.ErrGameNotFound, http.StatusNotFound, "game_not_found"},
 		{store.ErrReleaseNotFound, http.StatusNotFound, "release_not_found"},

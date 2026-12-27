@@ -1,0 +1,1045 @@
+{
+  "vector_version": 1,
+  "description": "Editing games, pictures with real image files, rights, and exact audit events.",
+  "requests": [
+    {
+      "name": "valid-edit",
+      "valid": true,
+      "request": {
+        "title": "Quake III",
+        "description_md": "",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    {
+      "name": "valid-without-tags",
+      "valid": true,
+      "request": {
+        "title": "Quake III",
+        "description_md": "",
+        "tags": []
+      }
+    },
+    {
+      "name": "invalid-missing-tags",
+      "valid": false,
+      "request": {
+        "title": "Quake III",
+        "description_md": ""
+      }
+    },
+    {
+      "name": "invalid-game-id",
+      "valid": false,
+      "request": {
+        "title": "Quake III",
+        "description_md": "",
+        "tags": [
+          "arena"
+        ],
+        "game_id": "other"
+      }
+    },
+    {
+      "name": "invalid-owner",
+      "valid": false,
+      "request": {
+        "title": "Quake III",
+        "description_md": "",
+        "tags": [
+          "arena"
+        ],
+        "owner": "user_ben_1234"
+      }
+    },
+    {
+      "name": "invalid-empty-title",
+      "valid": false,
+      "request": {
+        "title": "",
+        "description_md": "",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    {
+      "name": "invalid-tag",
+      "valid": false,
+      "request": {
+        "title": "Quake III",
+        "description_md": "",
+        "tags": [
+          "Not Valid"
+        ]
+      }
+    },
+    {
+      "name": "invalid-duplicate-tag",
+      "valid": false,
+      "request": {
+        "title": "Quake III",
+        "description_md": "",
+        "tags": [
+          "a",
+          "a"
+        ]
+      }
+    }
+  ],
+  "pictures": {
+    "png": {
+      "mime": "image/png",
+      "valid": true,
+      "hex": "89504e470d0a1a0a0000000d49484452000000100000000901000000001351919f0000000e4944415478da6358b58a01070200a1790bf507a5ff3b0000000049454e44ae426082"
+    },
+    "jpeg": {
+      "mime": "image/jpeg",
+      "valid": true,
+      "hex": "ffd8ffe000104a46494600010100000100010000ffdb0043000d090a0b0a080d0b0a0b0e0e0d0f13201513121213271c1e17202e2931302e292d2c333a4a3e333646372c2d405741464c4e525352323e5a615a50604a51524fffdb0043010e0e0e131113261515264f352d354f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4fffc00011080009001003012200021101031101ffc400160001010100000000000000000000000000000406ffc400171001000300000000000000000000000000001662a1ffc4001501010100000000000000000000000000000304ffc400191100010500000000000000000000000000000304141551ffda000c03010002110311003f0082497d2497d6205744db0598a1ffd9"
+    },
+    "largest": {
+      "mime": "image/png",
+      "valid": true,
+      "hex": "89504e470d0a1a0a0000000d4948445200000780000004380100000000c0a8fcee000004094944415478daedcf810000000002a0fd51a61ce432283d1361616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161e1170373578461247f3d090000000049454e44ae426082"
+    },
+    "too-wide": {
+      "mime": "image/png",
+      "valid": false,
+      "hex": "89504e470d0a1a0a0000000d4948445200000781000000090100000000140367cb000000204944415478da635835d200c3a88f477d3ceae3511f8ffa78d4c7a33e1e7000008e6ca0a63ac2d8fa0000000049454e44ae426082"
+    },
+    "too-high": {
+      "mime": "image/png",
+      "valid": false,
+      "hex": "89504e470d0a1a0a0000000d4948445200000010000004390100000000e364b2210000001d4944415478daedc2310d0000000220fb4731a5353c60a48daaaaead901da329c00c18e89860000000049454e44ae426082"
+    },
+    "png-called-jpeg": {
+      "mime": "image/jpeg",
+      "valid": false,
+      "hex": "89504e470d0a1a0a0000000d49484452000000100000000901000000001351919f0000000e4944415478da6358b58a01070200a1790bf507a5ff3b0000000049454e44ae426082"
+    },
+    "jpeg-called-png": {
+      "mime": "image/png",
+      "valid": false,
+      "hex": "ffd8ffe000104a46494600010100000100010000ffdb0043000d090a0b0a080d0b0a0b0e0e0d0f13201513121213271c1e17202e2931302e292d2c333a4a3e333646372c2d405741464c4e525352323e5a615a50604a51524fffdb0043010e0e0e131113261515264f352d354f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4fffc00011080009001003012200021101031101ffc400160001010100000000000000000000000000000406ffc400171001000300000000000000000000000000001662a1ffc4001501010100000000000000000000000000000304ffc400191100010500000000000000000000000000000304141551ffda000c03010002110311003f0082497d2497d6205744db0598a1ffd9"
+    },
+    "cut-off-png": {
+      "mime": "image/png",
+      "valid": false,
+      "hex": "89504e470d0a1a0a0000000d49484452000000100000000901000000001351919f0000000e4944415478da6358b58a01070200a1790bf507a5ff3b"
+    },
+    "cut-off-jpeg": {
+      "mime": "image/jpeg",
+      "valid": false,
+      "hex": "ffd8ffe000104a46494600010100000100010000ffdb0043000d090a0b0a080d0b0a0b0e0e0d0f13201513121213271c1e17202e2931302e292d2c333a4a3e333646372c2d405741464c4e525352323e5a615a50604a51524fffdb0043010e0e0e131113261515264f352d354f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4fffc00011080009001003012200021101031101ffc4001600010101000000000000000000000000000004"
+    },
+    "damaged-png": {
+      "mime": "image/png",
+      "valid": false,
+      "hex": "89504e470d0a1a0a0000000d49484452000000100000000901000000001351919f0000000e4944415478da6358b58a01070200a0790bf507a5ff3b0000000049454e44ae426082"
+    },
+    "svg": {
+      "mime": "image/svg+xml",
+      "valid": false,
+      "hex": "3c73766720786d6c6e733d22687474703a2f2f7777772e77332e6f72672f323030302f737667222f3e"
+    },
+    "svg-called-png": {
+      "mime": "image/png",
+      "valid": false,
+      "hex": "3c73766720786d6c6e733d22687474703a2f2f7777772e77332e6f72672f323030302f737667222f3e"
+    },
+    "empty": {
+      "mime": "image/png",
+      "valid": false,
+      "hex": ""
+    }
+  },
+  "fixtures": {
+    "roles": {
+      "user_flo_1234": "member",
+      "user_ben_1234": "member",
+      "user_anni_1234": "admin"
+    },
+    "games": {
+      "quake-iii": {
+        "owner": "user_flo_1234",
+        "title": "Quake III",
+        "description_md": "Clan maps.",
+        "tags": [
+          "arena"
+        ],
+        "picture": null
+      },
+      "withdrawn-game": {
+        "owner": "user_flo_1234",
+        "title": "Quake III",
+        "description_md": "Clan maps.",
+        "tags": [
+          "arena"
+        ],
+        "picture": null
+      },
+      "other-game": {
+        "owner": "user_ben_1234",
+        "title": "Other",
+        "description_md": "",
+        "tags": [],
+        "picture": null
+      }
+    },
+    "audit": []
+  },
+  "cases": [
+    {
+      "name": "owner-edits",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "admin-edits",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_anni_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "game_edit",
+          "actor": "user_anni_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "other-member-cannot-edit",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_ben_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        },
+        {
+          "action": "set_picture",
+          "user_id": "user_ben_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "remove_picture",
+          "user_id": "user_ben_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "error": "game_ownership_rejected"
+        },
+        {
+          "status": 403,
+          "error": "game_ownership_rejected"
+        },
+        {
+          "status": 403,
+          "error": "game_ownership_rejected"
+        }
+      ],
+      "audit": []
+    },
+    {
+      "name": "same-values-are-no-change",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        },
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "last-edit-wins",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "One",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        },
+        {
+          "action": "edit",
+          "user_id": "user_anni_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Two",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "One",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Two",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        },
+        {
+          "action": "game_edit",
+          "actor": "user_anni_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "withdrawn-game-can-be-edited",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "withdrawn-game",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "withdrawn-game"
+        }
+      ]
+    },
+    {
+      "name": "unknown-game",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "missing",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        },
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "missing",
+          "commit_ok": true,
+          "picture": "png"
+        }
+      ],
+      "expected": [
+        {
+          "status": 404,
+          "error": "game_not_found"
+        },
+        {
+          "status": 404,
+          "error": "game_not_found"
+        }
+      ],
+      "audit": []
+    },
+    {
+      "name": "failed-edit-changes-nothing",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": false,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        },
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 503,
+          "error": "game_unavailable"
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "picture-is-set-and-loaded",
+      "operations": [
+        {
+          "action": "get_picture",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+        },
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "get_picture",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+        }
+      ],
+      "expected": [
+        {
+          "status": 404,
+          "error": "picture_not_found"
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        },
+        {
+          "status": 200
+        }
+      ],
+      "audit": [
+        {
+          "action": "picture_set",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "same-picture-is-no-change",
+      "operations": [
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "picture_set",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "replaced-picture-is-deleted",
+      "operations": [
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "jpeg"
+        },
+        {
+          "action": "get_picture",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+        },
+        {
+          "action": "get_picture",
+          "sha256": "e5d4714aedc246b193161232c08b2a8a66e21cc938d71d01d92644ec3fb8c65a"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "e5d4714aedc246b193161232c08b2a8a66e21cc938d71d01d92644ec3fb8c65a"
+          }
+        },
+        {
+          "status": 404,
+          "error": "picture_not_found"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "audit": [
+        {
+          "action": "picture_set",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        },
+        {
+          "action": "picture_set",
+          "sha256": "e5d4714aedc246b193161232c08b2a8a66e21cc938d71d01d92644ec3fb8c65a",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "picture-is-removed-once",
+      "operations": [
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "remove_picture",
+          "user_id": "user_anni_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true
+        },
+        {
+          "action": "remove_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true
+        },
+        {
+          "action": "get_picture",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": null
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": null
+          }
+        },
+        {
+          "status": 404,
+          "error": "picture_not_found"
+        }
+      ],
+      "audit": [
+        {
+          "action": "picture_set",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        },
+        {
+          "action": "picture_remove",
+          "actor": "user_anni_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "shared-picture-stays-for-the-other-game",
+      "operations": [
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "set_picture",
+          "user_id": "user_ben_1234",
+          "game_id": "other-game",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "remove_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true
+        },
+        {
+          "action": "get_picture",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Other",
+            "description_md": "",
+            "tags": [],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": null
+          }
+        },
+        {
+          "status": 200
+        }
+      ],
+      "audit": [
+        {
+          "action": "picture_set",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        },
+        {
+          "action": "picture_set",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
+          "actor": "user_ben_1234",
+          "game_id": "other-game"
+        },
+        {
+          "action": "picture_remove",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "bad-picture-keeps-the-old-one",
+      "operations": [
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "svg"
+        },
+        {
+          "action": "get_picture",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        },
+        {
+          "status": 422,
+          "error": "picture_invalid"
+        },
+        {
+          "status": 200
+        }
+      ],
+      "audit": [
+        {
+          "action": "picture_set",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "editing-keeps-the-picture",
+      "operations": [
+        {
+          "action": "set_picture",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "picture": "png"
+        },
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346"
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "picture_set",
+          "sha256": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        },
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    }
+  ]
+}
