@@ -30,7 +30,9 @@ func Valid(name string) bool {
 	length := utf8.RuneCountInString(name)
 	return length >= 1 && length <= maxLength && utf8.ValidString(name) &&
 		!strings.ContainsAny(name, `@/\`) &&
-		!strings.ContainsFunc(name, func(r rune) bool { return unicode.In(r, unicode.C, unicode.Z, blank) })
+		!strings.ContainsFunc(name, func(r rune) bool {
+			return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Cs, unicode.Co, unicode.Z, blank)
+		})
 }
 
 // Key returns the form used for comparison, in which "Flo" and "flo" are equal.

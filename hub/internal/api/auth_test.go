@@ -126,7 +126,7 @@ func TestSharedVectorsWithDatabase(t *testing.T) {
 			request := httptest.NewRequest(test.Request.Method, strings.TrimPrefix(test.Request.URL, publicURL), body)
 			request.Header.Set("Authorization", test.Authorization)
 
-			user, _, err := hub.authenticateMember(request)
+			user, _, err := hub.authenticateMember(request, smallBody)
 			if test.ExpectedError == nil {
 				if err != nil || user.PubKey != file.PublicKeyHex {
 					t.Errorf("got %+v, %v", user, err)
@@ -214,7 +214,7 @@ func TestCurrentIdentity(t *testing.T) {
 	want := fmt.Sprintf(`{"user_id":"user_flo_1234","active_pubkey":"%s","nickname":"Flo","role":"member"}`, flo.pubkey())
 	const refused = `{"error":"authentication_required"}`
 	first := flo.authorize(t, now, "GET", publicURL+me, nil)
-	large := bytes.Repeat([]byte("x"), maxJSONBody+1)
+	large := bytes.Repeat([]byte("x"), smallBody+1)
 	for _, test := range []struct {
 		name    string
 		target  string
@@ -270,3 +270,5 @@ func TestCurrentIdentity(t *testing.T) {
 		t.Errorf("broken database: got %d %s", status, content)
 	}
 }
+
+func hashOf(data []byte) string { return fmt.Sprintf("%x", sha256.Sum256(data)) }

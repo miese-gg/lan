@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sync"
 
 	_ "modernc.org/sqlite"
 )
@@ -18,10 +19,19 @@ import (
 var embedded embed.FS
 
 type Store struct {
-	db *sql.DB
+	db  *sql.DB
+	dir string
+
+	uploads keyedLock  // one operation at a time per upload
+	files   sync.Mutex // held while complete files are added or deleted
+
+	// Tests replace these.
+	maxChunk  int64
+	freeSpace func(path string) (int64, error)
 }
 
-// Open opens or creates dataDir/hub.db and brings its tables up to date.
+// Open opens or creates the database and file folders in dataDir. Only one hub may serve a folder,
+// but commands such as create-admin can use it at the same time.
 func Open(ctx context.Context, dataDir string) (*Store, error) {
 	migrations, err := fs.Sub(embedded, "migrations")
 	if err != nil {
@@ -31,14 +41,17 @@ func Open(ctx context.Context, dataDir string) (*Store, error) {
 }
 
 func open(ctx context.Context, dataDir string, migrations fs.FS) (*Store, error) {
-	// The database contains account data, so only the hub's own user may read it.
-	if err := os.MkdirAll(dataDir, 0o700); err != nil {
-		return nil, fmt.Errorf("create data folder: %w", err)
-	}
-	path, err := filepath.Abs(filepath.Join(dataDir, "hub.db"))
+	dir, err := filepath.Abs(dataDir)
 	if err != nil {
 		return nil, err
 	}
+	// The database contains account data, so only the hub's own user may read the folder.
+	for _, folder := range []string{dir, filepath.Join(dir, "artifacts"), filepath.Join(dir, "uploads")} {
+		if err := os.MkdirAll(folder, 0o700); err != nil {
+			return nil, fmt.Errorf("create data folder: %w", err)
+		}
+	}
+	path := filepath.Join(dir, "hub.db")
 	file, err := os.OpenFile(path, os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("open database: %w", err)
@@ -62,7 +75,7 @@ func open(ctx context.Context, dataDir string, migrations fs.FS) (*Store, error)
 		db.Close()
 		return nil, err
 	}
-	return &Store{db: db}, nil
+	return &Store{db: db, dir: dir, maxChunk: MaxChunk, freeSpace: freeSpace}, nil
 }
 
 func (s *Store) Close() error { return s.db.Close() }

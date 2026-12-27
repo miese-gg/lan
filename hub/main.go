@@ -104,6 +104,27 @@ func createAdmin(ctx context.Context, cfg config.Config, name string, out io.Wri
 	return err
 }
 
+// cleanUp removes abandoned uploads and unused files at the start and then every hour.
+func cleanUp(ctx context.Context, db *store.Store, log *slog.Logger) {
+	ticker := time.NewTicker(time.Hour)
+	defer ticker.Stop()
+	for {
+		uploads, uploadErr := db.ExpireUploads(ctx, time.Now())
+		files, fileErr := db.DeleteUnusedArtifacts(ctx, time.Now())
+		if err := errors.Join(uploadErr, fileErr); err != nil && ctx.Err() == nil {
+			log.Error("cleanup failed", "error", err)
+		}
+		if uploads+files > 0 {
+			log.Info("cleaned up", "expired_uploads", uploads, "unused_files", files)
+		}
+		select {
+		case <-ticker.C:
+		case <-ctx.Done():
+			return
+		}
+	}
+}
+
 // serve runs until ctx is cancelled, then lets running requests finish. It closes listener.
 func serve(ctx context.Context, cfg config.Config, listener net.Listener, log *slog.Logger) error {
 	defer listener.Close()
@@ -120,6 +141,11 @@ func serve(ctx context.Context, cfg config.Config, listener net.Listener, log *s
 		ErrorLog:          slog.NewLogLogger(log.Handler(), slog.LevelWarn),
 		// No overall read or write timeout: game transfers can take a long time.
 	}
+	cleanup, stopCleanup := context.WithCancel(ctx)
+	cleanupDone := make(chan struct{})
+	go func() { defer close(cleanupDone); cleanUp(cleanup, db, log) }()
+	defer func() { stopCleanup(); <-cleanupDone }()
+
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
 	log.Info("hub started", "version", version, "listen", listener.Addr().String(), "public_url", cfg.PublicURL)

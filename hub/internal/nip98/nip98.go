@@ -93,8 +93,25 @@ func Parse(header string) (Event, error) {
 // CheckRequest requires that the event was signed recently for exactly this request.
 // bodyHash is the SHA-256 of the raw body, or nil if the request has no body.
 func (e Event) CheckRequest(now time.Time, method, url string, bodyHash *[sha256.Size]byte) error {
+	signedHash, err := e.CheckTarget(now, method, url)
+	switch {
+	case err != nil:
+		return err
+	case bodyHash == nil && e.HasPayload():
+		return UnexpectedPayload
+	case bodyHash != nil && !e.HasPayload():
+		return MissingPayload
+	case bodyHash != nil && signedHash != hex.EncodeToString(bodyHash[:]):
+		return PayloadMismatch
+	}
+	return nil
+}
+
+// CheckTarget checks everything except the body and returns the body hash that was signed, or
+// "" if there is none. Large bodies can then be compared while they are being read.
+func (e Event) CheckTarget(now time.Time, method, url string) (signedHash string, err error) {
 	if difference := now.Unix() - e.CreatedAt; difference > Window || difference < -Window {
-		return TimestampOutOfWindow
+		return "", TimestampOutOfWindow
 	}
 	values := map[string][]string{}
 	for _, tag := range e.tags {
@@ -102,36 +119,28 @@ func (e Event) CheckRequest(now time.Time, method, url string, bodyHash *[sha256
 		case "u", "method", "payload":
 			values[tag[0]] = append(values[tag[0]], tag[1])
 		default:
-			return UnexpectedTag
+			return "", UnexpectedTag
 		}
 	}
 	urls, methods, payloads := values["u"], values["method"], values["payload"]
-	if len(urls) != 1 || len(methods) != 1 {
-		return TagCardinality
+	if len(urls) != 1 || len(methods) != 1 || len(payloads) > 1 {
+		return "", TagCardinality
 	}
 	if urls[0] != url {
-		return URLMismatch
+		return "", URLMismatch
 	}
 	switch methods[0] {
 	case "GET", "POST", "PUT", "PATCH", "DELETE":
 	default:
-		return MethodMismatch
+		return "", MethodMismatch
 	}
-	switch {
-	case methods[0] != method:
-		return MethodMismatch
-	case bodyHash == nil && len(payloads) > 0:
-		return UnexpectedPayload
-	case bodyHash == nil:
-		return nil
-	case len(payloads) == 0:
-		return MissingPayload
-	case len(payloads) > 1:
-		return TagCardinality
-	case payloads[0] != hex.EncodeToString(bodyHash[:]):
-		return PayloadMismatch
+	if methods[0] != method {
+		return "", MethodMismatch
 	}
-	return nil
+	if len(payloads) == 1 {
+		signedHash = payloads[0]
+	}
+	return signedHash, nil
 }
 
 // HasPayload reports whether the event signs a request body.

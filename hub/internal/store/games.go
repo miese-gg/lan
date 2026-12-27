@@ -1,0 +1,204 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/miesegg/hub/internal/nickname"
+)
+
+// ClientGameID is the reserved entry for the desktop client itself.
+const ClientGameID = "@miese-client"
+
+var (
+	ErrGameNotFound   = errors.New("game not found")
+	ErrGameIDConflict = errors.New("game ID is already claimed")
+)
+
+type NewGame struct {
+	ID            string
+	Title         string
+	DescriptionMD string
+	Tags          []string
+}
+
+type Target struct {
+	OS   string `json:"os"`
+	Arch string `json:"arch"`
+	Size int64  `json:"size"`
+}
+
+// ReleaseSummary holds times in Unix milliseconds.
+type ReleaseSummary struct {
+	ID          string
+	Version     string
+	Seq         int64
+	PublishedAt int64
+	Targets     []Target
+	YankedAt    *int64
+	YankReason  string
+}
+
+type Game struct {
+	NewGame
+	Owner      User // PubKey is empty if the owner has no active key.
+	CreatedAt  int64
+	YankedAt   *int64
+	YankReason string
+	SelectedID string
+	Required   bool
+	Releases   []ReleaseSummary // in ascending order
+}
+
+type GameQuery struct {
+	Text  string
+	Tag   string
+	After string
+	Limit int
+}
+
+// CreateGame claims an ID. Repeating the same request by the owner returns the existing game.
+func (s *Store) CreateGame(ctx context.Context, owner string, game NewGame, now time.Time) (result Game, created bool, err error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return Game{}, false, err
+	}
+	defer tx.Rollback()
+	tags := slices.Sorted(slices.Values(game.Tags))
+	if tags == nil {
+		tags = []string{}
+	}
+	encoded, err := json.Marshal(tags)
+	if err != nil {
+		return Game{}, false, err
+	}
+	inserted, err := tx.ExecContext(ctx, `
+		INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at)
+		VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+		game.ID, game.Title, game.DescriptionMD, string(encoded), owner, now.UnixMilli())
+	if err != nil {
+		return Game{}, false, err
+	}
+	added, err := inserted.RowsAffected()
+	if err != nil {
+		return Game{}, false, err
+	}
+	if added == 1 {
+		if err := audit(ctx, tx, now, Desktop(owner), "game_create", details{"game_id": game.ID}); err != nil {
+			return Game{}, false, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return Game{}, false, err
+	}
+	result, err = s.Game(ctx, game.ID)
+	if err != nil {
+		return Game{}, false, err
+	}
+	same := result.Owner.ID == owner && result.YankedAt == nil && result.Title == game.Title &&
+		result.DescriptionMD == game.DescriptionMD && slices.Equal(result.Tags, tags)
+	if added == 0 && !same {
+		return Game{}, false, ErrGameIDConflict
+	}
+	return result, added == 1, nil
+}
+
+// Game returns one game with all its releases, also if it was withdrawn.
+func (s *Store) Game(ctx context.Context, id string) (Game, error) {
+	game := Game{NewGame: NewGame{ID: id}}
+	var tags string
+	err := s.db.QueryRowContext(ctx, `
+		SELECT title, description_md, tags_json, games.created_at, yanked_at, coalesce(yank_reason, ''),
+			coalesce(selected_release_id, ''), required, users.id, users.nickname, users.role, coalesce(user_keys.pubkey, '')
+		FROM games JOIN users ON users.id = owner_user_id
+		LEFT JOIN user_keys ON user_keys.user_id = users.id AND user_keys.revoked_at IS NULL
+		WHERE games.id = ?`, id,
+	).Scan(&game.Title, &game.DescriptionMD, &tags, &game.CreatedAt, &game.YankedAt, &game.YankReason,
+		&game.SelectedID, &game.Required, &game.Owner.ID, &game.Owner.Nickname, &game.Owner.Role, &game.Owner.PubKey)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Game{}, ErrGameNotFound
+	}
+	if err != nil {
+		return Game{}, err
+	}
+	if err := json.Unmarshal([]byte(tags), &game.Tags); err != nil {
+		return Game{}, err
+	}
+
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id, version, version_seq, published_at, targets_json, yanked_at, coalesce(yank_reason, '')
+		FROM releases WHERE game_id = ? ORDER BY version_seq`, id)
+	if err != nil {
+		return Game{}, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var release ReleaseSummary
+		var targets string
+		if err := rows.Scan(&release.ID, &release.Version, &release.Seq, &release.PublishedAt, &targets, &release.YankedAt, &release.YankReason); err != nil {
+			return Game{}, err
+		}
+		if err := json.Unmarshal([]byte(targets), &release.Targets); err != nil {
+			return Game{}, err
+		}
+		game.Releases = append(game.Releases, release)
+	}
+	return game, rows.Err()
+}
+
+// Games returns one page of the catalogue by ID, and the ID to continue after or "".
+func (s *Store) Games(ctx context.Context, query GameQuery) ([]Game, string, error) {
+	matches, err := s.matchingGames(ctx, query)
+	if err != nil {
+		return nil, "", err
+	}
+	next := ""
+	if len(matches) > query.Limit {
+		matches = matches[:query.Limit]
+		next = matches[query.Limit-1]
+	}
+	games := []Game{}
+	for _, id := range matches {
+		game, err := s.Game(ctx, id)
+		if err != nil {
+			return nil, "", err
+		}
+		games = append(games, game)
+	}
+	return games, next, nil
+}
+
+// matchingGames returns up to one ID more than the page holds. SQLite cannot compare without
+// regard to case beyond ASCII, so the text filter runs here.
+func (s *Store) matchingGames(ctx context.Context, query GameQuery) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx,
+		"SELECT id, title, tags_json FROM games WHERE yanked_at IS NULL AND id <> ? AND id > ? ORDER BY id", ClientGameID, query.After)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	text := nickname.Key(query.Text)
+	matches := []string{}
+	for rows.Next() && len(matches) <= query.Limit {
+		var id, title, encoded string
+		if err := rows.Scan(&id, &title, &encoded); err != nil {
+			return nil, err
+		}
+		var tags []string
+		if err := json.Unmarshal([]byte(encoded), &tags); err != nil {
+			return nil, err
+		}
+		if query.Tag != "" && !slices.Contains(tags, query.Tag) {
+			continue
+		}
+		if strings.Contains(nickname.Key(title), text) || strings.Contains(id, text) {
+			matches = append(matches, id)
+		}
+	}
+	return matches, rows.Err()
+}

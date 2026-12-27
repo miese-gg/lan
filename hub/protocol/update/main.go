@@ -17,7 +17,12 @@ import (
 var files = []string{
 	"test-vectors/admin-codes-state-v1.json",
 	"test-vectors/admin-codes-v1.json",
+	"test-vectors/artifact-download-state-v1.json",
+	"test-vectors/artifact-upload-state-v1.json",
+	"test-vectors/artifact-uploads-v1.json",
 	"test-vectors/audit-log-v1.json",
+	"test-vectors/game-state-v1.json",
+	"test-vectors/game-v1.json",
 	"test-vectors/nip98-v1.json",
 	"test-vectors/registration-v1.json",
 }

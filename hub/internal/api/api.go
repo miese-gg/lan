@@ -3,6 +3,7 @@ package api
 
 import (
 	"encoding/json"
+	"io"
 	"log/slog"
 	"net/http"
 	"time"
@@ -30,12 +31,20 @@ func New(cfg config.Config, store *store.Store, version string, log *slog.Logger
 func newHandler(s *server) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/meta", s.getMeta)
-	mux.HandleFunc("GET /api/v1/auth/me", s.member("hub_unavailable", s.getCurrentIdentity))
+	mux.HandleFunc("GET /api/v1/auth/me", s.member("hub_unavailable", smallBody, s.getCurrentIdentity))
 	// Ten attempts at once, then ten per minute from one address.
 	mux.HandleFunc("POST /api/v1/auth/register", s.limited(newLimiter(10, 6*time.Second), s.registerUser))
 	mux.HandleFunc("GET /api/v1/admin/invites", s.admin(s.listInvites))
 	mux.HandleFunc("POST /api/v1/admin/invites", s.admin(s.createInvite))
 	mux.HandleFunc("POST /api/v1/admin/invites/{invite_id}/revoke", s.admin(s.revokeInvite))
+	mux.HandleFunc("GET /api/v1/games", s.member("game_unavailable", smallBody, s.listGames))
+	mux.HandleFunc("POST /api/v1/games", s.member("game_unavailable", gameBody, s.createGame))
+	mux.HandleFunc("GET /api/v1/games/{game_id}", s.member("game_unavailable", smallBody, s.getGame))
+	mux.HandleFunc("POST /api/v1/artifact-uploads", s.member("upload_unavailable", smallBody, s.createUpload))
+	mux.HandleFunc("GET /api/v1/artifact-uploads/{upload_id}", s.member("upload_unavailable", smallBody, s.getUpload))
+	mux.HandleFunc("PATCH /api/v1/artifact-uploads/{upload_id}", s.appendChunk)
+	mux.HandleFunc("POST /api/v1/artifact-uploads/{upload_id}/complete", s.member("upload_unavailable", smallBody, s.completeUpload))
+	mux.HandleFunc("GET /api/v1/artifacts/{sha256}", s.member("artifact_unavailable", smallBody, s.downloadArtifact))
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		s.writeError(w, http.StatusNotFound, "not_found")
 	})
@@ -99,6 +108,11 @@ type statusRecorder struct {
 func (r *statusRecorder) WriteHeader(status int) {
 	r.status = status
 	r.ResponseWriter.WriteHeader(status)
+}
+
+// ReadFrom lets the operating system send files directly, without copying them through the hub.
+func (r *statusRecorder) ReadFrom(source io.Reader) (int64, error) {
+	return io.Copy(r.ResponseWriter, source)
 }
 
 // Unwrap lets http.ResponseController reach the original writer.

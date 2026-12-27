@@ -2,8 +2,8 @@
 
 The server of the miese.gg LAN platform, written in Go. It is one program with a SQLite database.
 
-**Status:** early development. Accounts can be created with invites, and signed requests are checked. Recovery,
-games, and the web pages will follow.
+**Status:** early development. Accounts, game entries, uploads, and downloads work. Publishing releases,
+recovery, and the web pages will follow.
 
 ## Getting started
 
@@ -44,11 +44,14 @@ Signed requests contain the public address. If it differs from what clients use,
 |---|---|
 | `main.go` | Commands, start, and stop |
 | `internal/config/` | Settings |
-| `internal/store/` | Database and its numbered migrations |
+| `internal/store/` | Database with its numbered migrations, and stored files |
 | `internal/nip98/`, `internal/nip49/` | Checks of signed requests and of key backups |
 | `internal/nickname/`, `internal/strictjson/` | Nickname rules and strict JSON reading |
 | `internal/api/` | HTTP API |
 | `protocol/` | Pinned test vectors from the `spec` repository |
+
+In the data folder, `hub.db` is the database, `artifacts/` holds complete files named by their SHA-256, and
+`uploads/` holds unfinished ones. Only one running hub may use a data folder.
 
 Never change a migration that has been released; add a new one instead.
 

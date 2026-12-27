@@ -11,9 +11,12 @@ import (
 	"github.com/miesegg/hub/internal/store"
 )
 
-// maxJSONBody is far more than any small API request needs. Uploads and manifests will have
-// their own limits.
-const maxJSONBody = 64 << 10
+const (
+	// smallBody is far more than an ordinary API request needs.
+	smallBody = 64 << 10
+	// gameBody allows the longest description even if every character is escaped.
+	gameBody = 1 << 20
+)
 
 var errBodyTooLarge = errors.New("request body is too large")
 
@@ -21,29 +24,35 @@ var errBodyTooLarge = errors.New("request body is too large")
 type memberHandler func(w http.ResponseWriter, r *http.Request, user store.User, body []byte)
 
 // member lets only requests signed by an active key through. unavailable is the error that the
-// route reports if the database fails.
-func (s *server) member(unavailable string, next memberHandler) http.HandlerFunc {
+// route reports if the database fails, and limit is the largest accepted body.
+func (s *server) member(unavailable string, limit int64, next memberHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		user, body, err := s.authenticateMember(r)
-		var reason nip98.Reason
-		switch {
-		case err == nil:
-			next(w, r, user, body)
-		case errors.As(err, &reason), errors.Is(err, store.ErrReplay), errors.Is(err, store.ErrKeyNotActive):
-			// The reason helps the operator, for example with a wrong clock. Clients don't get it.
-			s.log.Info("sign-in rejected", "path", r.URL.Path, "reason", err)
-			s.writeError(w, http.StatusUnauthorized, "authentication_required")
-		case errors.Is(err, errBodyTooLarge):
-			s.writeError(w, http.StatusBadRequest, "invalid_request")
-		default:
-			s.unavailable(w, r, unavailable, err)
+		user, body, err := s.authenticateMember(r, limit)
+		if err != nil {
+			s.signInFailed(w, r, unavailable, err)
+			return
 		}
+		next(w, r, user, body)
+	}
+}
+
+func (s *server) signInFailed(w http.ResponseWriter, r *http.Request, unavailable string, err error) {
+	var reason nip98.Reason
+	switch {
+	case errors.As(err, &reason), errors.Is(err, store.ErrReplay), errors.Is(err, store.ErrKeyNotActive):
+		// The reason helps the operator, for example with a wrong clock. Clients don't get it.
+		s.log.Info("sign-in rejected", "path", r.URL.Path, "reason", err)
+		s.writeError(w, http.StatusUnauthorized, "authentication_required")
+	case errors.Is(err, errBodyTooLarge):
+		s.writeError(w, http.StatusBadRequest, "invalid_request")
+	default:
+		s.unavailable(w, r, unavailable, err)
 	}
 }
 
 // admin additionally requires that the user is an admin right now.
 func (s *server) admin(next memberHandler) http.HandlerFunc {
-	return s.member("admin_unavailable", func(w http.ResponseWriter, r *http.Request, user store.User, body []byte) {
+	return s.member("admin_unavailable", smallBody, func(w http.ResponseWriter, r *http.Request, user store.User, body []byte) {
 		if user.Role != "admin" {
 			s.writeError(w, http.StatusForbidden, "admin_required")
 			return
@@ -52,8 +61,8 @@ func (s *server) admin(next memberHandler) http.HandlerFunc {
 	})
 }
 
-func (s *server) authenticateMember(r *http.Request) (store.User, []byte, error) {
-	body, err := readBody(r)
+func (s *server) authenticateMember(r *http.Request, limit int64) (store.User, []byte, error) {
+	body, err := readBody(r, limit)
 	if err != nil {
 		return store.User{}, nil, err
 	}
@@ -65,9 +74,9 @@ func (s *server) authenticateMember(r *http.Request) (store.User, []byte, error)
 	return user, body, err
 }
 
-func readBody(r *http.Request) ([]byte, error) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, maxJSONBody+1))
-	if err == nil && len(body) > maxJSONBody {
+func readBody(r *http.Request, limit int64) ([]byte, error) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
+	if err == nil && int64(len(body)) > limit {
 		err = errBodyTooLarge
 	}
 	return body, err
@@ -75,11 +84,7 @@ func readBody(r *http.Request) ([]byte, error) {
 
 // verifySignature checks everything about a signed request that needs no database.
 func (s *server) verifySignature(r *http.Request, body []byte) (nip98.Event, error) {
-	headers := r.Header.Values("Authorization")
-	if len(headers) != 1 {
-		return nip98.Event{}, nip98.InvalidHeader
-	}
-	event, err := nip98.Parse(headers[0])
+	event, err := s.parseSigned(r)
 	if err != nil {
 		return nip98.Event{}, err
 	}
@@ -91,11 +96,20 @@ func (s *server) verifySignature(r *http.Request, body []byte) (nip98.Event, err
 		sum := sha256.Sum256(body)
 		hash = &sum
 	}
-	// The raw target keeps the exact spelling that the client signed.
+	return event, event.CheckRequest(s.now(), r.Method, s.config.PublicURL+r.RequestURI, hash)
+}
+
+// parseSigned verifies the signature itself. The caller still has to compare what was signed
+// with the request: r.RequestURI keeps the exact spelling that the client signed.
+func (s *server) parseSigned(r *http.Request) (nip98.Event, error) {
+	headers := r.Header.Values("Authorization")
+	if len(headers) != 1 {
+		return nip98.Event{}, nip98.InvalidHeader
+	}
 	if !strings.HasPrefix(r.RequestURI, "/") {
 		return nip98.Event{}, nip98.URLMismatch
 	}
-	return event, event.CheckRequest(s.now(), r.Method, s.config.PublicURL+r.RequestURI, hash)
+	return nip98.Parse(headers[0])
 }
 
 // unavailable reports a failure that is not the client's fault.

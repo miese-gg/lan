@@ -39,7 +39,7 @@ type accountWithVoice struct {
 }
 
 func (s *server) registerUser(w http.ResponseWriter, r *http.Request) {
-	body, err := readBody(r)
+	body, err := readBody(r, smallBody)
 	if errors.Is(err, errBodyTooLarge) {
 		s.writeError(w, http.StatusBadRequest, "invalid_request")
 		return

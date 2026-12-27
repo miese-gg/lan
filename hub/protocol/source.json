@@ -3,7 +3,12 @@
   "files": {
     "test-vectors/admin-codes-state-v1.json": "0c4c28bd490976b89c2429bf81730b7c718b9f573e204ae423ba8297cef62d57",
     "test-vectors/admin-codes-v1.json": "676641eed59f8274c80ec287bc94f6baba0760901133965747b099ca80d33f99",
+    "test-vectors/artifact-download-state-v1.json": "1af7b3629b39b8d4c381c3b7f4a89cf0e0af1b7168817a82f778188d365f3a13",
+    "test-vectors/artifact-upload-state-v1.json": "4818ba6b103a45f245a6b7a8455e9e2e0430eed9fc71e0fede689bca374f5d8f",
+    "test-vectors/artifact-uploads-v1.json": "6560690d634231e6616626b0a0a6e9fdc5b19567310570063bd309ad110177ee",
     "test-vectors/audit-log-v1.json": "173fcb58d706e18386f945b4c20541f4c87e70bee6d5d016e81fe39d18be83db",
+    "test-vectors/game-state-v1.json": "b10b6a266ec574b6ce1fcefe9574f1298e4ae68dee253eb58feb950b10ed40a3",
+    "test-vectors/game-v1.json": "a31f621adfa1baa7c4d1dfd8fd38424c818fb46514b81c96cd94fe422157de58",
     "test-vectors/nip98-v1.json": "cda0bfd7080e7435158e0a281b2c01bc3056cebe7a39032eabea58fb9073d2cb",
     "test-vectors/registration-v1.json": "a5087d69a8b704b76e2115e04f6291f529e9670458e4d1d7d7d14ac84efbb4f3"
   },
