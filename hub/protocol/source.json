@@ -1,0 +1,8 @@
+{
+  "commit": "92659c065457476db738c40a2a8d158d584b2919",
+  "files": {
+    "test-vectors/nip98-v1.json": "cda0bfd7080e7435158e0a281b2c01bc3056cebe7a39032eabea58fb9073d2cb"
+  },
+  "repository": "miesegg/spec",
+  "version": "0.1.0-dev.0"
+}

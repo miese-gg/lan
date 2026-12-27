@@ -2,8 +2,8 @@
 
 The server of the miese.gg LAN platform, written in Go. It is one program with a SQLite database.
 
-**Status:** early development. The hub starts, creates its database, and answers `GET /api/meta`. Accounts
-and games will follow.
+**Status:** early development. The hub answers `GET /api/meta` and checks signed requests on
+`GET /api/v1/auth/me`. Creating accounts and games will follow.
 
 ## Getting started
 
@@ -39,10 +39,18 @@ Signed requests contain the public address. If it differs from what clients use,
 | `main.go` | Commands, start, and stop |
 | `internal/config/` | Settings |
 | `internal/store/` | Database and its numbered migrations |
+| `internal/nip98/` | Checks of signed requests |
 | `internal/api/` | HTTP API |
+| `protocol/` | Pinned test vectors from the `spec` repository |
 
 Never change a migration that has been released; add a new one instead.
 
 ## Protocol
 
-The API is defined in the separate `spec` repository. The hub must follow it exactly.
+The API is defined in the separate `spec` repository, and the hub must follow it exactly. `protocol/` holds
+pinned copies of the shared test vectors; `source.json` records the commit they came from. Do not edit them by
+hand. To move to a newer committed version:
+
+```bash
+go run ./protocol/update <path to the spec repository>
+```

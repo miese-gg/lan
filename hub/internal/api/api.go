@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/miesegg/hub/internal/config"
+	"github.com/miesegg/hub/internal/nip98"
+	"github.com/miesegg/hub/internal/store"
 )
 
 // protocolVersions lists the wire versions this hub supports.
@@ -17,6 +19,7 @@ var protocolVersions = []string{"1.0"}
 // Store is what the API needs from the database.
 type Store interface {
 	Ready(context.Context) error
+	AuthenticateMember(context.Context, nip98.Event, time.Time) (store.User, error)
 }
 
 type server struct {
@@ -35,6 +38,7 @@ func New(cfg config.Config, store Store, version string, log *slog.Logger) http.
 func newHandler(s *server) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/meta", s.getMeta)
+	mux.HandleFunc("GET /api/v1/auth/me", s.member(s.getCurrentIdentity))
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		s.writeError(w, http.StatusNotFound, "not_found")
 	})

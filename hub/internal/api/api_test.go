@@ -16,7 +16,11 @@ import (
 	"github.com/miesegg/hub/internal/config"
 )
 
-type fakeStore struct{ err error }
+// fakeStore has no users; tests that sign in use a real database.
+type fakeStore struct {
+	Store
+	err error
+}
 
 func (f fakeStore) Ready(context.Context) error { return f.err }
 
@@ -57,7 +61,7 @@ func TestMeta(t *testing.T) {
 }
 
 func TestMetaWithoutDatabase(t *testing.T) {
-	response, body, _ := request(t, fakeStore{errors.New("disk is gone")}, "GET", "/api/meta")
+	response, body, _ := request(t, fakeStore{err: errors.New("disk is gone")}, "GET", "/api/meta")
 	if response.Code != http.StatusServiceUnavailable || body["error"] != "hub_unavailable" || len(body) != 1 {
 		t.Errorf("got %d %v", response.Code, body)
 	}
