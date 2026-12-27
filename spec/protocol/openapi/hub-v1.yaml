@@ -837,7 +837,7 @@ paths:
               mime: application/zip
       responses:
         "201":
-          description: Upload session created or active session resumed
+          description: Upload session created
           content:
             application/json:
               schema:
@@ -850,7 +850,7 @@ paths:
                 expected_sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
                 expires_at: "2026-12-24T12:00:00Z"
         "200":
-          description: Content-addressed artifact already exists or upload is complete
+          description: Active session resumed, or the content-addressed artifact already exists
           content:
             application/json:
               schema:
@@ -910,7 +910,7 @@ paths:
       description: >-
         Upload-Offset must equal the session's durable offset. The raw request body is
         hashed by strict NIP-98 and streamed to the temporary file. Empty chunks,
-        overlaps, gaps, declaration overflow, and chunks above the configured maximum
+        overlaps, gaps, declaration overflow, and chunks above 16 MiB
         are rejected without changing durable bytes. Successful activity extends the
         session expiry to 24 hours after the latest chunk.
       security:
@@ -2228,7 +2228,7 @@ components:
           example:
             error: upload_not_found
     UploadChunkTooLarge:
-      description: Chunk exceeds the configured maximum chunk size; durable progress is unchanged
+      description: Chunk exceeds the hub's maximum of at least 16 MiB; durable progress is unchanged
       content:
         application/json:
           schema:

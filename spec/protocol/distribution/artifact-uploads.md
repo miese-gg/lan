@@ -13,8 +13,8 @@ The hub also enforces configured size, free-space, and per-user concurrency limi
 are deployment policy, not universal schema constants.
 
 If `artifacts/<expected_sha256>` already exists with matching metadata, return `200 complete`
-without creating a session. Repeating a declaration for the caller's active session returns its
-current durable state. Changing size/hash-associated filename or MIME for that session returns
+without creating a session. A new session returns `201`. Repeating a declaration for the caller's active
+session returns its current durable state with `200`. Changing size/hash-associated filename or MIME for that session returns
 `upload_declaration_conflict` and never replaces existing progress. Expired/failed sessions do
 not block a fresh session after cleanup.
 
@@ -24,7 +24,8 @@ not block a fresh session after cleanup.
 opaque and owner-bound; unknown IDs and other users' IDs receive the same `upload_not_found`.
 
 `PATCH` requires `Upload-Offset` equal to the durable offset and a raw non-empty body. Strict
-NIP-98 covers the exact chunk bytes. The hub streams bytes to a temporary file; it does not load
+NIP-98 covers the exact chunk bytes. Every hub accepts chunks of up to 16 MiB (16777216 bytes), so clients
+MUST NOT send larger ones. `Content-Length` is required. The hub streams bytes to a temporary file; it does not load
 the whole artifact into memory.
 
 The hub rejects without changing durable bytes:
@@ -32,7 +33,7 @@ The hub rejects without changing durable bytes:
 - Empty chunks.
 - Gaps, overlaps, or replayed offsets.
 - `offset + chunk_size > expected_size`.
-- Chunks above the configured maximum.
+- Chunks above 16 MiB, or above a higher limit set by the hub.
 - Expired, failed, or complete sessions.
 - Writes by anyone except the session owner.
 
