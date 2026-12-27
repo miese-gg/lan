@@ -1,5 +1,5 @@
 {
-  "commit": "6f08eff25235d9b580beea940379db3a5cd90559",
+  "commit": "aff07af254bfadce240f21c4164d7a7a8b54db5a",
   "files": {
     "test-vectors/admin-codes-state-v1.json": "0c4c28bd490976b89c2429bf81730b7c718b9f573e204ae423ba8297cef62d57",
     "test-vectors/admin-codes-v1.json": "676641eed59f8274c80ec287bc94f6baba0760901133965747b099ca80d33f99",
@@ -9,7 +9,7 @@
     "test-vectors/audit-log-v1.json": "173fcb58d706e18386f945b4c20541f4c87e70bee6d5d016e81fe39d18be83db",
     "test-vectors/game-state-v1.json": "b10b6a266ec574b6ce1fcefe9574f1298e4ae68dee253eb58feb950b10ed40a3",
     "test-vectors/game-v1.json": "a31f621adfa1baa7c4d1dfd8fd38424c818fb46514b81c96cd94fe422157de58",
-    "test-vectors/nip98-v1.json": "cda0bfd7080e7435158e0a281b2c01bc3056cebe7a39032eabea58fb9073d2cb",
+    "test-vectors/nip98-v1.json": "a7233a22512b0d675cf88a8d69fa80d9061d75d62571b3f9a023042959924048",
     "test-vectors/registration-v1.json": "a5087d69a8b704b76e2115e04f6291f529e9670458e4d1d7d7d14ac84efbb4f3",
     "test-vectors/release-control-v1.json": "b656f05f22053d5b17490bb7c7b96ff70d6251ad118e6f4e9148a105ab442e2a",
     "test-vectors/release-manifest-semantics-v1.json": "9ff1cae78dce94740e245e1441471a7c7f25e0894752f5abe6d214f83af83c03",

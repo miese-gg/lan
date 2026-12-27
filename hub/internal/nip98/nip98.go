@@ -116,14 +116,14 @@ func (e Event) CheckTarget(now time.Time, method, url string) (signedHash string
 	values := map[string][]string{}
 	for _, tag := range e.tags {
 		switch tag[0] {
-		case "u", "method", "payload":
+		case "u", "method", "payload", "nonce":
 			values[tag[0]] = append(values[tag[0]], tag[1])
 		default:
 			return "", UnexpectedTag
 		}
 	}
 	urls, methods, payloads := values["u"], values["method"], values["payload"]
-	if len(urls) != 1 || len(methods) != 1 || len(payloads) > 1 {
+	if len(urls) != 1 || len(methods) != 1 || len(payloads) > 1 || len(values["nonce"]) > 1 {
 		return "", TagCardinality
 	}
 	if urls[0] != url {

@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/base64"
@@ -142,11 +143,15 @@ func TestSharedVectorsWithDatabase(t *testing.T) {
 }
 
 // signer creates signed requests like a client does.
-type signer struct{ key *btcec.PrivateKey }
+type signer struct {
+	key *btcec.PrivateKey
+	// nonces makes equal requests in the same second distinguishable, as clients must do.
+	nonces bool
+}
 
 func newSigner(seed byte) signer {
 	key, _ := btcec.PrivKeyFromBytes(bytes.Repeat([]byte{seed}, 32))
-	return signer{key}
+	return signer{key: key}
 }
 
 func (s signer) pubkey() string { return hex.EncodeToString(schnorr.SerializePubKey(s.key.PubKey())) }
@@ -155,6 +160,9 @@ func (s signer) pubkey() string { return hex.EncodeToString(schnorr.SerializePub
 func (s signer) authorize(t *testing.T, at time.Time, method, url string, body []byte) string {
 	t.Helper()
 	tags := [][]string{{"u", url}, {"method", method}}
+	if s.nonces {
+		tags = append(tags, []string{"nonce", rand.Text()})
+	}
 	if body != nil {
 		tags = append(tags, []string{"payload", fmt.Sprintf("%x", sha256.Sum256(body))})
 	}
@@ -236,6 +244,13 @@ func TestCurrentIdentity(t *testing.T) {
 	} {
 		if status, content := send(test.target, test.body, test.headers...); status != test.status || content != test.content {
 			t.Errorf("%s: got %d %s", test.name, status, content)
+		}
+	}
+
+	careful := signer{flo.key, true}
+	for range 3 {
+		if status, content := send(me+"?same", nil, careful.authorize(t, now, "GET", publicURL+me+"?same", nil)); status != 200 {
+			t.Errorf("equal request with nonce: got %d %s", status, content)
 		}
 	}
 
