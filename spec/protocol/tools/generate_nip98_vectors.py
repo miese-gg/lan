@@ -240,6 +240,14 @@ def main() -> None:
             valid=False,
             expected_error="unexpected_tag",
         ),
+        make_case("valid-nonce", make_event(extra_tags=[["nonce", "11" * 16]]), valid=True, expected_error=None),
+        make_case("valid-other-nonce", make_event(extra_tags=[["nonce", "22" * 16]]), valid=True, expected_error=None),
+        make_case(
+            "invalid-duplicate-nonce-tag",
+            make_event(extra_tags=[["nonce", "11" * 16], ["nonce", "22" * 16]]),
+            valid=False,
+            expected_error="tag_cardinality",
+        ),
         make_case(
             "invalid-duplicate-url-tag",
             make_event(extra_tags=[["u", URL]]),

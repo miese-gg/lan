@@ -96,12 +96,12 @@ def rejection_reason(
     if abs(case["server_time"] - event["created_at"]) > 60:
         return "timestamp_out_of_window"
 
-    if any(tag[0] not in {"u", "method", "payload"} for tag in event["tags"]):
+    if any(tag[0] not in {"u", "method", "payload", "nonce"} for tag in event["tags"]):
         return "unexpected_tag"
     urls = tag_values(event, "u")
     methods = tag_values(event, "method")
     payloads = tag_values(event, "payload")
-    if len(urls) != 1 or len(methods) != 1:
+    if len(urls) != 1 or len(methods) != 1 or len(tag_values(event, "nonce")) > 1:
         return "tag_cardinality"
 
     request = case["request"]
@@ -174,6 +174,12 @@ def main() -> None:
     replay["seen_event_ids"] = [first["event"]["id"]]
     assert rejection_reason(replay, validator) == "replay"
     print("PASS stateful first-use/replay sequence")
+
+    # Equal requests in the same second are different events because of their nonces.
+    first, second = (next(case for case in vectors["cases"] if case["name"] == name) for name in ("valid-nonce", "valid-other-nonce"))
+    assert first["request"] == second["request"] and first["server_time"] == second["server_time"]
+    assert rejection_reason({**second, "seen_event_ids": [first["event"]["id"]]}, validator) is None
+    print("PASS equal requests with different nonces")
 
     print(f"PASS {len(vectors['cases'])}/{len(vectors['cases'])} NIP-98 vector outcomes")
 

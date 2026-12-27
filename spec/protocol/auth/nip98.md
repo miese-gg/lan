@@ -54,7 +54,7 @@ The outer `id` must equal that digest. Verify `sig` as a BIP-340 Schnorr signatu
 
 ## Required request-binding tags
 
-Tags may occur in any order, but only `u`, `method`, and, when applicable, `payload` are
+Tags may occur in any order, but only `u`, `method`, `nonce`, and, when applicable, `payload` are
 recognized. Unknown tag names are rejected. There must be exactly one `u` and one `method` tag.
 
 ### URL
@@ -96,6 +96,18 @@ payload = SHA256(raw_body_bytes)
 Failure labels: `missing_payload`, `unexpected_payload`, and `payload_mismatch`.
 
 In vectors, `body_hex: null` means no body; `body_hex: ""` means a present zero-length body.
+
+### Nonce
+
+The event ID does not include the signature, and times are in seconds. Two equal requests in the same second
+would therefore have the same event ID, and the second one would be rejected as a replay. Ranges of one download
+are such equal requests, because the `Range` header is not signed.
+
+Clients MUST add a `nonce` tag with at least 64 fresh random bits, for example 32 lowercase hexadecimal
+characters, to every event. The hub accepts at most one `nonce` tag, does not interpret its value, and also
+accepts events without one. The nonce does not replace replay protection.
+
+Failure label for more than one: `tag_cardinality`.
 
 ## Timestamp window
 
