@@ -7,15 +7,15 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
-	"io"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/btcsuite/btcd/btcec/v2/schnorr"
+
+	"github.com/miesegg/hub/internal/strictjson"
 )
 
 // Reason says why a request was rejected. It is for logs and tests; clients only learn that
@@ -48,7 +48,6 @@ const (
 	Window = 60
 	// maxHeader leaves ample room for the longest allowed URL.
 	maxHeader = 32 << 10
-	maxInt    = 1<<53 - 1
 )
 
 // Event is a signed event whose ID and signature have been verified.
@@ -70,9 +69,12 @@ func Parse(header string) (Event, error) {
 	if err != nil || base64.StdEncoding.EncodeToString(decoded) != token {
 		return Event{}, InvalidBase64
 	}
-	value, err := decodeJSON(decoded)
+	value, err := strictjson.Decode(decoded)
+	if errors.Is(err, strictjson.ErrDuplicateKey) {
+		return Event{}, DuplicateKey
+	}
 	if err != nil {
-		return Event{}, err
+		return Event{}, InvalidJSON
 	}
 	event, signature, ok := eventFrom(value)
 	if !ok {
@@ -164,8 +166,8 @@ func eventFrom(value any) (event Event, signature string, ok bool) {
 	id, idOK := lowerHex(object["id"], 64)
 	pubkey, pubkeyOK := lowerHex(object["pubkey"], 64)
 	signature, signatureOK := lowerHex(object["sig"], 128)
-	createdAt, timeOK := integer(object["created_at"])
-	kind, kindOK := integer(object["kind"])
+	createdAt, timeOK := strictjson.Integer(object["created_at"])
+	kind, kindOK := strictjson.Integer(object["kind"])
 	content, contentOK := object["content"].(string)
 	list, listOK := object["tags"].([]any)
 	if !idOK || !pubkeyOK || !signatureOK || !timeOK || !kindOK || !contentOK || !listOK ||
@@ -193,15 +195,6 @@ func lowerHex(value any, length int) (string, bool) {
 	return text, ok && len(text) == length && strings.Trim(text, "0123456789abcdef") == ""
 }
 
-func integer(value any) (int64, bool) {
-	number, ok := value.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	result, err := strconv.ParseUint(number.String(), 10, 63)
-	return int64(result), err == nil && result <= maxInt
-}
-
 // serialize returns the NIP-01 bytes that the event ID is the hash of.
 func (e Event) serialize() []byte {
 	var out bytes.Buffer
@@ -220,69 +213,3 @@ func (e Event) serialize() []byte {
 var escaper = strings.NewReplacer(
 	`"`, `\"`, `\`, `\\`, "\n", `\n`, "\r", `\r`, "\t", `\t`, "\b", `\b`, "\f", `\f`,
 )
-
-// decodeJSON is stricter than encoding/json, which accepts duplicate keys, matches field
-// names without regard to case, and repairs invalid UTF-8.
-func decodeJSON(data []byte) (any, error) {
-	if !utf8.Valid(data) {
-		return nil, InvalidJSON
-	}
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	value, err := decodeValue(decoder, 0)
-	if err != nil {
-		if errors.Is(err, DuplicateKey) {
-			return nil, DuplicateKey
-		}
-		return nil, InvalidJSON
-	}
-	if _, err := decoder.Token(); err != io.EOF {
-		return nil, InvalidJSON
-	}
-	return value, nil
-}
-
-func decodeValue(decoder *json.Decoder, depth int) (any, error) {
-	// A valid event has three levels.
-	if depth > 8 {
-		return nil, InvalidJSON
-	}
-	token, err := decoder.Token()
-	if err != nil {
-		return nil, err
-	}
-	switch token {
-	case json.Delim('{'):
-		object := map[string]any{}
-		for decoder.More() {
-			key, err := decoder.Token()
-			if err != nil {
-				return nil, err
-			}
-			name, ok := key.(string)
-			if !ok {
-				return nil, InvalidJSON
-			}
-			if _, exists := object[name]; exists {
-				return nil, DuplicateKey
-			}
-			if object[name], err = decodeValue(decoder, depth+1); err != nil {
-				return nil, err
-			}
-		}
-		_, err := decoder.Token()
-		return object, err
-	case json.Delim('['):
-		list := []any{}
-		for decoder.More() {
-			item, err := decodeValue(decoder, depth+1)
-			if err != nil {
-				return nil, err
-			}
-			list = append(list, item)
-		}
-		_, err := decoder.Token()
-		return list, err
-	}
-	return token, nil
-}

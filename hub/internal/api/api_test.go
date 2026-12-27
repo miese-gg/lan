@@ -2,9 +2,7 @@ package api
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
-	"errors"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -14,17 +12,20 @@ import (
 	"time"
 
 	"github.com/miesegg/hub/internal/config"
+	"github.com/miesegg/hub/internal/store"
 )
 
-// fakeStore has no users; tests that sign in use a real database.
-type fakeStore struct {
-	Store
-	err error
+func openStore(t *testing.T) *store.Store {
+	t.Helper()
+	opened, err := store.Open(t.Context(), t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { opened.Close() })
+	return opened
 }
 
-func (f fakeStore) Ready(context.Context) error { return f.err }
-
-func request(t *testing.T, store Store, method, target string) (*httptest.ResponseRecorder, map[string]any, string) {
+func request(t *testing.T, store *store.Store, method, target string) (*httptest.ResponseRecorder, map[string]any, string) {
 	t.Helper()
 	var logs bytes.Buffer
 	handler := newHandler(&server{
@@ -47,7 +48,7 @@ func request(t *testing.T, store Store, method, target string) (*httptest.Respon
 }
 
 func TestMeta(t *testing.T) {
-	response, body, _ := request(t, fakeStore{}, "GET", "/api/meta")
+	response, body, _ := request(t, openStore(t), "GET", "/api/meta")
 	want := map[string]any{
 		"hub_version":          "1.2.3",
 		"protocol_versions":    []any{"1.0"},
@@ -61,7 +62,9 @@ func TestMeta(t *testing.T) {
 }
 
 func TestMetaWithoutDatabase(t *testing.T) {
-	response, body, _ := request(t, fakeStore{err: errors.New("disk is gone")}, "GET", "/api/meta")
+	broken := openStore(t)
+	broken.Close()
+	response, body, _ := request(t, broken, "GET", "/api/meta")
 	if response.Code != http.StatusServiceUnavailable || body["error"] != "hub_unavailable" || len(body) != 1 {
 		t.Errorf("got %d %v", response.Code, body)
 	}
@@ -69,14 +72,14 @@ func TestMetaWithoutDatabase(t *testing.T) {
 
 func TestUnknownRoutes(t *testing.T) {
 	for _, target := range []string{"/", "/api/meta/", "/api/v1/unknown"} {
-		if response, body, _ := request(t, fakeStore{}, "GET", target); response.Code != http.StatusNotFound || body["error"] != "not_found" {
+		if response, body, _ := request(t, openStore(t), "GET", target); response.Code != http.StatusNotFound || body["error"] != "not_found" {
 			t.Errorf("%s: got %d %v", target, response.Code, body)
 		}
 	}
 }
 
 func TestLogHasNoQuery(t *testing.T) {
-	_, _, logs := request(t, fakeStore{}, "GET", "/api/v1/unknown?code=secret")
+	_, _, logs := request(t, openStore(t), "GET", "/api/v1/unknown?code=secret")
 	if !strings.Contains(logs, "path=/api/v1/unknown") || !strings.Contains(logs, "status=404") || strings.Contains(logs, "secret") {
 		t.Errorf("unexpected log: %s", logs)
 	}

@@ -1,0 +1,167 @@
+{
+  "vector_version": 1,
+  "schemas": {
+    "invite": "../openapi/hub-v1.yaml#/components/schemas/CreateInviteRequest",
+    "recovery": "../openapi/hub-v1.yaml#/components/schemas/CreateRecoveryCodeRequest"
+  },
+  "description": "Structural creation requests only; rights and code state are tested separately.",
+  "cases": [
+    {
+      "name": "valid-invite-example",
+      "request_type": "invite",
+      "valid": true,
+      "request": {
+        "role": "member",
+        "expires_in_seconds": 86400
+      }
+    },
+    {
+      "name": "valid-invite-default-lifetime",
+      "request_type": "invite",
+      "valid": true,
+      "request": {
+        "role": "member"
+      }
+    },
+    {
+      "name": "valid-invite-admin",
+      "request_type": "invite",
+      "valid": true,
+      "request": {
+        "role": "admin"
+      }
+    },
+    {
+      "name": "valid-invite-minimum-lifetime",
+      "request_type": "invite",
+      "valid": true,
+      "request": {
+        "role": "member",
+        "expires_in_seconds": 300
+      }
+    },
+    {
+      "name": "valid-invite-maximum-lifetime",
+      "request_type": "invite",
+      "valid": true,
+      "request": {
+        "role": "member",
+        "expires_in_seconds": 604800
+      }
+    },
+    {
+      "name": "invalid-invite-missing-role",
+      "request_type": "invite",
+      "valid": false,
+      "request": {
+        "expires_in_seconds": 300
+      }
+    },
+    {
+      "name": "invalid-invite-unknown-role",
+      "request_type": "invite",
+      "valid": false,
+      "request": {
+        "role": "owner"
+      }
+    },
+    {
+      "name": "invalid-invite-short-lifetime",
+      "request_type": "invite",
+      "valid": false,
+      "request": {
+        "role": "member",
+        "expires_in_seconds": 299
+      }
+    },
+    {
+      "name": "invalid-invite-long-lifetime",
+      "request_type": "invite",
+      "valid": false,
+      "request": {
+        "role": "member",
+        "expires_in_seconds": 604801
+      }
+    },
+    {
+      "name": "invalid-invite-string-lifetime",
+      "request_type": "invite",
+      "valid": false,
+      "request": {
+        "role": "member",
+        "expires_in_seconds": "300"
+      }
+    },
+    {
+      "name": "invalid-invite-chosen-code",
+      "request_type": "invite",
+      "valid": false,
+      "request": {
+        "role": "member",
+        "code": "CHOSEN-BY-CLIENT"
+      }
+    },
+    {
+      "name": "valid-recovery-replace-key",
+      "request_type": "recovery",
+      "valid": true,
+      "request": {
+        "user_id": "user_01J3MIESE7K2Q9F4",
+        "kind": "replace-key"
+      }
+    },
+    {
+      "name": "valid-recovery-fetch-backup",
+      "request_type": "recovery",
+      "valid": true,
+      "request": {
+        "user_id": "user_01J3MIESE7K2Q9F4",
+        "kind": "fetch-backup"
+      }
+    },
+    {
+      "name": "invalid-recovery-missing-user",
+      "request_type": "recovery",
+      "valid": false,
+      "request": {
+        "kind": "replace-key"
+      }
+    },
+    {
+      "name": "invalid-recovery-missing-kind",
+      "request_type": "recovery",
+      "valid": false,
+      "request": {
+        "user_id": "user_01J3MIESE7K2Q9F4"
+      }
+    },
+    {
+      "name": "invalid-recovery-unknown-kind",
+      "request_type": "recovery",
+      "valid": false,
+      "request": {
+        "user_id": "user_01J3MIESE7K2Q9F4",
+        "kind": "reset-password"
+      }
+    },
+    {
+      "name": "invalid-recovery-nickname",
+      "request_type": "recovery",
+      "valid": false,
+      "request": {
+        "nickname": "flo",
+        "kind": "replace-key"
+      }
+    },
+    {
+      "name": "invalid-recovery-chosen-lifetime",
+      "request_type": "recovery",
+      "valid": false,
+      "request": {
+        "user_id": "user_01J3MIESE7K2Q9F4",
+        "kind": "replace-key",
+        "expires_in_seconds": 86400
+      }
+    }
+  ]
+}

@@ -15,7 +15,11 @@ import (
 
 // files lists what the hub's tests use, relative to protocol/ in both repositories.
 var files = []string{
+	"test-vectors/admin-codes-state-v1.json",
+	"test-vectors/admin-codes-v1.json",
+	"test-vectors/audit-log-v1.json",
 	"test-vectors/nip98-v1.json",
+	"test-vectors/registration-v1.json",
 }
 
 func main() {

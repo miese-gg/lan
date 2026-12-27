@@ -1,12 +1,15 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
+	"regexp"
 	"testing"
 	"time"
 
@@ -51,9 +54,29 @@ func TestServeAndStop(t *testing.T) {
 }
 
 func TestInvalidCommands(t *testing.T) {
-	for _, args := range [][]string{{}, {"unknown"}, {"serve", "extra"}} {
-		if err := run(context.Background(), args); err == nil {
+	for _, args := range [][]string{{}, {"unknown"}, {"serve", "extra"}, {"create-admin"}, {"create-admin", "a", "b"}} {
+		if err := run(context.Background(), args, io.Discard); err == nil {
 			t.Errorf("%q was accepted", args)
 		}
+	}
+}
+
+func TestCreateAdmin(t *testing.T) {
+	cfg := config.Config{PublicURL: "http://lanbox.local:8080", DataDir: t.TempDir()}
+	var out bytes.Buffer
+	if err := createAdmin(t.Context(), cfg, "Mia", &out); err != nil {
+		t.Fatal(err)
+	}
+	pattern := `^Admin invite for Mia\..*\n\n  Code: ([0-9A-Z-]{14})\n  Link: (.*)\n$`
+	match := regexp.MustCompile(pattern).FindStringSubmatch(out.String())
+	if match == nil {
+		t.Fatalf("unexpected output:\n%s", &out)
+	}
+	link, err := url.Parse(match[2])
+	if err != nil || link.Scheme != "miesegg" || link.Host != "join" || link.Query().Get("hub") != cfg.PublicURL || link.Query().Get("code") != match[1] {
+		t.Errorf("link %v, %v", link, err)
+	}
+	if err := createAdmin(t.Context(), cfg, "not valid", io.Discard); err == nil {
+		t.Error("invalid nickname was accepted")
 	}
 }

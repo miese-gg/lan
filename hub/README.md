@@ -2,8 +2,8 @@
 
 The server of the miese.gg LAN platform, written in Go. It is one program with a SQLite database.
 
-**Status:** early development. The hub answers `GET /api/meta` and checks signed requests on
-`GET /api/v1/auth/me`. Creating accounts and games will follow.
+**Status:** early development. Accounts can be created with invites, and signed requests are checked. Recovery,
+games, and the web pages will follow.
 
 ## Getting started
 
@@ -14,6 +14,12 @@ MIESE_PUBLIC_URL=http://localhost:8080 go run . serve
 ```
 
 Then open <http://localhost:8080/api/meta>. Stop the hub with Ctrl+C.
+
+To create the first admin, use the same settings and print an invite:
+
+```bash
+MIESE_PUBLIC_URL=http://localhost:8080 go run . create-admin <nickname>
+```
 
 | Command | Purpose |
 |---|---|
@@ -39,7 +45,8 @@ Signed requests contain the public address. If it differs from what clients use,
 | `main.go` | Commands, start, and stop |
 | `internal/config/` | Settings |
 | `internal/store/` | Database and its numbered migrations |
-| `internal/nip98/` | Checks of signed requests |
+| `internal/nip98/`, `internal/nip49/` | Checks of signed requests and of key backups |
+| `internal/nickname/`, `internal/strictjson/` | Nickname rules and strict JSON reading |
 | `internal/api/` | HTTP API |
 | `protocol/` | Pinned test vectors from the `spec` repository |
 

@@ -2,43 +2,40 @@
 package api
 
 import (
-	"context"
 	"encoding/json"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/miesegg/hub/internal/config"
-	"github.com/miesegg/hub/internal/nip98"
 	"github.com/miesegg/hub/internal/store"
 )
 
 // protocolVersions lists the wire versions this hub supports.
 var protocolVersions = []string{"1.0"}
 
-// Store is what the API needs from the database.
-type Store interface {
-	Ready(context.Context) error
-	AuthenticateMember(context.Context, nip98.Event, time.Time) (store.User, error)
-}
-
 type server struct {
 	config  config.Config
-	store   Store
+	store   *store.Store
 	version string
 	log     *slog.Logger
 	now     func() time.Time
 }
 
 // New returns the handler for all hub routes.
-func New(cfg config.Config, store Store, version string, log *slog.Logger) http.Handler {
+func New(cfg config.Config, store *store.Store, version string, log *slog.Logger) http.Handler {
 	return newHandler(&server{config: cfg, store: store, version: version, log: log, now: time.Now})
 }
 
 func newHandler(s *server) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/meta", s.getMeta)
-	mux.HandleFunc("GET /api/v1/auth/me", s.member(s.getCurrentIdentity))
+	mux.HandleFunc("GET /api/v1/auth/me", s.member("hub_unavailable", s.getCurrentIdentity))
+	// Ten attempts at once, then ten per minute from one address.
+	mux.HandleFunc("POST /api/v1/auth/register", s.limited(newLimiter(10, 6*time.Second), s.registerUser))
+	mux.HandleFunc("GET /api/v1/admin/invites", s.admin(s.listInvites))
+	mux.HandleFunc("POST /api/v1/admin/invites", s.admin(s.createInvite))
+	mux.HandleFunc("POST /api/v1/admin/invites/{invite_id}/revoke", s.admin(s.revokeInvite))
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		s.writeError(w, http.StatusNotFound, "not_found")
 	})
