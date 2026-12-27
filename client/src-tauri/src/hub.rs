@@ -178,18 +178,47 @@ impl Client {
         if let Some(body) = body {
             request = request.header("Content-Type", "application/json").body(body);
         }
-        let response = request.send().await.map_err(|error| (None, offline(error)))?;
-        let status = response.status();
-        let answer: Result<Value, _> = response.json().await;
-        match answer {
-            Ok(value) if status.is_success() => Ok(value),
-            Ok(value) if value["error"].is_string() => {
-                Err((Some(status.as_u16()), Failure::new(value["error"].as_str().unwrap_or_default())))
-            }
-            Ok(_) => Err((Some(status.as_u16()), Failure::new(Failure::NOT_A_HUB))),
-            Err(error) if error.is_decode() => Err((Some(status.as_u16()), Failure::new(Failure::NOT_A_HUB))),
-            Err(error) => Err((None, offline(error))),
+        read_answer(request).await
+    }
+
+    /// Changes something on the hub. Large files may take the hub a while.
+    pub async fn change(&self, address: &Address, key: &Key, method: Method, target: &str, body: Body<'_>) -> Result<Value, Failure> {
+        let (content, offset) = match body {
+            Body::Nothing => (None, None),
+            Body::Json(value) => (Some(serde_json::to_vec(value).expect("the body is plain data")), None),
+            Body::Chunk { offset, content } => (Some(content), Some(offset)),
+        };
+        let mut request = self.signed(address, key, method, target, content.as_deref()).timeout(Duration::from_secs(1800));
+        if let Some(offset) = offset {
+            request = request.header("Upload-Offset", offset).header("Content-Type", "application/octet-stream");
+        } else if content.is_some() {
+            request = request.header("Content-Type", "application/json");
         }
+        if let Some(content) = content {
+            request = request.body(content);
+        }
+        read_answer(request).await.map_err(|(_, failure)| failure)
+    }
+}
+
+/// What a request to change something carries.
+pub enum Body<'a> {
+    Nothing,
+    Json(&'a Value),
+    Chunk { offset: u64, content: Vec<u8> },
+}
+
+/// Sends a request and returns the hub's answer, or its status and error.
+async fn read_answer(request: RequestBuilder) -> Result<Value, (Option<u16>, Failure)> {
+    let response = request.send().await.map_err(|error| (None, offline(error)))?;
+    let status = response.status();
+    let answer: Result<Value, _> = response.json().await;
+    match answer {
+        Ok(value) if status.is_success() => Ok(value),
+        Ok(value) if value["error"].is_string() => Err((Some(status.as_u16()), Failure::new(value["error"].as_str().unwrap_or_default()))),
+        Ok(_) => Err((Some(status.as_u16()), Failure::new(Failure::NOT_A_HUB))),
+        Err(error) if error.is_decode() => Err((Some(status.as_u16()), Failure::new(Failure::NOT_A_HUB))),
+        Err(error) => Err((None, offline(error))),
     }
 }
 

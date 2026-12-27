@@ -59,6 +59,28 @@ export function describeError(error: unknown): string {
       return "The game is not installed.";
     case "game_not_started":
       return "The game couldn't be started. Its program is missing or doesn't run on this system.";
+    case "build_empty":
+      return "This folder has no files.";
+    case "build_links":
+      return "This folder contains links, which can't be published. Replace them with the real files.";
+    case "build_names":
+      return "Some file names don't work on every system. Avoid ? * : < > | \" and names that differ only in capitals.";
+    case "build_no_program":
+      return "There is no program for this system in the folder. Choose the folder with the finished, exported game.";
+    case "build_changed":
+      return "The files changed since you chose the folder. Choose it again.";
+    case "game_id_conflict":
+      return "This ID is already used by another game. Choose a different one.";
+    case "release_version_conflict":
+      return "This version already exists. Choose a new version name.";
+    case "release_sequence_conflict":
+      return "Another release was published at the same moment. Try again.";
+    case "release_state_rejected":
+      return "This game was withdrawn, so nothing can be published to it.";
+    case "release_ownership_rejected":
+      return "Only the owner can publish to this game.";
+    case "invalid_request":
+      return "Something in the form isn't allowed. Check what you entered.";
     case "game_not_found":
       return "This game doesn't exist on the hub.";
     case "rate_limited":

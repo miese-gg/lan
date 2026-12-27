@@ -140,7 +140,7 @@ fn put(games: &Games, version_seq: u64, files: &[(&str, &[u8])]) -> Result<Insta
     games.activate("quake", &home, &staging, new)
 }
 
-fn listing(folder: &Path) -> Vec<String> {
+pub fn listing(folder: &Path) -> Vec<String> {
     let mut found = Vec::new();
     let mut open = vec![folder.to_owned()];
     while let Some(next) = open.pop() {

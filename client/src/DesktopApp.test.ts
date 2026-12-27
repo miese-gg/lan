@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
-import { expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import App from "./App.svelte";
 import { HubError } from "./api/hub";
 import { parseInvite, type Desktop, type SessionState } from "./desktop";
+import { parseTags, suggestId, type Publisher } from "./publisher";
 import { sampleHub } from "./sample";
 import { sampleGames, sampleReleases } from "./sample/games";
 
@@ -16,6 +17,7 @@ function start(session: SessionState, changes: Partial<Desktop> = {}) {
     unlock: vi.fn(async () => ready),
     games: async () => ({ platform: { os: "linux", arch: "x86_64" }, installed: [] }),
     installer: { install: async (_game, size, onprogress) => onprogress(size), play: async () => {}, uninstall: async () => true },
+    publisher: { createGame: vi.fn(), chooseBuild: vi.fn(), publish: vi.fn() },
     hub: () => sampleHub(sampleGames, sampleReleases),
     ...changes,
   };
@@ -113,4 +115,60 @@ test("explains why a release was not installed or a game did not start", async (
   expect(await screen.findByText(/doesn't match its author's signature/)).toBeTruthy();
   await fireEvent.click(screen.getByRole("button", { name: /^Play OpenArena/ }));
   expect(await screen.findByText(/couldn't be started/)).toBeTruthy();
+});
+
+describe("publishing", () => {
+  const author = sampleGames.find((game) => game.owner.nickname === "flo")!.owner;
+  const own: SessionState = { status: "ready", hub: "http://lanbox.local:8080", user: { ...user, user_id: author.user_id } };
+  const build = { id: 7, folder: "/home/flo/export", files: 3, size: 12e6, programs: ["game.x86_64", "tools/editor.sh"] };
+
+  test("publishes a new version of an own game", async () => {
+    const publisher: Publisher = { createGame: vi.fn(), chooseBuild: vi.fn(async () => build), publish: vi.fn(async () => {}) };
+    start(own, { publisher });
+    await press("Publish");
+    const select = (await screen.findByLabelText("Game")) as HTMLSelectElement;
+    expect([...select.options].map((option) => option.text)).toEqual(["LAN Bingo", "OpenArena", "SuperTuxKart"]);
+    await fireEvent.change(select, { target: { value: "openarena" } });
+    await fill("Version the newest is 0.8.8-miese", "0.9");
+    await fill("What's new", "- faster");
+    const buttons = () => screen.getAllByRole("button", { name: "Publish" }) as HTMLButtonElement[];
+    expect(buttons().at(-1)!.disabled).toBe(true);
+    await press("Choose folder for Linux");
+    expect(await screen.findByText("3 files, 12 MB")).toBeTruthy();
+    await fireEvent.change(screen.getByLabelText("Starts with"), { target: { value: "tools/editor.sh" } });
+    await fireEvent.click(buttons().at(-1)!);
+    expect(await screen.findByText(/OpenArena 0\.9 is published/)).toBeTruthy();
+    expect(vi.mocked(publisher.publish).mock.calls[0]![0]).toEqual({
+      gameId: "openarena", version: "0.9", notes: "- faster", builds: [{ id: 7, program: "tools/editor.sh" }],
+    });
+  });
+
+  test("starts with a new game if there is none, and explains problems", async () => {
+    const createGame = vi.fn<Publisher["createGame"]>().mockRejectedValue(new HubError("game_id_conflict"));
+    start(ready, { publisher: { createGame, chooseBuild: vi.fn(), publish: vi.fn() } });
+    await press("Publish");
+    await fill("Title", "Kellerkart: Größer!");
+    await fill("Tags separated by commas", "Co-op, party");
+    await press("Create game");
+    expect(await screen.findByText(/ID is already used/)).toBeTruthy();
+    expect(createGame).toHaveBeenCalledWith({ gameId: "kellerkart-groesser", title: "Kellerkart: Größer!", description: "", tags: ["co-op", "party"] });
+  });
+
+  test("keeps the form after a failure", async () => {
+    const publish = vi.fn<Publisher["publish"]>().mockRejectedValue(new HubError("release_version_conflict"));
+    start(own, { publisher: { createGame: vi.fn(), chooseBuild: async () => build, publish } });
+    await press("Publish");
+    await fill("Version", "0.9");
+    await fill("What's new", "- faster");
+    await press("Choose folder for Windows");
+    await fireEvent.click((await screen.findAllByRole("button", { name: "Publish" })).at(-1)!);
+    expect(await screen.findByText(/version already exists/)).toBeTruthy();
+    expect((screen.getByLabelText("What's new") as HTMLTextAreaElement).value).toBe("- faster");
+    expect(screen.getByText("/home/flo/export")).toBeTruthy();
+  });
+
+  test("suggests valid IDs and tags", () => {
+    expect(["  Über Racer 100%  ", "Café--Rätsel", "ミエ", "a".repeat(70)].map(suggestId)).toEqual(["ueber-racer-100", "cafe-raetsel", "", "a".repeat(64)]);
+    expect(parseTags(" Party,party,, Co-op  ")).toEqual(["party", "co-op"]);
+  });
 });

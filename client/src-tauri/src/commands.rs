@@ -1,25 +1,31 @@
 //! Everything the interface can ask for. Secrets go in, but never come back out.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use reqwest::Method;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
+use tauri_plugin_dialog::DialogExt;
 use tokio::sync::{Mutex, OnceCell};
 use url::form_urlencoded;
 use zeroize::Zeroizing;
 
 use crate::account::{Account, Session, SystemStore, blocking};
 use crate::games::{Games, InstalledGame, PLATFORM, Platform};
-use crate::hub::Failure;
+use crate::hub::{Body, Failure};
+use crate::publish::{Build, BuildSummary, NewRelease, Progress, System};
 
 /// Both are opened on first use, because disks and password stores can be slow.
 #[derive(Default)]
 pub struct App {
     account: Mutex<Option<Account>>,
     games: OnceCell<Games>,
+    /// Folders the author chose for publishing.
+    builds: Mutex<HashMap<u64, Build>>,
 }
 
 type Result<T> = std::result::Result<T, Failure>;
@@ -154,6 +160,71 @@ pub async fn play(app: AppHandle, state: State<'_, App>, game_id: String) -> Res
 pub async fn uninstall(app: AppHandle, state: State<'_, App>, game_id: String) -> Result<bool> {
     let games = opened_games(&app, &state).await?.clone();
     blocking(move || games.uninstall(&game_id)).await
+}
+
+#[tauri::command]
+pub async fn create_game(
+    app: AppHandle,
+    state: State<'_, App>,
+    game_id: String,
+    title: String,
+    description: String,
+    tags: Vec<String>,
+) -> Result<Value> {
+    let connection = opened(&app, &mut *state.account.lock().await).await?.connection()?;
+    let game = json!({ "game_id": game_id, "title": title, "description_md": description, "tags": tags });
+    connection.change(Method::POST, "/api/v1/games", Body::Json(&game)).await
+}
+
+/// Lets the author choose a folder. The interface only gets a number for it, so that it can
+/// never publish a folder that nobody chose.
+#[derive(Serialize)]
+pub struct ChosenBuild {
+    id: u64,
+    #[serde(flatten)]
+    summary: BuildSummary,
+}
+
+#[tauri::command]
+pub async fn choose_build(app: AppHandle, state: State<'_, App>, os: System) -> Result<Option<ChosenBuild>> {
+    let dialog = app.dialog().file().set_title("Folder with the finished game");
+    let build = blocking(move || {
+        let folder = dialog.blocking_pick_folder().and_then(|folder| folder.into_path().ok());
+        folder.map(|folder| Build::read(folder, os)).transpose()
+    });
+    let Some(build) = build.await? else { return Ok(None) };
+    let summary = build.summary();
+    let mut builds = state.builds.lock().await;
+    let id = builds.len() as u64 + 1;
+    builds.insert(id, build);
+    Ok(Some(ChosenBuild { id, summary }))
+}
+
+#[derive(Deserialize)]
+pub struct BuildChoice {
+    id: u64,
+    program: String,
+}
+
+#[tauri::command]
+pub async fn publish(
+    app: AppHandle,
+    state: State<'_, App>,
+    game_id: String,
+    version: String,
+    notes: String,
+    builds: Vec<BuildChoice>,
+    on_progress: Channel<Progress>,
+) -> Result<Value> {
+    let connection = opened(&app, &mut *state.account.lock().await).await?.connection()?;
+    let known = state.builds.lock().await;
+    let builds = builds.into_iter().map(|choice| Some((known.get(&choice.id)?.clone(), choice.program))).collect::<Option<Vec<_>>>();
+    drop(known);
+    let builds = builds.ok_or_else(|| Failure::new("invalid_request"))?;
+    let new = NewRelease { game_id: segment(&game_id)?, version: &version, notes: &notes, builds };
+    let folder = folder(&app)?.join("state").join("uploads");
+    // A closed window no longer listens, which is fine.
+    crate::publish::publish(&connection, &folder, new, move |progress| drop(on_progress.send(progress))).await
 }
 
 /// IDs become part of an address, so they must not contain anything with a meaning there.

@@ -2,8 +2,8 @@
 
 Desktop client for the miese.gg LAN hub, built with Tauri (Rust), Svelte, and TypeScript.
 
-**Status:** early development. The desktop app can join a hub and install, play, and remove its games.
-Publishing games from the app will follow. In a browser, the interface only shows sample data; the "Sample data" menu at the bottom left switches
+**Status:** early development. The desktop app can join a hub, and install, play, remove, and publish
+games. In a browser, the interface only shows sample data; the "Sample data" menu at the bottom left switches
 to special cases such as an offline hub or a failed download.
 
 ## Getting started

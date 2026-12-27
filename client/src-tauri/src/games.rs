@@ -41,7 +41,7 @@ fn fail<T>(code: &str) -> Result<T> {
     Err(Failure::new(code))
 }
 
-fn storage(error: io::Error) -> Failure {
+pub fn storage(error: io::Error) -> Failure {
     let full = matches!(error.kind(), io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded);
     Failure::new(if full { DISK_FULL } else { STORAGE_FAILED })
 }
@@ -102,7 +102,7 @@ struct Inner {
     busy: Mutex<HashSet<String>>,
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().expect("no thread stops while holding it")
 }
 
@@ -545,4 +545,4 @@ fn move_rest(old: &Path, new: &Path) -> io::Result<()> {
 }
 
 #[cfg(test)]
-mod tests;
+pub mod tests;

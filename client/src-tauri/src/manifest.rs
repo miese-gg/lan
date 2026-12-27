@@ -90,6 +90,15 @@ impl Manifest {
         manifest.signed_by_author(text, signature).then_some(manifest).ok_or(Problem::WrongSignature)
     }
 
+    /// Signs a new manifest. Returns its canonical text and the signature, or nothing if the
+    /// content breaks a rule.
+    pub fn sign(content: &Value, key: &crate::keys::Key) -> Option<(String, String)> {
+        let text = canonical(content);
+        let digest = Sha256::new().chain_update(DOMAIN).chain_update(&text).finalize();
+        let signature = key.sign(&digest.into());
+        Self::verify(&text, &signature).is_ok().then_some((text, signature))
+    }
+
     fn signed_by_author(&self, text: &str, signature: &str) -> bool {
         let digest = Sha256::new().chain_update(DOMAIN).chain_update(text).finalize();
         let check = || {
@@ -230,7 +239,7 @@ fn is_time(text: &str) -> bool {
     (1..=days).contains(&number(8)) && number(11) < 24 && number(14) < 60 && number(17) < 60
 }
 
-fn is_relative(path: &str) -> bool {
+pub fn is_relative(path: &str) -> bool {
     let bytes = path.as_bytes();
     let drive = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';
     path.chars().count() <= 512
@@ -240,12 +249,12 @@ fn is_relative(path: &str) -> bool {
 }
 
 /// Is equal for paths that some file systems treat as the same.
-fn portable_key(path: &str) -> String {
+pub fn portable_key(path: &str) -> String {
     caseless::default_case_fold_str(&path.nfc().collect::<String>())
 }
 
 /// Tells whether every part of the path is a usable file name on all systems.
-fn is_portable(path: &str) -> bool {
+pub fn is_portable(path: &str) -> bool {
     path.split('/').all(|part| !part.contains(['<', '>', ':', '"', '|', '?', '*']) && !part.ends_with(['.', ' ']) && !is_reserved(part))
 }
 

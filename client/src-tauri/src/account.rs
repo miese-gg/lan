@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use zeroize::Zeroizing;
 
-use crate::hub::{Address, Client, Failure, Identity, NewAccount};
+use crate::hub::{Address, Body, Client, Failure, Identity, NewAccount};
 use crate::keys::{BackupError, Key};
 
 const STORAGE_FAILED: &str = "storage_failed";
@@ -208,9 +208,12 @@ impl Connection {
         self.client.send_raw(&self.address, &self.key, method, target, body, offset).await
     }
 
-    #[cfg(test)]
     pub fn key(&self) -> &Key {
         &self.key
+    }
+
+    pub async fn change(&self, method: reqwest::Method, target: &str, body: Body<'_>) -> Result<Value, Failure> {
+        self.client.change(&self.address, &self.key, method, target, body).await
     }
 
     /// Reads a part of a file.

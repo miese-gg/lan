@@ -3,6 +3,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { HubError, type Hub } from "./api/hub";
 import type { AuthIdentity } from "./frame";
 import { offeredRelease, type InstalledGame, type Installer, type Platform } from "./library.svelte";
+import type { Publisher, PublishStep } from "./publisher";
 
 export type SessionState =
   | { status: "none" }
@@ -22,6 +23,7 @@ export interface Desktop {
   unlock(password: string): Promise<SessionState>;
   games(): Promise<{ platform: Platform; installed: InstalledGame[] }>;
   installer: Installer;
+  publisher: Publisher;
   /** `ononline` hears after every request whether the hub could be reached. */
   hub(ononline: (online: boolean) => void): Hub;
 }
@@ -48,6 +50,15 @@ export const desktop: Desktop = {
     },
     play: (game) => call("play", { gameId: game.gameId }),
     uninstall: (game) => call("uninstall", { gameId: game.gameId }),
+  },
+  publisher: {
+    createGame: (game) => call("create_game", { ...game }),
+    chooseBuild: (os) => call("choose_build", { os }),
+    async publish(release, onstep) {
+      const onProgress = new Channel<PublishStep>();
+      onProgress.onmessage = onstep;
+      await call("publish", { ...release, onProgress });
+    },
   },
   hub(ononline) {
     async function ask<T>(command: string, args: Record<string, unknown>): Promise<T> {

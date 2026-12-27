@@ -34,7 +34,7 @@
 </script>
 
 {#if session && library}
-  <Shell {session} {hub} {library} />
+  <Shell {session} {hub} {library} publisher={desktop.publisher} />
 {:else}
   <div class="frame">
     <TitleBar />

@@ -8,12 +8,13 @@
     user: AuthIdentity;
     library: Library;
     view: View;
+    canPublish: boolean;
     /** Only with sample data. */
     scenario?: Scenario;
     onnavigate: (view: View) => void;
     onscenario?: (scenario: Scenario) => void;
   }
-  let { user, library, view, scenario, onnavigate, onscenario }: Props = $props();
+  let { user, library, view, canPublish, scenario, onnavigate, onscenario }: Props = $props();
 
   // A game page belongs to the library.
   const current = $derived(view.page === "game" ? "library" : view.page);
@@ -26,6 +27,9 @@
       Downloads
       {#if library.activeDownloads > 0}<span class="info">{library.activeDownloads}<span class="visually-hidden"> running</span></span>{/if}
     </button>
+    {#if canPublish}
+      <button aria-current={current === "publish" ? "page" : undefined} onclick={() => onnavigate({ page: "publish" })}>Publish</button>
+    {/if}
   </nav>
   <div class="bottom">
     {#if scenario}
@@ -84,15 +88,6 @@
     width: 100%;
     margin-top: 4px;
     padding: 5px 24px 5px 8px;
-    border: 1px solid var(--edge);
-    border-radius: 0;
-    /* Each system draws menus differently, so the arrow is our own. */
-    appearance: none;
-    background:
-      linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 13px center / 5px 5px no-repeat,
-      linear-gradient(-45deg, transparent 50%, var(--muted) 50%) right 8px center / 5px 5px no-repeat,
-      var(--night);
-    color: var(--ink);
   }
   .me {
     display: flex;

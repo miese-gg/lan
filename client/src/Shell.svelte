@@ -9,16 +9,20 @@
   import DownloadsPage from "./pages/DownloadsPage.svelte";
   import GamePage from "./pages/GamePage.svelte";
   import LibraryPage from "./pages/LibraryPage.svelte";
+  import PublishPage from "./pages/PublishPage.svelte";
+  import type { Publisher } from "./publisher";
   import type { Scenario } from "./sample";
 
   interface Props {
     session: Session;
     hub: Hub;
     library: Library;
+    /** Only in the desktop app. */
+    publisher?: Publisher;
     scenario?: Scenario;
     onscenario?: (scenario: Scenario) => void;
   }
-  let { session, hub, library, scenario, onscenario }: Props = $props();
+  let { session, hub, library, publisher, scenario, onscenario }: Props = $props();
 
   let view = $state.raw<View>({ page: "library" });
   let filter = $state({ q: "", tag: "" });
@@ -54,13 +58,15 @@
 <div class="app">
   <TitleBar online={session.online} address={session.address} />
   <div class="workspace">
-    <Sidebar user={session.user} {library} {view} {scenario} {onscenario} onnavigate={(next) => (view = next)} />
+    <Sidebar user={session.user} {library} {view} canPublish={publisher !== undefined} {scenario} {onscenario} onnavigate={(next) => (view = next)} />
     <main>
       {#if view.page === "library"}
         <LibraryPage {hub} {library} bind:filter onopen={open} onplay={play} />
       {:else if view.page === "downloads"}
         <DownloadsPage {library} onopen={open} />
-      {:else}
+      {:else if view.page === "publish" && publisher}
+        <PublishPage {hub} {publisher} userId={session.user.user_id} onopen={open} />
+      {:else if view.page === "game"}
         {#key view.gameId}
           <GamePage {hub} {library} gameId={view.gameId} onback={() => (view = { page: "library" })} ontag={showTag} onplay={play} onuninstall={uninstall} />
         {/key}
