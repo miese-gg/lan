@@ -1,5 +1,7 @@
 use std::sync::Mutex;
 
+use base64::prelude::{BASE64_STANDARD, Engine};
+
 use super::*;
 use crate::account::Account;
 use crate::account::tests::{Folder, Memory, password, run};
@@ -109,6 +111,27 @@ fn publishes_to_a_real_hub_and_installs_from_it() {
     let (author, player) = (join("Publisher"), join("Player"));
     let game = json!({"game_id": "my-game", "title": "My Game", "description_md": "", "tags": ["party"]});
     run(author.change(Method::POST, "/api/v1/games", Body::Json(&game))).unwrap();
+
+    // Editing and pictures
+    let vectors: Value = serde_json::from_str(include_str!("../../../protocol/game-editing-v1.json")).unwrap();
+    let picture = |name: &str| {
+        let text = vectors["pictures"][name]["hex"].as_str().unwrap();
+        (0..text.len()).step_by(2).map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap()).collect::<Vec<u8>>()
+    };
+    let (page, place) = ("/api/v1/games/my-game", "/api/v1/games/my-game/picture");
+    let edited = json!({"title": "My Better Game", "description_md": "**ü**", "tags": []});
+    let refused = Some(Failure::new("game_ownership_rejected"));
+    assert_eq!(run(player.change(Method::PUT, page, Body::Json(&edited))).err(), refused);
+    assert_eq!(run(player.change(Method::PUT, place, Body::Jpeg(picture("jpeg")))).err(), refused);
+    assert_eq!(run(author.change(Method::PUT, page, Body::Json(&edited))).unwrap()["title"], "My Better Game");
+    let invalid = run(author.change(Method::PUT, place, Body::Jpeg(picture("cut-off-jpeg"))));
+    assert_eq!(invalid.err(), Some(Failure::new("picture_invalid")));
+    let shown = run(author.change(Method::PUT, place, Body::Jpeg(picture("jpeg")))).unwrap();
+    let hash = shown["picture"]["sha256"].as_str().unwrap();
+    let loaded = run(player.get_picture(hash)).unwrap();
+    assert_eq!(loaded, format!("data:image/jpeg;base64,{}", BASE64_STANDARD.encode(picture("jpeg"))));
+    assert_eq!(run(author.change(Method::DELETE, place, Body::Nothing)).unwrap()["picture"], Value::Null);
+    assert_eq!(run(player.get_picture(hash)).err(), Some(Failure::new("picture_not_found")));
 
     // Random data keeps its size, so the upload needs several chunks.
     let big: Vec<u8> = (0..(CHUNK + 1000) / 32).flat_map(|_| crate::keys::random::<32>()).collect();

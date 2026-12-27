@@ -1,12 +1,13 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
-  import { describeError, type Hub } from "./api/hub";
+  import { describeError, type Game, type Hub } from "./api/hub";
   import ActivityStrip from "./components/ActivityStrip.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import TitleBar from "./components/TitleBar.svelte";
   import type { Session, View } from "./frame";
   import type { InstalledGame, Library } from "./library.svelte";
   import DownloadsPage from "./pages/DownloadsPage.svelte";
+  import EditPage from "./pages/EditPage.svelte";
   import GamePage from "./pages/GamePage.svelte";
   import LibraryPage from "./pages/LibraryPage.svelte";
   import PublishPage from "./pages/PublishPage.svelte";
@@ -39,6 +40,14 @@
   });
 
   const open = (gameId: string) => (view = { page: "game", gameId });
+  const edit = (gameId: string) => (view = { page: "edit", gameId });
+
+  function finishEditing(gameId: string, saved?: Game) {
+    open(gameId);
+    if (!saved) return;
+    library.remember([saved]);
+    void tell(Promise.resolve(`${saved.title} was saved.`));
+  }
 
   function showTag(tag: string) {
     filter = { q: "", tag };
@@ -69,10 +78,14 @@
       {:else if view.page === "downloads"}
         <DownloadsPage {library} onopen={open} />
       {:else if view.page === "publish" && publisher && publishing}
-        <PublishPage {hub} {publisher} {publishing} userId={session.user.user_id} onopen={open} />
+        <PublishPage {hub} {publisher} {publishing} userId={session.user.user_id} onopen={open} onedit={edit} />
+      {:else if view.page === "edit" && publisher}
+        {const gameId = $derived(view.gameId)}
+        <EditPage {hub} {publisher} {gameId} onclose={(saved) => finishEditing(gameId, saved)} />
       {:else if view.page === "game"}
         {#key view.gameId}
-          <GamePage {hub} {library} gameId={view.gameId} onback={() => (view = { page: "library" })} ontag={showTag} onplay={play} onuninstall={uninstall} />
+          {const gameId = $derived(view.gameId)}
+          <GamePage {hub} {library} {gameId} user={session.user} onedit={publisher && (() => edit(gameId))} onback={() => (view = { page: "library" })} ontag={showTag} onplay={play} onuninstall={uninstall} />
         {/key}
       {/if}
     </main>

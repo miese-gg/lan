@@ -502,6 +502,51 @@ export interface paths {
         };
         /** Read one game, including a yanked game or @miese-client */
         get: operations["getGame"];
+        /**
+         * Replace a game's title, description, and tags
+         * @description Allowed for the owner by NIP-98 and for admins. See distribution/game-editing.md.
+         */
+        put: operations["editGame"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games/{game_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set or replace a game's picture
+         * @description The body is a JPEG or PNG image of at most 2 MiB and 1920 by 1080 pixels. Allowed for the owner by NIP-98 and for admins. See distribution/game-editing.md.
+         */
+        put: operations["setGamePicture"];
+        post?: never;
+        /**
+         * Remove a game's picture
+         * @description Repeating this returns the same result. See distribution/game-editing.md.
+         */
+        delete: operations["removeGamePicture"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pictures/{sha256}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Load a picture that a game uses */
+        get: operations["getPicture"];
         put?: never;
         post?: never;
         delete?: never;
@@ -903,6 +948,17 @@ export interface components {
             description_md: components["schemas"]["GameDescription"];
             tags: components["schemas"]["GameTags"];
         };
+        EditGameRequest: {
+            title: components["schemas"]["GameTitle"];
+            description_md: components["schemas"]["GameDescription"];
+            tags: components["schemas"]["GameTags"];
+        };
+        GamePicture: {
+            sha256: components["schemas"]["Sha256"];
+            /** @enum {string} */
+            mime: "image/jpeg" | "image/png";
+            size: number;
+        };
         GameOwner: {
             user_id: string;
             nickname: components["schemas"]["Nickname"];
@@ -954,6 +1010,8 @@ export interface components {
              * @enum {string}
              */
             version_rule: "newest" | "recommended" | "required";
+            /** @description Unsigned picture, or null; clients then show the initials */
+            picture: components["schemas"]["GamePicture"] | null;
             /** @description Release chosen by an admin, or null */
             selected_release: components["schemas"]["LatestRelease"] | null;
             /** @description All withdrawn releases in ascending version_seq order */
@@ -1176,6 +1234,57 @@ export interface components {
                 /**
                  * @example {
                  *       "error": "game_unavailable"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description Neither the game's owner nor an admin, or a failed panel CSRF/Origin check */
+        GameEditRejected: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description The picture has more than 2 MiB */
+        PictureTooLarge: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "picture_too_large"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description Not a complete JPEG or PNG image of the declared type, or too many pixels */
+        PictureInvalid: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "picture_invalid"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description No game uses a picture with this hash */
+        PictureNotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "picture_not_found"
                  *     }
                  */
                 "application/json": components["schemas"]["ApiError"];
@@ -2575,6 +2684,7 @@ export interface operations {
                      *       "yanked_at": null,
                      *       "yank_reason": null,
                      *       "version_rule": "required",
+                     *       "picture": null,
                      *       "next_version_seq": 3,
                      *       "latest_release": {
                      *         "release_id": "release_01J3RELEASE7K2Q",
@@ -3019,6 +3129,7 @@ export interface operations {
                      *           "yanked_at": null,
                      *           "yank_reason": null,
                      *           "version_rule": "newest",
+                     *           "picture": null,
                      *           "selected_release": null,
                      *           "yanked_releases": [],
                      *           "next_version_seq": 2,
@@ -3106,6 +3217,7 @@ export interface operations {
                      *       "yanked_at": null,
                      *       "yank_reason": null,
                      *       "version_rule": "newest",
+                     *       "picture": null,
                      *       "selected_release": null,
                      *       "yanked_releases": [],
                      *       "next_version_seq": 1,
@@ -3161,6 +3273,7 @@ export interface operations {
                      *       "yanked_at": null,
                      *       "yank_reason": null,
                      *       "version_rule": "newest",
+                     *       "picture": null,
                      *       "selected_release": null,
                      *       "yanked_releases": [],
                      *       "next_version_seq": 2,
@@ -3185,6 +3298,260 @@ export interface operations {
             400: components["responses"]["InvalidRequest"];
             401: components["responses"]["AuthenticationRequired"];
             404: components["responses"]["GameNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
+        };
+    };
+    editGame: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
+                 * @example http://lanbox.local:8080
+                 */
+                Origin?: components["parameters"]["PanelOrigin"];
+            };
+            path: {
+                /**
+                 * @description Game slug; the reserved @miese-client identifier is not accepted
+                 * @example quake-iii
+                 */
+                game_id: components["parameters"]["GameSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "title": "Quake III Arena",
+                 *       "description_md": "**ioquake3** with the clan map pack.",
+                 *       "tags": [
+                 *         "arena",
+                 *         "shooter"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["EditGameRequest"];
+            };
+        };
+        responses: {
+            /** @description Resulting game */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "quake-iii",
+                     *       "title": "Quake III Arena",
+                     *       "description_md": "**ioquake3** with the clan map pack.",
+                     *       "tags": [
+                     *         "arena",
+                     *         "shooter"
+                     *       ],
+                     *       "owner": {
+                     *         "user_id": "user_01J3MIESE7K2Q9F4",
+                     *         "nickname": "flo",
+                     *         "active_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+                     *       },
+                     *       "created_at": "2026-12-22T17:00:00Z",
+                     *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "picture": {
+                     *         "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                     *         "mime": "image/jpeg",
+                     *         "size": 84213
+                     *       },
+                     *       "selected_release": null,
+                     *       "yanked_releases": [],
+                     *       "next_version_seq": 1,
+                     *       "latest_release": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["GameEditRejected"];
+            404: components["responses"]["GameNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
+        };
+    };
+    setGamePicture: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
+                 * @example http://lanbox.local:8080
+                 */
+                Origin?: components["parameters"]["PanelOrigin"];
+            };
+            path: {
+                /**
+                 * @description Game slug; the reserved @miese-client identifier is not accepted
+                 * @example quake-iii
+                 */
+                game_id: components["parameters"]["GameSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+            };
+        };
+        responses: {
+            /** @description Resulting game */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "quake-iii",
+                     *       "title": "Quake III Arena",
+                     *       "description_md": "**ioquake3** with the clan map pack.",
+                     *       "tags": [
+                     *         "arena",
+                     *         "shooter"
+                     *       ],
+                     *       "owner": {
+                     *         "user_id": "user_01J3MIESE7K2Q9F4",
+                     *         "nickname": "flo",
+                     *         "active_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+                     *       },
+                     *       "created_at": "2026-12-22T17:00:00Z",
+                     *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "picture": {
+                     *         "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                     *         "mime": "image/jpeg",
+                     *         "size": 84213
+                     *       },
+                     *       "selected_release": null,
+                     *       "yanked_releases": [],
+                     *       "next_version_seq": 1,
+                     *       "latest_release": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["GameEditRejected"];
+            404: components["responses"]["GameNotFound"];
+            413: components["responses"]["PictureTooLarge"];
+            422: components["responses"]["PictureInvalid"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
+        };
+    };
+    removeGamePicture: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
+                 * @example http://lanbox.local:8080
+                 */
+                Origin?: components["parameters"]["PanelOrigin"];
+            };
+            path: {
+                /**
+                 * @description Game slug; the reserved @miese-client identifier is not accepted
+                 * @example quake-iii
+                 */
+                game_id: components["parameters"]["GameSlug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resulting game */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "quake-iii",
+                     *       "title": "Quake III Arena",
+                     *       "description_md": "**ioquake3** with the clan map pack.",
+                     *       "tags": [
+                     *         "arena",
+                     *         "shooter"
+                     *       ],
+                     *       "owner": {
+                     *         "user_id": "user_01J3MIESE7K2Q9F4",
+                     *         "nickname": "flo",
+                     *         "active_pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa"
+                     *       },
+                     *       "created_at": "2026-12-22T17:00:00Z",
+                     *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "picture": {
+                     *         "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                     *         "mime": "image/jpeg",
+                     *         "size": 84213
+                     *       },
+                     *       "selected_release": null,
+                     *       "yanked_releases": [],
+                     *       "next_version_seq": 1,
+                     *       "latest_release": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["GameEditRejected"];
+            404: components["responses"]["GameNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
+        };
+    };
+    getPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Lowercase content-addressed SHA-256 identifier
+                 * @example aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                 */
+                sha256: components["parameters"]["ArtifactSha256"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The exact stored bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            404: components["responses"]["PictureNotFound"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["GameUnavailable"];
         };
@@ -3243,6 +3610,7 @@ export interface operations {
                      *       "yanked_at": "2026-12-27T12:00:00Z",
                      *       "yank_reason": "Crashes when joining a server.",
                      *       "version_rule": "newest",
+                     *       "picture": null,
                      *       "next_version_seq": 3,
                      *       "latest_release": {
                      *         "release_id": "release_01J3RELEASE7K2Q",
@@ -3311,6 +3679,7 @@ export interface operations {
                      *       "yanked_at": null,
                      *       "yank_reason": null,
                      *       "version_rule": "newest",
+                     *       "picture": null,
                      *       "next_version_seq": 3,
                      *       "latest_release": {
                      *         "release_id": "release_01J3RELEASE7K2Q",
@@ -3505,6 +3874,7 @@ export interface operations {
                      *       "yanked_at": null,
                      *       "yank_reason": null,
                      *       "version_rule": "newest",
+                     *       "picture": null,
                      *       "next_version_seq": 3,
                      *       "latest_release": {
                      *         "release_id": "release_01J3RELEASE7K2P",
@@ -3581,6 +3951,7 @@ export interface operations {
                      *       "yanked_at": null,
                      *       "yank_reason": null,
                      *       "version_rule": "newest",
+                     *       "picture": null,
                      *       "next_version_seq": 3,
                      *       "latest_release": {
                      *         "release_id": "release_01J3RELEASE7K2Q",

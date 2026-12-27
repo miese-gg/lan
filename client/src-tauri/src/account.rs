@@ -216,6 +216,11 @@ impl Connection {
         self.client.change(&self.address, &self.key, method, target, body).await
     }
 
+    /// Loads a picture as a data URL.
+    pub async fn get_picture(&self, hash: &str) -> Result<String, Failure> {
+        self.client.get_picture(&self.address, &self.key, hash).await
+    }
+
     /// Reads a part of a file.
     pub async fn get_range(&self, target: &str, start: u64, length: u64) -> Result<Vec<u8>, Failure> {
         self.client.get_range(&self.address, &self.key, target, start, length).await

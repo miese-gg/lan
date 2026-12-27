@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use base64::prelude::{BASE64_STANDARD, Engine};
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -171,9 +172,41 @@ pub async fn create_game(
     description: String,
     tags: Vec<String>,
 ) -> Result<Value> {
-    let connection = opened(&app, &mut *state.account.lock().await).await?.connection()?;
     let game = json!({ "game_id": game_id, "title": title, "description_md": description, "tags": tags });
-    connection.change(Method::POST, "/api/v1/games", Body::Json(&game)).await
+    change(&app, &state, Method::POST, "/api/v1/games", Body::Json(&game)).await
+}
+
+async fn change(app: &AppHandle, state: &App, method: Method, target: &str, body: Body<'_>) -> Result<Value> {
+    let connection = opened(app, &mut *state.account.lock().await).await?.connection()?;
+    connection.change(method, target, body).await
+}
+
+#[tauri::command]
+pub async fn edit_game(
+    app: AppHandle,
+    state: State<'_, App>,
+    game_id: String,
+    title: String,
+    description: String,
+    tags: Vec<String>,
+) -> Result<Value> {
+    let edited = json!({ "title": title, "description_md": description, "tags": tags });
+    change(&app, &state, Method::PUT, &format!("/api/v1/games/{}", segment(&game_id)?), Body::Json(&edited)).await
+}
+
+/// Takes a JPEG image in base64, or nothing to remove the picture.
+#[tauri::command]
+pub async fn set_picture(app: AppHandle, state: State<'_, App>, game_id: String, jpeg: Option<String>) -> Result<Value> {
+    let target = format!("/api/v1/games/{}/picture", segment(&game_id)?);
+    let Some(jpeg) = jpeg else { return change(&app, &state, Method::DELETE, &target, Body::Nothing).await };
+    let content = BASE64_STANDARD.decode(jpeg).map_err(|_| Failure::new("picture_invalid"))?;
+    change(&app, &state, Method::PUT, &target, Body::Jpeg(content)).await
+}
+
+#[tauri::command]
+pub async fn get_picture(app: AppHandle, state: State<'_, App>, sha256: String) -> Result<String> {
+    let connection = opened(&app, &mut *state.account.lock().await).await?.connection()?;
+    connection.get_picture(segment(&sha256)?).await
 }
 
 /// Lets the author choose a folder. The interface only gets a number for it, so that it can

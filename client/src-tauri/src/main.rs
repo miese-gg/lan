@@ -31,6 +31,9 @@ fn main() {
             commands::play,
             commands::uninstall,
             commands::create_game,
+            commands::edit_game,
+            commands::set_picture,
+            commands::get_picture,
             commands::choose_build,
             commands::publish,
         ])

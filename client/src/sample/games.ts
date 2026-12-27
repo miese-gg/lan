@@ -7,6 +7,7 @@ interface SampleGame {
   owner: "flo" | "anni" | "jan";
   description: string;
   tags: string[];
+  picture?: boolean;
   /** The hub requires this older release instead of the newest one. */
   required?: { version: string; seq: number };
   /** The newest release was withdrawn for this reason. */
@@ -36,6 +37,7 @@ const SAMPLES: SampleGame[] = [
     owner: "jan",
     description: "Kart racing through the cellar we actually play in.\n\nUp to 8 players. Gamepad recommended.",
     tags: ["clan-made", "racing"],
+    picture: true,
     release: { version: "0.4", seq: 4, date: "2026-12-19T20:10:00Z", notes: "- new track: laundry room\n- fixed: karts no longer fall through the stairs", targets: [["windows", 214e6]] },
   },
   {
@@ -109,6 +111,11 @@ export const sampleReleases: Release[] = SAMPLES.flatMap((sample) => [
   ...(sample.release ? [release(sample, sample.release.version, sample.release.seq, sample.release.notes)] : []),
 ]);
 
+/** A checkered flag in the evening. */
+export const samplePicture = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 18"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#1b2a55"/><stop offset="1" stop-color="#c4532d"/></linearGradient><pattern id="b" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path d="M0 0h2v2H0zM2 2h2v2H2z"/></pattern></defs><path fill="url(#a)" d="M0 0h32v18H0z"/><circle cx="23" cy="13" r="4" fill="#ffc25a"/><path fill="#141019" d="M0 15q16-4 32 0v3H0z"/><path fill="#ccc" d="M7 3h.6v13H7z"/><path fill="url(#b)" d="M7.6 3h12v8h-12z"/></svg>`,
+)}`;
+
 export const sampleGames: Game[] = SAMPLES.map((sample) => {
   const releases = sampleReleases.filter((candidate) => candidate.game_id === sample.id);
   const summary = (seq: number | undefined) => {
@@ -126,6 +133,7 @@ export const sampleGames: Game[] = SAMPLES.map((sample) => {
     created_at: "2026-11-01T18:00:00Z",
     yanked_at: null,
     yank_reason: null,
+    picture: sample.picture ? { sha256: "c".repeat(64), mime: "image/png", size: 1 } : null,
     version_rule: sample.required ? "required" : "newest",
     selected_release: summary(sample.required?.seq),
     yanked_releases: releases.flatMap(({ release_id, version, version_seq, yanked_at, yank_reason }) =>

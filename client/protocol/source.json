@@ -1,11 +1,15 @@
 {
   "repository": "miesegg/spec",
   "version": "0.1.0-dev.0",
-  "commit": "aff07af254bfadce240f21c4164d7a7a8b54db5a",
+  "commit": "5abe6c709e7d377e692a82ff90bb82b5872020be",
   "files": {
+    "game-editing-v1.json": {
+      "path": "protocol/test-vectors/game-editing-v1.json",
+      "sha256": "41cb198d7b9a691b550cb4a74de40e2e5f8dae1177ee3f70d9ac2bacd16b30bc"
+    },
     "hub-v1.yaml": {
       "path": "protocol/openapi/hub-v1.yaml",
-      "sha256": "34fa3659f7ace7aeda9f2ec84b46f7c27d33c97a5bf33273abe68fe759f1e0b2"
+      "sha256": "bf23f1e526787539ada0a2075e650a4d3bc2745e9f690292ad77cba83d9fcf33"
     },
     "release-control-v1.json": {
       "path": "protocol/test-vectors/release-control-v1.json",

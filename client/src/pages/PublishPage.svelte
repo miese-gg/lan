@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { describeError, type Game, type Hub } from "../api/hub";
-  import Markdown from "../components/Markdown.svelte";
+  import MarkdownPreview from "../components/MarkdownPreview.svelte";
+  import PictureField from "../components/PictureField.svelte";
   import ProgressBar from "../components/ProgressBar.svelte";
   import { formatSize } from "../format";
   import { parseTags, suggestId, type Build, type Publisher, type System } from "../publisher";
@@ -13,8 +14,9 @@
     publishing: Publishing;
     userId: string;
     onopen: (gameId: string) => void;
+    onedit: (gameId: string) => void;
   }
-  let { hub, publisher, publishing, userId, onopen }: Props = $props();
+  let { hub, publisher, publishing, userId, onopen, onedit }: Props = $props();
 
   const SYSTEMS: { system: System; name: string }[] = [
     { system: "linux", name: "Linux" },
@@ -32,6 +34,7 @@
   let ownId = $state(false);
   let description = $state("");
   let tags = $state("");
+  let picture = $state("");
 
   let version = $state("");
   let notes = $state("");
@@ -55,7 +58,7 @@
       } while (after);
       games = own;
       creating = own.length === 0;
-      if (!own.some((candidate) => candidate.game_id === selected)) selected = own[0]?.game_id ?? "";
+      if (!own.some((candidate) => candidate.game_id === selected)) selected = "";
     } catch (error) {
       problem = describeError(error);
     }
@@ -73,7 +76,9 @@
   const createGame = () =>
     attempt(async () => {
       const created = await publisher.createGame({ gameId, title: title.trim(), description: description.trim(), tags: parseTags(tags) });
-      [title, gameId, description, tags, ownId] = ["", "", "", "", false];
+      // If this fails, creating the same game again continues here.
+      if (picture) await publisher.setPicture(created.game_id, picture);
+      [title, gameId, description, tags, picture, ownId] = ["", "", "", "", "", false];
       selected = created.game_id;
       await load();
     });
@@ -81,7 +86,7 @@
   const choose = (system: System) =>
     attempt(async () => {
       const build = await publisher.chooseBuild(system);
-      if (build) builds[system] = { build, program: build.programs[0] ?? "" };
+      if (build) builds[system] = { build, program: build.programs.length === 1 ? build.programs[0]! : "" };
     });
 
   async function publish() {
@@ -93,12 +98,6 @@
     await load();
   }
 </script>
-
-{#snippet preview(text: string)}
-  {#if text.trim()}
-    <div class="preview"><span class="label">Preview</span><Markdown {text} /></div>
-  {/if}
-{/snippet}
 
 <h1>Publish</h1>
 
@@ -125,39 +124,42 @@
     <p class="quiet">You can use the rest of the app in the meantime.</p>
   </div>
 {:else if creating && games}
-  <form onsubmit={(event) => { event.preventDefault(); void createGame(); }}>
+  <form class="form" onsubmit={(event) => { event.preventDefault(); void createGame(); }}>
     <h2 class="label">New game</h2>
     <label>Title <input bind:value={title} oninput={() => { if (!ownId) gameId = suggestId(title); }} required maxlength="80" /></label>
     <label>
       ID <span class="quiet">can never be changed</span>
       <input bind:value={gameId} oninput={() => (ownId = true)} required maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Small letters, digits, and single hyphens" spellcheck="false" />
     </label>
+    <PictureField bind:picture />
     <label>Description <span class="quiet">Markdown</span> <textarea bind:value={description} rows="4" maxlength="65536"></textarea></label>
-    {@render preview(description)}
+    <MarkdownPreview text={description} />
     <label>Tags <span class="quiet">separated by commas</span> <input bind:value={tags} placeholder="party, racing" /></label>
     <div class="buttons">
       <button class="btn main">Create game</button>
       {#if games.length > 0}<button type="button" class="btn" onclick={() => (creating = false)}>Cancel</button>{/if}
     </div>
   </form>
-{:else if games && game}
-  <form onsubmit={(event) => { event.preventDefault(); void publish(); }}>
+{:else if games}
+  <form class="form" onsubmit={(event) => { event.preventDefault(); void publish(); }}>
     <h2 class="label">New version</h2>
     <div class="game">
       <label>
         Game
-        <select bind:value={selected}>
+        <select bind:value={selected} required>
+          <option value="" disabled>Choose a game</option>
           {#each games as own (own.game_id)}<option value={own.game_id}>{own.title}</option>{/each}
         </select>
       </label>
+      {#if game}<button type="button" class="btn" onclick={() => onedit(game.game_id)}>Edit game</button>{/if}
       <button type="button" class="btn" onclick={() => (creating = true)}>New game</button>
     </div>
     <label>
-      Version {#if game.latest_release}<span class="quiet">the newest is {game.latest_release.version}</span>{/if}
+      Version {#if game?.latest_release}<span class="quiet">the newest is {game.latest_release.version}</span>{/if}
       <input bind:value={version} required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._+\-]*" title="Letters, digits, and . _ + -" placeholder="1.0" spellcheck="false" />
     </label>
     <label>What's new <span class="quiet">Markdown</span> <textarea bind:value={notes} rows="6" maxlength="100000" placeholder={"- **New:** a track through the laundry room\n- Fixed: karts no longer fall through the stairs"}></textarea></label>
-    {@render preview(notes)}
+    <MarkdownPreview text={notes} />
 
     <h2 class="label">Finished game for each system</h2>
     <ul>
@@ -171,7 +173,7 @@
               <span class="quiet">{entry.build.files} files, {formatSize(entry.build.size)}</span>
               <label>
                 Starts with
-                <select bind:value={entry.program}>{#each entry.build.programs as program (program)}<option>{program}</option>{/each}</select>
+                <select bind:value={entry.program} required><option value="" disabled>Choose the program</option>{#each entry.build.programs as program (program)}<option>{program}</option>{/each}</select>
               </label>
             </div>
             <button type="button" class="btn" onclick={() => delete builds[system]}>Leave out</button>
@@ -182,7 +184,7 @@
         </li>
       {/each}
     </ul>
-    <button class="btn main" disabled={chosen.length === 0}>Publish</button>
+    <button class="btn main" disabled={!game || chosen.length === 0 || chosen.some(({ program }) => !program)}>Publish</button>
   </form>
 {:else if !problem}
   <p class="notice" role="status">Loading your games…</p>
@@ -192,13 +194,6 @@
   h1 {
     margin-bottom: 24px;
   }
-  form {
-    display: grid;
-    gap: 16px;
-    justify-items: start;
-    max-width: 640px;
-  }
-  form > label,
   form > ul,
   .game {
     width: 100%;
@@ -212,27 +207,11 @@
   .done {
     border-color: var(--green);
   }
-  input,
-  textarea,
-  select {
-    display: block;
-    width: 100%;
-    margin-top: 5px;
-    padding: 8px 28px 8px 12px;
-    font: inherit;
-  }
-  input,
-  textarea {
-    border: 1px solid var(--edge);
-    background: var(--night);
-    color: var(--ink);
-  }
-  textarea {
-    resize: vertical;
-  }
   .game {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-columns: auto;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(0, 1fr);
     align-items: end;
     gap: 12px;
   }
@@ -255,10 +234,5 @@
   }
   .working {
     max-width: 640px;
-  }
-  .preview {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px dashed var(--edge);
   }
 </style>

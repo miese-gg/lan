@@ -53,6 +53,8 @@ export const desktop: Desktop = {
   },
   publisher: {
     createGame: (game) => call("create_game", { ...game }),
+    editGame: (game) => call("edit_game", { ...game }),
+    setPicture: (gameId, picture) => call("set_picture", { gameId, jpeg: picture && picture.slice(picture.indexOf(",") + 1) }),
     chooseBuild: (os) => call("choose_build", { os }),
     async publish(release, onstep) {
       const onProgress = new Channel<PublishStep>();
@@ -71,7 +73,17 @@ export const desktop: Desktop = {
         throw error;
       }
     }
+    // A hash always stands for the same picture, so each one is loaded only once.
+    const pictures = new Map<string, Promise<string>>();
     return {
+      getPicture(sha256) {
+        const known = pictures.get(sha256);
+        if (known) return known;
+        const loading = ask<string>("get_picture", { sha256 });
+        pictures.set(sha256, loading);
+        loading.catch(() => pictures.delete(sha256));
+        return loading;
+      },
       listGames: (query) => ask("list_games", { query }),
       getGame: (gameId) => ask("get_game", { gameId }),
       getRelease: (releaseId) => ask("get_release", { releaseId }),

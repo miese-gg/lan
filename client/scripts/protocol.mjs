@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 /** Names in client/protocol/ and paths in the spec repository. */
 const FILES = {
+  "game-editing-v1.json": "protocol/test-vectors/game-editing-v1.json",
   "hub-v1.yaml": "protocol/openapi/hub-v1.yaml",
   "release-control-v1.json": "protocol/test-vectors/release-control-v1.json",
   "release-manifest-semantics-v1.json": "protocol/test-vectors/release-manifest-semantics-v1.json",

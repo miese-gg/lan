@@ -2,7 +2,7 @@
 import { HubError, type Game, type Hub, type Release } from "../api/hub";
 import type { Session } from "../frame";
 import { Library, type Installer } from "../library.svelte";
-import { sampleGames, sampleReleases } from "./games";
+import { sampleGames, samplePicture, sampleReleases } from "./games";
 
 export const scenarios = {
   normal: "Normal",
@@ -45,13 +45,14 @@ export function sampleHub(games: Game[], releases: Release[], delay = 0): Hub {
     },
     getGame: (gameId) => find(games.find((game) => game.game_id === gameId), "game_not_found"),
     getRelease: (releaseId) => find(releases.find((release) => release.release_id === releaseId), "release_not_found"),
+    getPicture: () => find(samplePicture, "picture_not_found"),
   };
 }
 
 const offline = async (): Promise<never> => {
   throw new HubError("offline");
 };
-const offlineHub: Hub = { listGames: offline, getGame: offline, getRelease: offline };
+const offlineHub: Hub = { listGames: offline, getGame: offline, getRelease: offline, getPicture: offline };
 
 export function sampleInstaller(fails: boolean, tick = 120): Installer {
   return {

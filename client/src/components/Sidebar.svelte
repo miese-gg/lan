@@ -16,8 +16,8 @@
   }
   let { user, library, view, canPublish, scenario, onnavigate, onscenario }: Props = $props();
 
-  // A game page belongs to the library.
-  const current = $derived(view.page === "game" ? "library" : view.page);
+  // The pages of a game belong to the library.
+  const current = $derived(view.page === "game" || view.page === "edit" ? "library" : view.page);
 </script>
 
 <aside>

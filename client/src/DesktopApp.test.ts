@@ -4,11 +4,24 @@ import App from "./App.svelte";
 import { HubError } from "./api/hub";
 import { parseInvite, type Desktop, type SessionState } from "./desktop";
 import { parseTags, suggestId, type Publisher, type PublishStep } from "./publisher";
+import { crop, preparePicture } from "./picture";
 import { sampleHub } from "./sample";
-import { sampleGames, sampleReleases } from "./sample/games";
+import { sampleGames, samplePicture, sampleReleases } from "./sample/games";
+
+// jsdom can't draw. How pictures are converted is tested in a real browser engine.
+vi.mock("./picture", async (original) => ({ ...(await original<typeof import("./picture")>()), preparePicture: vi.fn() }));
 
 const user = { user_id: "user_flo_1234", active_pubkey: "ab".repeat(32), nickname: "Flo", role: "member" as const };
 const ready: SessionState = { status: "ready", hub: "http://lanbox.local:8080", user };
+
+const publisherWith = (changes: Partial<Publisher>): Publisher => ({
+  createGame: vi.fn(),
+  editGame: vi.fn(),
+  setPicture: vi.fn(),
+  chooseBuild: vi.fn(),
+  publish: vi.fn(),
+  ...changes,
+});
 
 function start(session: SessionState, changes: Partial<Desktop> = {}) {
   const backend: Desktop = {
@@ -17,7 +30,7 @@ function start(session: SessionState, changes: Partial<Desktop> = {}) {
     unlock: vi.fn(async () => ready),
     games: async () => ({ platform: { os: "linux", arch: "x86_64" }, installed: [] }),
     installer: { install: async (_game, size, onprogress) => onprogress(size), play: async () => {}, uninstall: async () => true },
-    publisher: { createGame: vi.fn(), chooseBuild: vi.fn(), publish: vi.fn() },
+    publisher: publisherWith({}),
     hub: () => sampleHub(sampleGames, sampleReleases),
     ...changes,
   };
@@ -121,13 +134,17 @@ describe("publishing", () => {
   const author = sampleGames.find((game) => game.owner.nickname === "flo")!.owner;
   const own: SessionState = { status: "ready", hub: "http://lanbox.local:8080", user: { ...user, user_id: author.user_id } };
   const build = { id: 7, folder: "/home/flo/export", files: 3, size: 12e6, programs: ["game.x86_64", "tools/editor.sh"] };
+  const oneProgram = { ...build, programs: ["game.x86_64"] };
+  const chooseGame = async (id: string) => fireEvent.change(await screen.findByLabelText("Game"), { target: { value: id } });
 
   test("publishes a new version of an own game", async () => {
-    const publisher: Publisher = { createGame: vi.fn(), chooseBuild: vi.fn(async () => build), publish: vi.fn(async () => {}) };
+    const publisher = publisherWith({ chooseBuild: vi.fn(async () => build), publish: vi.fn(async () => {}) });
     start(own, { publisher });
     await press("Publish");
     const select = (await screen.findByLabelText("Game")) as HTMLSelectElement;
-    expect([...select.options].map((option) => option.text)).toEqual(["LAN Bingo", "OpenArena", "SuperTuxKart"]);
+    expect([...select.options].map((option) => option.text)).toEqual(["Choose a game", "LAN Bingo", "OpenArena", "SuperTuxKart"]);
+    expect(select.value).toBe("");
+    expect(screen.queryByRole("button", { name: "Edit game" })).toBeNull();
     await fireEvent.change(select, { target: { value: "openarena" } });
     await fill("Version the newest is 0.8.8-miese", "0.9");
     await fill("What's new Markdown", "- faster");
@@ -135,6 +152,8 @@ describe("publishing", () => {
     expect(buttons().at(-1)!.disabled).toBe(true);
     await press("Choose folder for Linux");
     expect(await screen.findByText("3 files, 12 MB")).toBeTruthy();
+    expect((screen.getByLabelText("Starts with") as HTMLSelectElement).value).toBe("");
+    expect(buttons().at(-1)!.disabled).toBe(true);
     await fireEvent.change(screen.getByLabelText("Starts with"), { target: { value: "tools/editor.sh" } });
     await fireEvent.click(buttons().at(-1)!);
     expect(await screen.findByText(/OpenArena 0\.9 is published/)).toBeTruthy();
@@ -145,7 +164,7 @@ describe("publishing", () => {
 
   test("starts with a new game if there is none, and explains problems", async () => {
     const createGame = vi.fn<Publisher["createGame"]>().mockRejectedValue(new HubError("game_id_conflict"));
-    start(ready, { publisher: { createGame, chooseBuild: vi.fn(), publish: vi.fn() } });
+    start(ready, { publisher: publisherWith({ createGame }) });
     await press("Publish");
     await fill("Title", "Kellerkart: Größer!");
     await fill("Tags separated by commas", "Co-op, party");
@@ -158,8 +177,9 @@ describe("publishing", () => {
     let report: (step: PublishStep) => void = () => {};
     let finish: () => void = () => {};
     const publish: Publisher["publish"] = (_release, onstep) => new Promise((resolve) => ([report, finish] = [onstep, resolve]));
-    start(own, { publisher: { createGame: vi.fn(), chooseBuild: async () => build, publish } });
+    start(own, { publisher: publisherWith({ chooseBuild: async () => oneProgram, publish }) });
     await press("Publish");
+    await chooseGame("lan-bingo");
     await fill("Version", "0.9");
     await press("Choose folder for Linux");
     await fireEvent.click((await screen.findAllByRole("button", { name: "Publish" })).at(-1)!);
@@ -182,8 +202,9 @@ describe("publishing", () => {
 
   test("keeps the form after a failure", async () => {
     const publish = vi.fn<Publisher["publish"]>().mockRejectedValue(new HubError("release_version_conflict"));
-    start(own, { publisher: { createGame: vi.fn(), chooseBuild: async () => build, publish } });
+    start(own, { publisher: publisherWith({ chooseBuild: async () => oneProgram, publish }) });
     await press("Publish");
+    await chooseGame("lan-bingo");
     await fill("Version", "0.9");
     await fill("What's new Markdown", "- faster");
     await press("Choose folder for Windows");
@@ -196,5 +217,98 @@ describe("publishing", () => {
   test("suggests valid IDs and tags", () => {
     expect(["  Über Racer 100%  ", "Café--Rätsel", "ミエ", "a".repeat(70)].map(suggestId)).toEqual(["ueber-racer-100", "cafe-raetsel", "", "a".repeat(64)]);
     expect(parseTags(" Party,party,, Co-op  ")).toEqual(["party", "co-op"]);
+  });
+});
+
+describe("editing", () => {
+  const kart = sampleGames.find((game) => game.game_id === "kellerkart")!;
+  const as = (role: "member" | "admin", id = kart.owner.user_id): SessionState => ({ status: "ready", hub: "http://lanbox.local:8080", user: { ...user, role, user_id: id } });
+  const NEW_PICTURE = "data:image/jpeg;base64,bmV3";
+  const choosePicture = async () => fireEvent.change(await screen.findByLabelText("Picture file"), { target: { files: [new File(["x"], "photo.webp")] } });
+
+  test("the owner changes texts and picture", async () => {
+    const edited = { ...kart, title: "Kellerkart 2" };
+    const publisher = publisherWith({ editGame: vi.fn(async () => edited), setPicture: vi.fn(async () => edited) });
+    vi.mocked(preparePicture).mockResolvedValue(NEW_PICTURE);
+    start(as("member"), { publisher });
+    await press("Kellerkart");
+    await press("Edit game");
+    expect(((await screen.findByLabelText("Title")) as HTMLInputElement).value).toBe("Kellerkart");
+    const shown = () => screen.getByAltText("How the game will look").getAttribute("src");
+    expect(shown()).toBe(samplePicture);
+    await fill("Title", " Kellerkart 2 ");
+    await fill("Tags separated by commas", "racing, new");
+    await choosePicture();
+    await expect.poll(shown).toBe(NEW_PICTURE);
+    await press("Save");
+    expect(await screen.findByText("Kellerkart 2 was saved.")).toBeTruthy();
+    expect(publisher.editGame).toHaveBeenCalledWith({ gameId: "kellerkart", title: "Kellerkart 2", description: kart.description_md, tags: ["racing", "new"] });
+    expect(publisher.setPicture).toHaveBeenCalledWith("kellerkart", NEW_PICTURE);
+  });
+
+  test("an admin removes a picture, and an unchanged one is not sent again", async () => {
+    const publisher = publisherWith({ editGame: vi.fn(async () => kart), setPicture: vi.fn(async () => kart) });
+    start(as("admin", "user_admin_1"), { publisher });
+    await press("Kellerkart");
+    await press("Edit game");
+    await press("Save");
+    expect(await screen.findByText("Kellerkart was saved.")).toBeTruthy();
+    expect(publisher.setPicture).not.toHaveBeenCalled();
+    await press("Edit game");
+    await press("Remove picture");
+    await press("Save");
+    await expect.poll(() => vi.mocked(publisher.setPicture).mock.calls).toEqual([["kellerkart", null]]);
+  });
+
+  test("other members can't edit", async () => {
+    start(as("member", "user_other_1"));
+    await press("Kellerkart");
+    expect(await screen.findByText("Published by")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Edit game" })).toBeNull();
+  });
+
+  test("a picture that can't be loaded shows initials and survives editing", async () => {
+    const hub = { ...sampleHub(sampleGames, sampleReleases), getPicture: () => Promise.reject(new HubError("picture_not_found")) };
+    const publisher = publisherWith({ editGame: vi.fn(async () => kart) });
+    start(as("member"), { hub: () => hub, publisher });
+    await press("Kellerkart");
+    expect(await screen.findByText("KE")).toBeTruthy();
+    await press("Edit game");
+    await press("Save");
+    expect(await screen.findByText("Kellerkart was saved.")).toBeTruthy();
+    expect(publisher.setPicture).not.toHaveBeenCalled();
+  });
+
+  test("explains problems and keeps the form", async () => {
+    const publisher = publisherWith({ editGame: vi.fn<Publisher["editGame"]>().mockRejectedValue(new HubError("game_ownership_rejected")) });
+    vi.mocked(preparePicture).mockRejectedValue(new HubError("picture_unreadable"));
+    start(as("member"), { publisher });
+    await press("Kellerkart");
+    await press("Edit game");
+    await choosePicture();
+    expect(await screen.findByText(/can't be opened as a picture/)).toBeTruthy();
+    await fill("Title", "Mine now");
+    await press("Save");
+    expect(await screen.findByText(/Only the owner and admins/)).toBeTruthy();
+    expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Mine now");
+  });
+
+  test("a new game can start with a picture", async () => {
+    const publisher = publisherWith({ createGame: vi.fn(async () => kart), setPicture: vi.fn(async () => kart) });
+    vi.mocked(preparePicture).mockResolvedValue(NEW_PICTURE);
+    start(as("member", "user_new_1"), { publisher });
+    await press("Publish");
+    await fill("Title", "Kellerkart");
+    await choosePicture();
+    await screen.findByAltText("How the game will look");
+    await press("Create game");
+    await expect.poll(() => vi.mocked(publisher.setPicture).mock.calls).toEqual([["kellerkart", NEW_PICTURE]]);
+  });
+
+  test("cuts pictures to 16:9 without enlarging them", () => {
+    expect(crop(1920, 1080)).toEqual({ left: 0, top: 0, cutWidth: 1920, cutHeight: 1080, width: 1280, height: 720 });
+    expect(crop(3000, 900)).toEqual({ left: 700, top: 0, cutWidth: 1600, cutHeight: 900, width: 1280, height: 720 });
+    expect(crop(160, 900)).toEqual({ left: 0, top: 405, cutWidth: 160, cutHeight: 90, width: 160, height: 90 });
+    expect(crop(1, 1)).toMatchObject({ width: 1, height: 1 });
   });
 });

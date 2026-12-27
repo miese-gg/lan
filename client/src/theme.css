@@ -190,6 +190,40 @@ button.initials:hover {
   border-color: var(--amber);
 }
 
+/* Forms on pages, with a label above each field. */
+.form {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 640px;
+}
+
+.form > label {
+  width: 100%;
+}
+
+.form :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px 28px 8px 12px;
+  font: inherit;
+}
+
+.form :is(input, textarea) {
+  border: 1px solid var(--edge);
+  background: var(--night);
+  color: var(--ink);
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form input[hidden] {
+  display: none;
+}
+
 .notice {
   padding: 12px 14px;
   border-left: 4px solid var(--cyan);

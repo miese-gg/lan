@@ -10,6 +10,8 @@ export interface Hub {
   listGames(query: GameQuery): Promise<GameList>;
   getGame(gameId: string): Promise<Game>;
   getRelease(releaseId: string): Promise<Release>;
+  /** Returns a picture as an address that an image can show. */
+  getPicture(sha256: string): Promise<string>;
 }
 
 /** `code` is the hub's machine-readable error, or one of the app's own, such as "offline". */
@@ -79,6 +81,13 @@ export function describeError(error: unknown): string {
       return "This game was withdrawn, so nothing can be published to it.";
     case "release_ownership_rejected":
       return "Only the owner can publish to this game.";
+    case "game_ownership_rejected":
+      return "Only the owner and admins can change this game.";
+    case "picture_unreadable":
+      return "This file can't be opened as a picture. Choose a PNG, JPEG, or WebP file.";
+    case "picture_too_large":
+    case "picture_invalid":
+      return "The hub didn't accept this picture. Choose another one.";
     case "invalid_request":
       return "Something in the form isn't allowed. Check what you entered.";
     case "game_not_found":

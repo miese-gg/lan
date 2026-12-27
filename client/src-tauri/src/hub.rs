@@ -13,6 +13,9 @@ use crate::keys::{Key, hex};
 /// How far the hub accepts another clock to be off, in seconds.
 const CLOCK_TOLERANCE: i64 = 60;
 
+/// The largest picture a hub accepts, in bytes.
+const MAX_PICTURE: u64 = 2 << 20;
+
 /// What went wrong, as a code the interface turns into a sentence. Either one of the hub's own
 /// error codes or one of those below.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -137,6 +140,25 @@ impl Client {
         Ok(response.bytes().await.map_err(offline)?.into())
     }
 
+    /// Loads a picture as a data URL and checks that it is the one the hash stands for.
+    pub async fn get_picture(&self, address: &Address, key: &Key, hash: &str) -> Result<String, Failure> {
+        let response = self.signed(address, key, Method::GET, &format!("/api/v1/pictures/{hash}"), None).send().await.map_err(offline)?;
+        if !response.status().is_success() {
+            let answer: Value = response.json().await.unwrap_or_default();
+            return Err(Failure::new(answer["error"].as_str().unwrap_or(Failure::NOT_A_HUB)));
+        }
+        let mime = response.headers().get("content-type").and_then(|mime| mime.to_str().ok()).unwrap_or_default().to_owned();
+        let known = ["image/jpeg", "image/png"].contains(&mime.as_str());
+        if !known || response.content_length().is_none_or(|length| length > MAX_PICTURE) {
+            return Err(Failure::new(Failure::NOT_A_HUB));
+        }
+        let content = response.bytes().await.map_err(offline)?;
+        if hex(&Sha256::digest(&content)) != hash {
+            return Err(Failure::new("damaged_download"));
+        }
+        Ok(format!("data:{mime};base64,{}", BASE64_STANDARD.encode(content)))
+    }
+
     /// Prepares a request with its signature. A body must be added unchanged.
     fn signed(&self, address: &Address, key: &Key, method: Method, target: &str, body: Option<&[u8]>) -> RequestBuilder {
         // The URL that is sent and the one that is signed must be spelled the same.
@@ -183,19 +205,18 @@ impl Client {
 
     /// Changes something on the hub. Large files may take the hub a while.
     pub async fn change(&self, address: &Address, key: &Key, method: Method, target: &str, body: Body<'_>) -> Result<Value, Failure> {
-        let (content, offset) = match body {
-            Body::Nothing => (None, None),
-            Body::Json(value) => (Some(serde_json::to_vec(value).expect("the body is plain data")), None),
-            Body::Chunk { offset, content } => (Some(content), Some(offset)),
+        let (content, mime, offset) = match body {
+            Body::Nothing => (None, "", None),
+            Body::Json(value) => (Some(serde_json::to_vec(value).expect("the body is plain data")), "application/json", None),
+            Body::Jpeg(content) => (Some(content), "image/jpeg", None),
+            Body::Chunk { offset, content } => (Some(content), "application/octet-stream", Some(offset)),
         };
         let mut request = self.signed(address, key, method, target, content.as_deref()).timeout(Duration::from_secs(1800));
         if let Some(offset) = offset {
-            request = request.header("Upload-Offset", offset).header("Content-Type", "application/octet-stream");
-        } else if content.is_some() {
-            request = request.header("Content-Type", "application/json");
+            request = request.header("Upload-Offset", offset);
         }
         if let Some(content) = content {
-            request = request.body(content);
+            request = request.header("Content-Type", mime).body(content);
         }
         read_answer(request).await.map_err(|(_, failure)| failure)
     }
@@ -205,6 +226,7 @@ impl Client {
 pub enum Body<'a> {
     Nothing,
     Json(&'a Value),
+    Jpeg(Vec<u8>),
     Chunk { offset: u64, content: Vec<u8> },
 }
 

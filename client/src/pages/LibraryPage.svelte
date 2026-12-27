@@ -76,7 +76,7 @@
   <div class="tiles">
     {#each tiles as installed (installed.gameId)}
       <!-- Without the hub, older information must not keep anyone from playing. -->
-      <GameTile {installed} game={status === "failed" ? undefined : library.known[installed.gameId]} {library} {onopen} {onplay} />
+      <GameTile {hub} {installed} game={status === "failed" ? undefined : library.known[installed.gameId]} {library} {onopen} {onplay} />
     {/each}
   </div>
 {/if}
@@ -84,7 +84,7 @@
 {#if others.length > 0}
   <h2 class="label">{tiles.length > 0 ? "More on this hub" : "On this hub"}</h2>
   <div class="rows" aria-busy={status === "loading"}>
-    {#each others as game (game.game_id)}<GameRow {game} {library} {onopen} {onplay} />{/each}
+    {#each others as game (game.game_id)}<GameRow {hub} {game} {library} {onopen} {onplay} />{/each}
   </div>
 {/if}
 

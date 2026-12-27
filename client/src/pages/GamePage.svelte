@@ -4,7 +4,9 @@
   import GameNote from "../components/GameNote.svelte";
   import Markdown from "../components/Markdown.svelte";
   import { formatDate, formatPlatform, formatSize, initials, shortKey } from "../format";
+  import type { AuthIdentity } from "../frame";
   import { offeredRelease, type InstalledGame, type Library } from "../library.svelte";
+  import { ShownPicture } from "../shown.svelte";
 
   interface Props {
     hub: Hub;
@@ -14,8 +16,12 @@
     ontag: (tag: string) => void;
     onplay: (game: InstalledGame) => void;
     onuninstall: (game: InstalledGame) => void;
+    /** Missing where games can't be edited. */
+    onedit?: () => void;
+    /** The user, who may edit own games, and as an admin every game. */
+    user: AuthIdentity;
   }
-  let { hub, library, gameId, onback, ontag, onplay, onuninstall }: Props = $props();
+  let { hub, library, gameId, onback, ontag, onplay, onuninstall, onedit, user }: Props = $props();
 
   let attempt = $state(0);
   const request = $derived.by(() => {
@@ -28,12 +34,13 @@
   const title = $derived(library.known[gameId]?.title ?? library.installed[gameId]?.title ?? gameId);
   const installed = $derived(library.installed[gameId]);
   let removing = $state(false);
+  const picture = new ShownPicture(() => hub, () => library.known[gameId]);
 </script>
 
 <button class="btn back" onclick={onback}>← Library</button>
 
-<div class="hero">
-  <span class="initials" aria-hidden="true">{initials(title)}</span>
+<div class={["hero", picture.url && "pictured"]}>
+  {#if picture.url}<img src={picture.url} alt="" />{:else}<span class="initials" aria-hidden="true">{initials(title)}</span>{/if}
   <div>
     <h1 tabindex="-1" {@attach (heading: HTMLElement) => heading.focus()}>{title}</h1>
     {#await request}
@@ -41,7 +48,10 @@
     {:then game}
       <GameNote {library} {gameId} {game} />
       <div class="about">{#if game.description_md}<Markdown text={game.description_md} />{:else}<p class="quiet">No description.</p>{/if}</div>
-      <GameActions {library} {gameId} {game} {onplay} />
+      <div class="buttons">
+        <GameActions {library} {gameId} {game} {onplay} />
+        {#if onedit && (user.role === "admin" || user.user_id === game.owner.user_id)}<button class="btn" onclick={onedit}>Edit game</button>{/if}
+      </div>
     {:catch}
       <GameNote {library} {gameId} />
       <div class="about"><GameActions {library} {gameId} {onplay} /></div>
@@ -121,6 +131,16 @@
     gap: 20px;
     margin-bottom: 28px;
   }
+  .hero.pictured {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  }
+  .hero img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--edge);
+    object-fit: cover;
+  }
   .hero .initials {
     width: 72px;
     height: 72px;
@@ -145,6 +165,8 @@
   }
   .buttons {
     display: flex;
+    flex-wrap: wrap;
+    align-items: start;
     gap: 8px;
   }
   .tags {
@@ -156,7 +178,8 @@
     color: var(--amber-soft);
   }
   @media (max-width: 720px) {
-    .hero {
+    .hero,
+    .hero.pictured {
       grid-template-columns: 1fr;
     }
     .hero .initials {

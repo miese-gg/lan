@@ -1,22 +1,23 @@
 <script lang="ts">
-  import type { Game } from "../api/hub";
-  import { initials } from "../format";
+  import type { Game, Hub } from "../api/hub";
   import type { InstalledGame, Library } from "../library.svelte";
   import { plainText } from "../markdown";
   import GameActions from "./GameActions.svelte";
+  import GameIcon from "./GameIcon.svelte";
   import GameNote from "./GameNote.svelte";
 
   interface Props {
+    hub: Hub;
     game: Game;
     library: Library;
     onopen: (gameId: string) => void;
     onplay: (game: InstalledGame) => void;
   }
-  let { game, library, onopen, onplay }: Props = $props();
+  let { hub, game, library, onopen, onplay }: Props = $props();
 </script>
 
 <article>
-  <button class="initials" tabindex="-1" aria-hidden="true" onclick={() => onopen(game.game_id)}>{initials(game.title)}</button>
+  <GameIcon {hub} {game} title={game.title} onclick={() => onopen(game.game_id)} />
   <div class="text">
     <h3><button class="open" onclick={() => onopen(game.game_id)}>{game.title}</button></h3>
     <p class="quiet">{plainText(game.description_md)}</p>
