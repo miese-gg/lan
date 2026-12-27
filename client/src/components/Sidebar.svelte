@@ -80,9 +80,15 @@
   select {
     width: 100%;
     margin-top: 4px;
-    padding: 5px 6px;
+    padding: 5px 24px 5px 8px;
     border: 1px solid var(--edge);
-    background: var(--night);
+    border-radius: 0;
+    /* Each system draws menus differently, so the arrow is our own. */
+    appearance: none;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--muted) 50%) right 13px center / 5px 5px no-repeat,
+      linear-gradient(-45deg, transparent 50%, var(--muted) 50%) right 8px center / 5px 5px no-repeat,
+      var(--night);
     color: var(--ink);
   }
   .me {
@@ -110,11 +116,21 @@
       display: flex;
     }
     nav button {
+      align-items: center;
       gap: 8px;
     }
     .bottom {
       margin: 0 0 0 auto;
       padding: 4px 12px;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    select {
+      margin: 0;
     }
     .me {
       display: none;

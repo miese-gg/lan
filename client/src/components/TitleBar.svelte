@@ -1,13 +1,23 @@
 <script lang="ts">
+  import { isTauri } from "@tauri-apps/api/core";
+  import { getCurrentWindow } from "@tauri-apps/api/window";
   import Logo from "./Logo.svelte";
 
   let { online, address }: { online: boolean; address: string } = $props();
 </script>
 
-<header>
+<!-- This is the app window's own title bar. In a browser it is only decoration. -->
+<header data-tauri-drag-region>
   <span class="logo"><Logo small /></span>
   <b>miese.gg</b>
-  <span class={["hub", { online }]} title={address}><i aria-hidden="true"></i>{online ? "hub online" : "hub offline"}</span>
+  <span class={["hub", { online }]} title={address} data-tauri-drag-region><i aria-hidden="true"></i>{online ? "hub online" : "hub offline"}</span>
+  {#if isTauri()}
+    <div class="window">
+      <button aria-label="Minimize" onclick={() => getCurrentWindow().minimize()}><svg viewBox="0 0 10 10"><path d="M0 5h10" /></svg></button>
+      <button aria-label="Maximize or restore" onclick={() => getCurrentWindow().toggleMaximize()}><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z" /></svg></button>
+      <button aria-label="Close" onclick={() => getCurrentWindow().close()}><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" /></svg></button>
+    </div>
+  {/if}
 </header>
 
 <style>
@@ -27,6 +37,36 @@
   }
   .logo {
     height: 17px;
+  }
+  /* Clicks reach the bar behind them, so that the window can be dragged there too. */
+  .logo,
+  b,
+  i {
+    pointer-events: none;
+  }
+  .window {
+    display: flex;
+    align-self: stretch;
+  }
+  .window button {
+    width: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .window button:hover {
+    background: var(--on-amber);
+    color: var(--amber);
+  }
+  .window button:focus-visible {
+    outline-color: var(--on-amber);
+    outline-offset: -4px;
+  }
+  .window svg {
+    width: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
   }
   .hub {
     margin-left: auto;

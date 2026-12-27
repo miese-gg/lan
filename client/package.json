@@ -13,6 +13,8 @@
     "preview": "vite preview",
     "check": "npm run protocol:check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
+    "app": "tauri dev",
+    "app:build": "tauri build",
     "protocol:types": "openapi-typescript protocol/hub-v1.yaml -o src/api/schema.d.ts",
     "protocol:check": "node scripts/protocol.mjs check && openapi-typescript protocol/hub-v1.yaml -o src/api/schema.d.ts --check",
     "protocol:update": "node scripts/protocol.mjs update"
@@ -20,6 +22,8 @@
   "devDependencies": {
     "@fontsource-variable/jetbrains-mono": "6.0.1",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/cli": "2.13.1",
     "@testing-library/svelte": "5.4.2",
     "jsdom": "31.3.0",
     "openapi-typescript": "7.13.0",

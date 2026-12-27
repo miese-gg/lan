@@ -1,15 +1,15 @@
 # miese.gg Client
 
-Desktop client for the miese.gg LAN hub, built with Svelte and TypeScript. The Tauri desktop shell
-will be added later.
+Desktop client for the miese.gg LAN hub, built with Tauri (Rust), Svelte, and TypeScript.
 
-**Status:** early development. The interface runs in a browser with sample data. It does not create
+**Status:** early development. The interface runs as a desktop app or in a browser, with sample data. It does not create
 real keys, contact a hub, or install games. The "Sample data" menu at the bottom left shows
 special cases such as an offline hub or a failed download.
 
 ## Getting started
 
-You need Node.js 24.15 or newer.
+You need Node.js 24.15 or newer. For the desktop app you also need Rust and the
+[system packages for Tauri](https://tauri.app/start/prerequisites/).
 
 ```bash
 npm ci
@@ -20,7 +20,9 @@ Then open <http://127.0.0.1:5173>.
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Start the development server |
+| `npm run app` | Start the desktop app; it follows changes to the interface |
+| `npm run app:build` | Build the app and its installers |
+| `npm run dev` | Start only the interface, for a browser |
 | `npm run check` | Check the protocol copy, generated types, and code |
 | `npm test` | Run the tests |
 | `npm run build` | Build into `dist/` |
@@ -34,6 +36,19 @@ Then open <http://127.0.0.1:5173>.
 | `src/theme.css` | Colours, text sizes, and shared styles |
 | `src/pages/`, `src/components/` | Screens and their parts |
 | `src/sample/` | Pretend hub, installer, and games |
+| `src-tauri/` | The desktop app around the interface |
+
+## Windows version on Linux
+
+For a quick test build, install the MinGW compiler (`mingw-w64-gcc` on Arch) and run:
+
+```bash
+rustup target add x86_64-pc-windows-gnu
+npm run app:build -- --debug --no-bundle --target x86_64-pc-windows-gnu
+```
+
+The result is in `src-tauri/target/x86_64-pc-windows-gnu/debug/`. `WebView2Loader.dll` must stay next to
+`miesegg.exe`. Released versions are built on Windows.
 
 ## Protocol
 
