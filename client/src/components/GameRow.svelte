@@ -2,6 +2,7 @@
   import type { Game } from "../api/hub";
   import { initials } from "../format";
   import type { InstalledGame, Library } from "../library.svelte";
+  import { plainText } from "../markdown";
   import GameActions from "./GameActions.svelte";
   import GameNote from "./GameNote.svelte";
 
@@ -18,7 +19,7 @@
   <button class="initials" tabindex="-1" aria-hidden="true" onclick={() => onopen(game.game_id)}>{initials(game.title)}</button>
   <div class="text">
     <h3><button class="open" onclick={() => onopen(game.game_id)}>{game.title}</button></h3>
-    <p class="quiet">{game.description_md}</p>
+    <p class="quiet">{plainText(game.description_md)}</p>
   </div>
   <div class="note"><GameNote {library} gameId={game.game_id} {game} /></div>
   <div class="do"><GameActions {library} gameId={game.game_id} {game} {onplay} /></div>

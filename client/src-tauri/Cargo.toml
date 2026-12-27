@@ -26,7 +26,7 @@ sha2 = "0.10"
 tar = { version = "0.4", default-features = false }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
-tokio = { version = "1", features = ["sync", "time"] }
+tokio = { version = "1", features = ["macros", "sync", "time"] }
 unicode-normalization = "0.1"
 url = "2"
 zeroize = "1"
@@ -37,9 +37,13 @@ lto = true
 codegen-units = 1
 strip = true
 
-# Opening a key backup is meant to be slow, but not minutes slow in development.
+# Without this, key backups and archives would take minutes in development.
 [profile.dev.package]
 scrypt = { opt-level = 3 }
 salsa20 = { opt-level = 3 }
 pbkdf2 = { opt-level = 3 }
 sha2 = { opt-level = 3 }
+zip = { opt-level = 3 }
+flate2 = { opt-level = 3 }
+zlib-rs = { opt-level = 3 }
+crc32fast = { opt-level = 3 }

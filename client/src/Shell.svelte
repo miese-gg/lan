@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { describeError, type Hub } from "./api/hub";
-  import DownloadStrip from "./components/DownloadStrip.svelte";
+  import ActivityStrip from "./components/ActivityStrip.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import TitleBar from "./components/TitleBar.svelte";
   import type { Session, View } from "./frame";
@@ -11,6 +11,7 @@
   import LibraryPage from "./pages/LibraryPage.svelte";
   import PublishPage from "./pages/PublishPage.svelte";
   import type { Publisher } from "./publisher";
+  import { Publishing } from "./publishing.svelte";
   import type { Scenario } from "./sample";
 
   interface Props {
@@ -23,6 +24,9 @@
     onscenario?: (scenario: Scenario) => void;
   }
   let { session, hub, library, publisher, scenario, onscenario }: Props = $props();
+
+  // A Shell belongs to one account, so its publisher never changes.
+  const publishing = untrack(() => publisher && new Publishing(publisher));
 
   let view = $state.raw<View>({ page: "library" });
   let filter = $state({ q: "", tag: "" });
@@ -64,8 +68,8 @@
         <LibraryPage {hub} {library} bind:filter onopen={open} onplay={play} />
       {:else if view.page === "downloads"}
         <DownloadsPage {library} onopen={open} />
-      {:else if view.page === "publish" && publisher}
-        <PublishPage {hub} {publisher} userId={session.user.user_id} onopen={open} />
+      {:else if view.page === "publish" && publisher && publishing}
+        <PublishPage {hub} {publisher} {publishing} userId={session.user.user_id} onopen={open} />
       {:else if view.page === "game"}
         {#key view.gameId}
           <GamePage {hub} {library} gameId={view.gameId} onback={() => (view = { page: "library" })} ontag={showTag} onplay={play} onuninstall={uninstall} />
@@ -73,7 +77,7 @@
       {/if}
     </main>
   </div>
-  <DownloadStrip {library} onopen={() => (view = { page: "downloads" })} />
+  <ActivityStrip {library} {publishing} ondownloads={() => (view = { page: "downloads" })} onpublishing={() => (view = { page: "publish" })} />
 </div>
 <div class="message" role="status">{message}</div>
 

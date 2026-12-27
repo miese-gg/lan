@@ -21,7 +21,7 @@
         <button class="open" onclick={() => onopen(transfer.gameId)}>{transfer.title} {transfer.version}</button>
         {#if transfer.state === "running"}
           <span class="info">{percent(transfer.received, transfer.size)}%</span>
-          <div class="bar"><ProgressBar {transfer} /></div>
+          <div class="bar"><ProgressBar label={`Downloading ${transfer.title}`} value={percent(transfer.received, transfer.size)} /></div>
         {:else if transfer.state === "done"}
           <span class="quiet">{formatSize(transfer.size)}, installed</span>
         {:else}

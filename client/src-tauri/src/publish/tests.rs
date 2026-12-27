@@ -1,4 +1,4 @@
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
 
 use super::*;
 use crate::account::Account;
@@ -65,17 +65,17 @@ fn packs_the_same_build_always_the_same_way() {
     let folder = Folder::new();
     write(&folder.0.join("build"), &[("game.sh", b"#!/bin/sh\n"), ("data/b", b"b"), ("data/a", b"a")]);
     let build = Build::read(folder.0.join("build"), System::Linux).unwrap();
-    let first = Packed::create(build.clone(), "game.sh", folder.0.join("1.zip")).unwrap();
-    let second = Packed::create(build.clone(), "game.sh", folder.0.join("2.zip")).unwrap();
+    let first = Packed::create(build.clone(), "game.sh", folder.0.join("1.zip"), &AtomicU64::new(0)).unwrap();
+    let second = Packed::create(build.clone(), "game.sh", folder.0.join("2.zip"), &AtomicU64::new(0)).unwrap();
     assert_eq!(first.sha256, second.sha256);
     assert_eq!(first.sha256, hex(&Sha256::digest(fs::read(&first.archive).unwrap())));
     let archive = first.archive.clone();
     drop(first);
     assert!(!archive.exists());
 
-    assert_eq!(Packed::create(build.clone(), "data/a", folder.0.join("3.zip")).err(), Some(Failure::new(NO_PROGRAM)));
+    assert_eq!(Packed::create(build.clone(), "data/a", folder.0.join("3.zip"), &AtomicU64::new(0)).err(), Some(Failure::new(NO_PROGRAM)));
     fs::write(folder.0.join("build/data/a"), "still being exported").unwrap();
-    assert_eq!(Packed::create(build, "game.sh", folder.0.join("4.zip")).err(), Some(Failure::new(CHANGED)));
+    assert_eq!(Packed::create(build, "game.sh", folder.0.join("4.zip"), &AtomicU64::new(0)).err(), Some(Failure::new(CHANGED)));
     assert!(!folder.0.join("4.zip").exists());
 }
 
@@ -125,7 +125,7 @@ fn publishes_to_a_real_hub_and_installs_from_it() {
 
     // An earlier attempt stopped after the first chunk.
     fs::create_dir_all(&work).unwrap();
-    let earlier = Packed::create(build.clone(), "start.sh", work.join("earlier.zip")).unwrap();
+    let earlier = Packed::create(build.clone(), "start.sh", work.join("earlier.zip"), &AtomicU64::new(0)).unwrap();
     let declaration = json!({"expected_sha256": earlier.sha256, "expected_size": earlier.size,
         "filename": format!("{}.zip", &earlier.sha256[..16]), "mime": "application/zip"});
     let started = run(author.change(Method::POST, "/api/v1/artifact-uploads", Body::Json(&declaration))).unwrap();
@@ -137,10 +137,11 @@ fn publishes_to_a_real_hub_and_installs_from_it() {
     let published = run(publish(&author, &work, release("1.0", "start.sh"), |step| steps.lock().unwrap().push(step))).unwrap();
     assert_eq!((&published["version"], &published["version_seq"]), (&json!("1.0"), &json!(1)));
     let size = earlier.size;
-    assert_eq!(
-        steps.into_inner().unwrap(),
-        [Progress::Packing, Progress::Uploading { sent: CHUNK, size }, Progress::Uploading { sent: size, size }, Progress::Finishing]
-    );
+    let mut steps = steps.into_inner().unwrap();
+    assert!(matches!(steps[0], Progress::Packing { done: 0, .. }));
+    steps.retain(|step| !matches!(step, Progress::Packing { .. }));
+    let expected = [Progress::Uploading { sent: CHUNK, size }, Progress::Uploading { sent: size, size }, Progress::Finishing];
+    assert_eq!(steps, expected);
 
     // The same files again need no upload, but a used version name is refused.
     let again = run(publish(&author, &work, release("1.0", "start.sh"), |_| {}));

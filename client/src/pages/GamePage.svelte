@@ -2,6 +2,7 @@
   import { describeError, releaseNotes, type Hub } from "../api/hub";
   import GameActions from "../components/GameActions.svelte";
   import GameNote from "../components/GameNote.svelte";
+  import Markdown from "../components/Markdown.svelte";
   import { formatDate, formatPlatform, formatSize, initials, shortKey } from "../format";
   import { offeredRelease, type InstalledGame, type Library } from "../library.svelte";
 
@@ -39,7 +40,7 @@
       <p class="quiet" role="status">Loading game…</p>
     {:then game}
       <GameNote {library} {gameId} {game} />
-      <p class="plain-text about">{game.description_md || "No description."}</p>
+      <div class="about">{#if game.description_md}<Markdown text={game.description_md} />{:else}<p class="quiet">No description.</p>{/if}</div>
       <GameActions {library} {gameId} {game} {onplay} />
     {:catch}
       <GameNote {library} {gameId} />
@@ -55,7 +56,8 @@
     {#await hub.getRelease(release.release_id)}
       <p role="status">Loading release notes…</p>
     {:then loaded}
-      <p class="plain-text">{releaseNotes(loaded) || "No release notes."}</p>
+      {const notes = $derived(releaseNotes(loaded))}
+      {#if notes}<Markdown text={notes} />{:else}<p class="quiet">No release notes.</p>{/if}
     {:catch}
       <p>The release notes couldn't be loaded.</p>
     {/await}

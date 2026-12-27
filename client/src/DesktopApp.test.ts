@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import App from "./App.svelte";
 import { HubError } from "./api/hub";
 import { parseInvite, type Desktop, type SessionState } from "./desktop";
-import { parseTags, suggestId, type Publisher } from "./publisher";
+import { parseTags, suggestId, type Publisher, type PublishStep } from "./publisher";
 import { sampleHub } from "./sample";
 import { sampleGames, sampleReleases } from "./sample/games";
 
@@ -130,7 +130,7 @@ describe("publishing", () => {
     expect([...select.options].map((option) => option.text)).toEqual(["LAN Bingo", "OpenArena", "SuperTuxKart"]);
     await fireEvent.change(select, { target: { value: "openarena" } });
     await fill("Version the newest is 0.8.8-miese", "0.9");
-    await fill("What's new", "- faster");
+    await fill("What's new Markdown", "- faster");
     const buttons = () => screen.getAllByRole("button", { name: "Publish" }) as HTMLButtonElement[];
     expect(buttons().at(-1)!.disabled).toBe(true);
     await press("Choose folder for Linux");
@@ -154,16 +154,42 @@ describe("publishing", () => {
     expect(createGame).toHaveBeenCalledWith({ gameId: "kellerkart-groesser", title: "Kellerkart: Größer!", description: "", tags: ["co-op", "party"] });
   });
 
+  test("shows progress on every page until it is done", async () => {
+    let report: (step: PublishStep) => void = () => {};
+    let finish: () => void = () => {};
+    const publish: Publisher["publish"] = (_release, onstep) => new Promise((resolve) => ([report, finish] = [onstep, resolve]));
+    start(own, { publisher: { createGame: vi.fn(), chooseBuild: async () => build, publish } });
+    await press("Publish");
+    await fill("Version", "0.9");
+    await press("Choose folder for Linux");
+    await fireEvent.click((await screen.findAllByRole("button", { name: "Publish" })).at(-1)!);
+    const bars = () => screen.findAllByRole("progressbar", { name: "Publishing LAN Bingo 0.9" });
+    report({ step: "packing", done: 6e6, size: 12e6 });
+    await screen.findAllByText("Packing 12 MB, 50%");
+    expect((await bars()).map((bar) => bar.getAttribute("aria-valuenow"))).toEqual(["50", "50"]);
+
+    await press("Library");
+    report({ step: "uploading", sent: 3e6, size: 4e6 });
+    expect(await screen.findByText("Uploading 3 MB of 4 MB")).toBeTruthy();
+    expect((await bars())[0]!.getAttribute("aria-valuenow")).toBe("75");
+    await press("LAN Bingo 0.9");
+    report({ step: "finishing" });
+    await screen.findAllByText("The hub is checking the files");
+    finish();
+    expect(await screen.findByText(/LAN Bingo 0\.9 is published/)).toBeTruthy();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
   test("keeps the form after a failure", async () => {
     const publish = vi.fn<Publisher["publish"]>().mockRejectedValue(new HubError("release_version_conflict"));
     start(own, { publisher: { createGame: vi.fn(), chooseBuild: async () => build, publish } });
     await press("Publish");
     await fill("Version", "0.9");
-    await fill("What's new", "- faster");
+    await fill("What's new Markdown", "- faster");
     await press("Choose folder for Windows");
     await fireEvent.click((await screen.findAllByRole("button", { name: "Publish" })).at(-1)!);
     expect(await screen.findByText(/version already exists/)).toBeTruthy();
-    expect((screen.getByLabelText("What's new") as HTMLTextAreaElement).value).toBe("- faster");
+    expect((screen.getByLabelText("What's new Markdown") as HTMLTextAreaElement).value).toBe("- faster");
     expect(screen.getByText("/home/flo/export")).toBeTruthy();
   });
 

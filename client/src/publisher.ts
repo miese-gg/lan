@@ -26,7 +26,7 @@ export interface NewRelease {
   builds: { id: number; program: string }[];
 }
 
-export type PublishStep = { step: "packing" } | { step: "uploading"; sent: number; size: number } | { step: "finishing" };
+export type PublishStep = { step: "packing"; done: number; size: number } | { step: "uploading"; sent: number; size: number } | { step: "finishing" };
 
 export interface Publisher {
   createGame(game: NewGame): Promise<Game>;

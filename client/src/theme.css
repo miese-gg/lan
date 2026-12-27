@@ -203,8 +203,3 @@ button.initials:hover {
 .notice > * + * {
   margin-top: 10px;
 }
-
-.plain-text {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}

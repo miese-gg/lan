@@ -4,6 +4,10 @@ use std::collections::HashSet;
 use std::fs;
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::pin::pin;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
 
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
@@ -155,7 +159,10 @@ fn is_program(path: &Path) -> Result<bool> {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "step", rename_all = "lowercase")]
 pub enum Progress {
-    Packing,
+    Packing {
+        done: u64,
+        size: u64,
+    },
     Uploading {
         sent: u64,
         size: u64,
@@ -178,12 +185,21 @@ pub async fn publish(hub: &Connection, folder: &Path, new: NewRelease<'_>, progr
         return fail(NO_FILES);
     }
     let game = hub.get(&format!("/api/v1/games/{}", new.game_id)).await?;
-    progress(Progress::Packing);
     fs::create_dir_all(folder).map_err(storage)?;
+    let size = new.builds.iter().flat_map(|(build, _)| &build.files).map(|file| file.size).sum();
+    let done = Arc::new(AtomicU64::new(0));
     let mut packed = Vec::new();
     for (build, program) in new.builds {
         let archive = folder.join(format!("{}.zip", hex(&crate::keys::random::<8>())));
-        packed.push(blocking(move || Packed::create(build, &program, archive)).await?);
+        let counter = done.clone();
+        let mut work = pin!(blocking(move || Packed::create(build, &program, archive, &counter)));
+        packed.push(loop {
+            progress(Progress::Packing { done: done.load(Ordering::Relaxed), size });
+            tokio::select! {
+                result = &mut work => break result?,
+                () = tokio::time::sleep(Duration::from_millis(100)) => {}
+            }
+        });
     }
 
     let size: u64 = packed.iter().map(|packed| packed.size).sum();
@@ -243,7 +259,7 @@ impl Drop for Packed {
 }
 
 impl Packed {
-    fn create(build: Build, program: &str, archive: PathBuf) -> Result<Self> {
+    fn create(build: Build, program: &str, archive: PathBuf, done: &AtomicU64) -> Result<Self> {
         if !build.programs().iter().any(|known| known == program) {
             return fail(NO_PROGRAM);
         }
@@ -260,7 +276,7 @@ impl Packed {
         let target = fs::File::create_new(&packed.archive).map_err(storage)?;
         let mut zip = zip::ZipWriter::new(BufWriter::new(target));
         for file in &build.files {
-            let (size, sha256) = add(&mut zip, &build.folder, file)?;
+            let (size, sha256) = add(&mut zip, &build.folder, file, done)?;
             let executable = file.executable || file.path == program;
             packed.files.push(json!({ "path": file.path, "size": size, "sha256": sha256, "executable": executable }));
         }
@@ -314,7 +330,7 @@ impl Packed {
     }
 }
 
-fn add(zip: &mut zip::ZipWriter<BufWriter<fs::File>>, folder: &Path, file: &BuildFile) -> Result<(u64, String)> {
+fn add(zip: &mut zip::ZipWriter<BufWriter<fs::File>>, folder: &Path, file: &BuildFile, done: &AtomicU64) -> Result<(u64, String)> {
     // A fixed time keeps archives of the same build identical, so that uploads can continue.
     let options = SimpleFileOptions::default()
         .last_modified_time(zip::DateTime::default())
@@ -331,6 +347,7 @@ fn add(zip: &mut zip::ZipWriter<BufWriter<fs::File>>, folder: &Path, file: &Buil
             break;
         }
         size += count as u64;
+        done.fetch_add(count as u64, Ordering::Relaxed);
         hash.update(&buffer[..count]);
         zip.write_all(&buffer[..count]).map_err(storage)?;
     }

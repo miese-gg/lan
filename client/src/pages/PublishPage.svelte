@@ -1,16 +1,20 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { describeError, type Game, type Hub } from "../api/hub";
-  import { formatSize, percent } from "../format";
-  import { parseTags, suggestId, type Build, type Publisher, type PublishStep, type System } from "../publisher";
+  import Markdown from "../components/Markdown.svelte";
+  import ProgressBar from "../components/ProgressBar.svelte";
+  import { formatSize } from "../format";
+  import { parseTags, suggestId, type Build, type Publisher, type System } from "../publisher";
+  import type { Publishing } from "../publishing.svelte";
 
   interface Props {
     hub: Hub;
     publisher: Publisher;
+    publishing: Publishing;
     userId: string;
     onopen: (gameId: string) => void;
   }
-  let { hub, publisher, userId, onopen }: Props = $props();
+  let { hub, publisher, publishing, userId, onopen }: Props = $props();
 
   const SYSTEMS: { system: System; name: string }[] = [
     { system: "linux", name: "Linux" },
@@ -32,8 +36,6 @@
   let version = $state("");
   let notes = $state("");
   let builds = $state<Partial<Record<System, { build: Build; program: string }>>>({});
-  let step = $state.raw<PublishStep | undefined>();
-  let published = $state("");
 
   const game = $derived(games?.find((candidate) => candidate.game_id === selected));
   const chosen = $derived(Object.values(builds).map(({ build, program }) => ({ id: build.id, program })));
@@ -61,7 +63,6 @@
 
   async function attempt(work: () => Promise<void>) {
     problem = "";
-    published = "";
     try {
       await work();
     } catch (error) {
@@ -83,29 +84,32 @@
       if (build) builds[system] = { build, program: build.programs[0] ?? "" };
     });
 
-  const publish = () =>
-    attempt(async () => {
-      if (!game) return;
-      step = { step: "packing" };
-      try {
-        await publisher.publish({ gameId: game.game_id, version: version.trim(), notes: notes.trim(), builds: chosen }, (next) => (step = next));
-      } finally {
-        step = undefined;
-      }
-      published = `${game.title} ${version.trim()}`;
+  async function publish() {
+    if (!game) return;
+    problem = "";
+    if (await publishing.start(game.title, { gameId: game.game_id, version: version.trim(), notes: notes.trim(), builds: chosen })) {
       [version, notes, builds] = ["", "", {}];
-      await load();
-    });
+    }
+    await load();
+  }
 </script>
+
+{#snippet preview(text: string)}
+  {#if text.trim()}
+    <div class="preview"><span class="label">Preview</span><Markdown {text} /></div>
+  {/if}
+{/snippet}
 
 <h1>Publish</h1>
 
-{#if published && game}
+{#if publishing.published}
+  {const done = $derived(publishing.published)}
   <div class="notice done" role="status">
-    <p>{published} is published. Everyone on this hub can install it now.</p>
-    <button class="btn" onclick={() => onopen(game.game_id)}>Show it</button>
+    <p>{done.title} is published. Everyone on this hub can install it now.</p>
+    <button class="btn" onclick={() => onopen(done.gameId)}>Show it</button>
   </div>
 {/if}
+{#if publishing.problem}<p class="notice error" role="alert">{publishing.problem}</p>{/if}
 {#if problem}
   <div class="notice error" role="alert">
     <p>{problem}</p>
@@ -113,12 +117,13 @@
   </div>
 {/if}
 
-{#if step}
-  {const value = $derived(step.step === "uploading" ? percent(step.sent, step.size) : step.step === "finishing" ? 100 : 0)}
-  <div class="notice" role="status">
-    {#if step.step === "packing"}Packing the files…{:else if step.step === "uploading"}Uploading {formatSize(step.sent)} of {formatSize(step.size)}{:else}The hub is checking the files…{/if}
+{#if publishing.step}
+  <div class="notice working" role="status">
+    <b>{publishing.title}</b>
+    <ProgressBar label={`Publishing ${publishing.title}`} value={publishing.value} busy={publishing.step.step === "finishing"} />
+    <p>{publishing.text}</p>
+    <p class="quiet">You can use the rest of the app in the meantime.</p>
   </div>
-  <div class="meter" role="progressbar" aria-label="Publishing" aria-valuemin="0" aria-valuemax="100" aria-valuenow={value}><i style:width={`${value}%`}></i></div>
 {:else if creating && games}
   <form onsubmit={(event) => { event.preventDefault(); void createGame(); }}>
     <h2 class="label">New game</h2>
@@ -127,7 +132,8 @@
       ID <span class="quiet">can never be changed</span>
       <input bind:value={gameId} oninput={() => (ownId = true)} required maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Small letters, digits, and single hyphens" spellcheck="false" />
     </label>
-    <label>Description <textarea bind:value={description} rows="4" maxlength="65536"></textarea></label>
+    <label>Description <span class="quiet">Markdown</span> <textarea bind:value={description} rows="4" maxlength="65536"></textarea></label>
+    {@render preview(description)}
     <label>Tags <span class="quiet">separated by commas</span> <input bind:value={tags} placeholder="party, racing" /></label>
     <div class="buttons">
       <button class="btn main">Create game</button>
@@ -150,7 +156,8 @@
       Version {#if game.latest_release}<span class="quiet">the newest is {game.latest_release.version}</span>{/if}
       <input bind:value={version} required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._+\-]*" title="Letters, digits, and . _ + -" placeholder="1.0" spellcheck="false" />
     </label>
-    <label>What's new <textarea bind:value={notes} rows="4" maxlength="100000"></textarea></label>
+    <label>What's new <span class="quiet">Markdown</span> <textarea bind:value={notes} rows="6" maxlength="100000" placeholder={"- **New:** a track through the laundry room\n- Fixed: karts no longer fall through the stairs"}></textarea></label>
+    {@render preview(notes)}
 
     <h2 class="label">Finished game for each system</h2>
     <ul>
@@ -246,14 +253,12 @@
     gap: 6px;
     overflow-wrap: anywhere;
   }
-  .meter {
+  .working {
     max-width: 640px;
-    height: 8px;
-    background: var(--edge);
   }
-  .meter i {
-    display: block;
-    height: 100%;
-    background: repeating-linear-gradient(90deg, var(--cyan) 0 8px, transparent 8px 10px);
+  .preview {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px dashed var(--edge);
   }
 </style>

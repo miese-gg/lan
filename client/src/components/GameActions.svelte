@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Game } from "../api/hub";
+  import { percent } from "../format";
   import type { InstalledGame, Library } from "../library.svelte";
   import ProgressBar from "./ProgressBar.svelte";
 
@@ -34,7 +35,7 @@
 </script>
 
 {#if transfer?.state === "running"}
-  <ProgressBar {transfer} />
+  <ProgressBar label={`Downloading ${transfer.title}`} value={percent(transfer.received, transfer.size)} />
 {:else if confirming}
   <div class="confirm" role="alert">
     <p>{decision?.offered?.version} is older than your version. Saved games may not work with it.</p>
