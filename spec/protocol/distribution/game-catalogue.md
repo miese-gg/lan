@@ -4,8 +4,9 @@ This document supplements `POST /api/v1/games`, `GET /api/v1/games`, and
 `GET /api/v1/games/{game_id}` in `openapi/hub-v1.yaml`. A game must exist before
 [its first release](./release-publication.md) can be published.
 
-All three endpoints require strict NIP-98 with an active key. Editing metadata, transferring
-ownership, yanking, pinning, forcing versions, and browser-session access are separate contracts.
+All three endpoints require strict NIP-98 with an active key. Withdrawing (yanking) and choosing versions
+are defined in [release-control.md](./release-control.md). Editing metadata, transferring ownership, and
+browser-session access are separate contracts.
 
 ## Creation
 
@@ -57,6 +58,8 @@ about existing installs. It also serves `@miese-client`.
   releases. It is a hint: publication still checks the sequence. See
   [Version names and sequence](#version-names-and-sequence).
 - `latest_release` is the highest-sequence release that is not yanked, or `null`.
+- `version_rule` and `selected_release` say which release clients offer. A new game starts with `newest`.
+- `yanked_releases` lists withdrawn releases with their reasons.
 - `owner.active_pubkey` is the owner's current key. Older releases may have another signer.
 
 This response is **unsigned**, and `latest_release` is for display only. Before installing,

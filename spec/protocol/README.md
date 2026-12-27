@@ -39,10 +39,10 @@ protocol/
 Current contracts cover public hub discovery, invite registration and current identity, backup
 recovery and lost-key replacement, key rotation and key history, browser login codes and
 sessions, admin users and codes, resumable artifact uploads and ranged downloads, LAN sharing
-between clients, game creation and catalogue reads, signed release publication, strict NIP-98
-authentication, release-manifest structure, cross-field release semantics, and release-manifest
-signing. Other directories are introduced with their corresponding contracts and tests rather
-than as empty placeholders.
+between clients, game creation and catalogue reads, signed release publication, withdrawal and
+version rules, strict NIP-98 authentication, release-manifest structure, cross-field release
+semantics, and release-manifest signing. Other directories are introduced with their
+corresponding contracts and tests rather than as empty placeholders.
 
 ## Contract rules
 
@@ -80,6 +80,7 @@ uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
+uv run python tools/validate_release_control.py
 uv run python tools/validate_lan_sharing.py
 ```
 
@@ -103,6 +104,7 @@ uv run python tools/generate_game_vectors.py
 uv run python tools/generate_game_state_vectors.py
 uv run python tools/generate_release_publication_vectors.py
 uv run python tools/generate_release_publication_state_vectors.py
+uv run python tools/generate_release_control_vectors.py
 uv run python tools/generate_lan_sharing_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
@@ -121,6 +123,7 @@ uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
+uv run python tools/validate_release_control.py
 uv run python tools/validate_lan_sharing.py
 ```
 

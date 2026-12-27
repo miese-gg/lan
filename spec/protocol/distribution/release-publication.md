@@ -71,7 +71,8 @@ or notification. The client may retry the exact publication after checking curre
 ## Immutable reads
 
 `GET /api/v1/releases/{release_id}` returns the original canonical manifest, detached signature,
-signer, sequence, publication time, and optional yank tombstone. Yanking never rewrites or deletes
+signer, sequence, publication time, and optional yank time and reason, as defined in
+[release-control.md](./release-control.md). Yanking never rewrites or deletes
 the manifest/signature. Key rotation and recovery also leave historical releases unchanged.
 
 ## Validation

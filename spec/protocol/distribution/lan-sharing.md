@@ -28,8 +28,8 @@ Registrations are temporary. The hub may keep them only in memory and does not a
 ## Finding peers
 
 `GET /api/v1/artifacts/{sha256}/peers` returns up to 10 randomly chosen peers that currently offer the
-artifact. The list is empty if nobody offers it, or if no non-yanked release uses it. The client ignores
-its own entry.
+artifact. The list is empty if nobody offers it, or if no available release uses it:
+neither the release nor its game may be yanked. The client ignores its own entry.
 
 Both operations require strict NIP-98 with an active key.
 

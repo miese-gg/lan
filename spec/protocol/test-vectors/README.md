@@ -56,6 +56,7 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `game-state-v1.json` | Ownership, permanent ID claims, retries, races, commit failure, lookup, filtering, and pagination |
 | `release-publication-v1.json` | Canonical manifest/signature wrapper structure, encodings, and invalid fields |
 | `release-publication-state-v1.json` | Signed publication, ownership, artifact links, sequencing, retries, races, and immutable lookup |
+| `release-control-v1.json` | Withdrawal and undo rights, version rules, audit events, and decisions for installed games |
 
 Structural schema vectors do not prove cryptographic correctness, cross-field semantic
 validation, archive safety, or release sequencing. Those receive separate vector families and
@@ -85,6 +86,7 @@ uv run python tools/generate_game_vectors.py
 uv run python tools/generate_game_state_vectors.py
 uv run python tools/generate_release_publication_vectors.py
 uv run python tools/generate_release_publication_state_vectors.py
+uv run python tools/generate_release_control_vectors.py
 uv run python tools/generate_lan_sharing_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
@@ -103,5 +105,6 @@ uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
+uv run python tools/validate_release_control.py
 uv run python tools/validate_lan_sharing.py
 ```
