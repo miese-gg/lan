@@ -60,8 +60,8 @@ about existing installs. It also serves `@miese-client`.
 - `owner.active_pubkey` is the owner's current key. Older releases may have another signer.
 
 This response is **unsigned**, and `latest_release` is for display only. Before installing,
-clients fetch the release and verify its manifest, signature, and signer against their key
-history.
+clients fetch the release and verify its manifest, signature, and signer against the author's
+[key history](../auth/key-rotation.md#trusting-an-authors-key).
 
 ### Version names and sequence
 

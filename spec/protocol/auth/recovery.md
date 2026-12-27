@@ -5,8 +5,8 @@ This document supplements `openapi/hub-v1.yaml` for:
 - `POST /api/v1/auth/recovery/fetch`
 - `POST /api/v1/auth/recovery/replace-key`
 
-Normal key rotation using an existing active key is separate. Browser sessions are also a
-separate contract.
+Rotation by a user who still has their key is defined in [key-rotation.md](./key-rotation.md), together
+with the key history that shows recoveries to other members. Browser sessions are a separate contract.
 
 ## Recovery codes
 
@@ -73,7 +73,8 @@ Flow:
 3. Atomically verify/redeem the code and enforce new-pubkey uniqueness.
 4. In the same account transaction:
    - Revoke the previous active key with reason `recovery`.
-   - Activate the new key as the user's single active v1 publishing key.
+   - Activate the new key as the user's single active v1 publishing key, with origin `recovery` in the
+     key history.
    - Replace the stored `ncryptsec` backup.
    - Revoke all of the user's browser sessions and unused browser login codes, for both purposes.
    - Preserve the stable `user_id`, nickname, role, and game ownership.
@@ -81,7 +82,8 @@ Flow:
 5. Attempt Mumble credential rotation with the new independent secret. Return the current
    identity and `voice_status` of `registered` or `pending`.
 6. Clients show an admin-recovered-key warning and require confirmation before treating the new
-   key as the expected author key.
+   key as the expected author key, as defined in
+   [key-rotation.md](./key-rotation.md#trusting-an-authors-key).
 
 Historical releases keep their original signer and signatures. They are never re-signed or
 rewritten during recovery. Compromised historical releases are handled through yanks.

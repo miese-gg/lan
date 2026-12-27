@@ -45,6 +45,7 @@ uv run python tools/validate_nip98_vectors.py
 uv run python tools/validate_registration_vectors.py
 uv run python tools/validate_recovery_vectors.py
 uv run python tools/validate_recovery_state.py
+uv run python tools/validate_key_rotation.py
 uv run python tools/validate_browser_auth_vectors.py
 uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_admin_codes_vectors.py
