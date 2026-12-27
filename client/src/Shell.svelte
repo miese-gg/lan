@@ -15,8 +15,8 @@
     session: Session;
     hub: Hub;
     library: Library;
-    scenario: Scenario;
-    onscenario: (scenario: Scenario) => void;
+    scenario?: Scenario;
+    onscenario?: (scenario: Scenario) => void;
   }
   let { session, hub, library, scenario, onscenario }: Props = $props();
 
@@ -46,7 +46,7 @@
 </script>
 
 <div class="app">
-  <TitleBar online={session.online} address={session.meta.canonical_public_url} />
+  <TitleBar online={session.online} address={session.address} />
   <div class="workspace">
     <Sidebar user={session.user} {library} {view} {scenario} {onscenario} onnavigate={(next) => (view = next)} />
     <main>

@@ -8,9 +8,10 @@
     user: AuthIdentity;
     library: Library;
     view: View;
-    scenario: Scenario;
+    /** Only with sample data. */
+    scenario?: Scenario;
     onnavigate: (view: View) => void;
-    onscenario: (scenario: Scenario) => void;
+    onscenario?: (scenario: Scenario) => void;
   }
   let { user, library, view, scenario, onnavigate, onscenario }: Props = $props();
 
@@ -27,12 +28,14 @@
     </button>
   </nav>
   <div class="bottom">
-    <label class="quiet">
+    {#if scenario}
+      <label class="quiet">
       Sample data
-      <select value={scenario} onchange={(event) => onscenario(event.currentTarget.value as Scenario)}>
+      <select value={scenario} onchange={(event) => onscenario?.(event.currentTarget.value as Scenario)}>
         {#each Object.entries(scenarios) as [value, label] (value)}<option {value}>{label}</option>{/each}
       </select>
     </label>
+    {/if}
     <div class="me"><span class="initials" aria-hidden="true">{initials(user.nickname)}</span><span>{user.nickname}</span></div>
   </div>
 </aside>

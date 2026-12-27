@@ -1,0 +1,65 @@
+// The connection to the desktop app. It holds the key and talks to the hub; this side never sees either.
+import { invoke } from "@tauri-apps/api/core";
+import { HubError, type Hub } from "./api/hub";
+import type { AuthIdentity } from "./frame";
+
+export type SessionState =
+  | { status: "none" }
+  | { status: "locked"; hub: string; user: AuthIdentity }
+  | { status: "ready"; hub: string; user: AuthIdentity };
+
+export interface JoinRequest {
+  hub: string;
+  inviteCode: string;
+  nickname: string;
+  password: string;
+}
+
+export interface Desktop {
+  session(): Promise<SessionState>;
+  join(request: JoinRequest): Promise<SessionState>;
+  unlock(password: string): Promise<SessionState>;
+  /** `ononline` hears after every request whether the hub could be reached. */
+  hub(ononline: (online: boolean) => void): Hub;
+}
+
+async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  try {
+    return await invoke<T>(command, args);
+  } catch (failure) {
+    const code = typeof failure === "object" && failure !== null && "code" in failure ? String(failure.code) : "unexpected";
+    throw new HubError(code);
+  }
+}
+
+export const desktop: Desktop = {
+  session: () => call("session"),
+  join: (request) => call("join", { ...request }),
+  unlock: (password) => call("unlock", { password }),
+  hub(ononline) {
+    async function ask<T>(command: string, args: Record<string, unknown>): Promise<T> {
+      try {
+        const answer = await call<T>(command, args);
+        ononline(true);
+        return answer;
+      } catch (error) {
+        ononline(!(error instanceof HubError && error.code === "offline"));
+        throw error;
+      }
+    }
+    return {
+      listGames: (query) => ask("list_games", { query }),
+      getGame: (gameId) => ask("get_game", { gameId }),
+      getRelease: (releaseId) => ask("get_release", { releaseId }),
+    };
+  },
+};
+
+/** Reads an invite link such as miesegg://join?hub=...&code=..., which people may paste as a whole. */
+export function parseInvite(text: string): { hub: string; code: string } | null {
+  const match = /^\s*miesegg:\/\/join\/?\?(.*?)\s*$/i.exec(text);
+  const values = new URLSearchParams(match?.[1]);
+  const hub = values.get("hub");
+  const code = values.get("code");
+  return hub && code ? { hub: hub.replace(/^http:\/\//, ""), code } : null;
+}

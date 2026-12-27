@@ -12,7 +12,7 @@ export interface Hub {
   getRelease(releaseId: string): Promise<Release>;
 }
 
-/** `code` is the hub's machine-readable error, or "offline" if no hub answered. */
+/** `code` is the hub's machine-readable error, or one of the app's own, such as "offline". */
 export class HubError extends Error {
   constructor(readonly code: string) {
     super(`Hub error: ${code}`);
@@ -25,6 +25,22 @@ export function describeError(error: unknown): string {
   switch (code) {
     case "offline":
       return "The hub can't be reached. Check that you are connected to the LAN by cable.";
+    case "invalid_address":
+      return "This is not a valid hub address. It looks like lanbox.local:8080.";
+    case "not_a_hub":
+      return "There is no miese.gg hub at this address, or it is too old or too new for this app.";
+    case "wrong_clock":
+      return "This computer's clock differs from the hub's by more than a minute. Set the time, then try again.";
+    case "registration_rejected":
+      return "The invite code is wrong, already used, or expired. Ask an admin for a new one.";
+    case "nickname_taken":
+      return "This nickname is already taken. Choose another one; your invite code still works.";
+    case "wrong_password":
+      return "The password is wrong.";
+    case "storage_failed":
+      return "The app couldn't read or save your account on this computer. Check the free disk space and folder permissions.";
+    case "authentication_required":
+      return "The hub doesn't accept your account. Perhaps your key was replaced, or the hub was set up again.";
     case "game_not_found":
       return "This game doesn't exist on the hub.";
     case "rate_limited":

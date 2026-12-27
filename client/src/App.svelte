@@ -1,24 +1,24 @@
 <script lang="ts">
+  import { isTauri } from "@tauri-apps/api/core";
   import { untrack } from "svelte";
-  import Shell from "./Shell.svelte";
-  import { createSample, type Scenario } from "./sample";
+  import DesktopApp from "./DesktopApp.svelte";
+  import SampleApp from "./SampleApp.svelte";
+  import { desktop, type Desktop } from "./desktop";
+  import type { Scenario } from "./sample";
   import "./theme.css";
 
   interface Props {
+    /** The desktop app, or nothing in a browser, which only shows sample data. */
+    backend?: Desktop;
     initialScenario?: Scenario;
     speed?: { delay?: number; tick?: number };
   }
-  let { initialScenario = "normal", speed = {} }: Props = $props();
-
-  let scenario = $state(untrack(() => initialScenario));
-  let sample = $state.raw(untrack(() => createSample(initialScenario, speed)));
-
-  function choose(next: Scenario) {
-    scenario = next;
-    sample = createSample(next, speed);
-  }
+  let { backend, initialScenario, speed }: Props = $props();
+  const real = untrack(() => backend) ?? (isTauri() ? desktop : undefined);
 </script>
 
-{#key sample}
-  <Shell {...sample} {scenario} onscenario={choose} />
-{/key}
+{#if real}
+  <DesktopApp desktop={real} />
+{:else}
+  <SampleApp {initialScenario} {speed} />
+{/if}

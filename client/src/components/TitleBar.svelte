@@ -3,14 +3,17 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import Logo from "./Logo.svelte";
 
-  let { online, address }: { online: boolean; address: string } = $props();
+  /** Without an address there is no hub yet. */
+  let { online = false, address }: { online?: boolean; address?: string } = $props();
 </script>
 
 <!-- This is the app window's own title bar. In a browser it is only decoration. -->
 <header data-tauri-drag-region>
   <span class="logo"><Logo small /></span>
   <b>miese.gg</b>
-  <span class={["hub", { online }]} title={address} data-tauri-drag-region><i aria-hidden="true"></i>{online ? "hub online" : "hub offline"}</span>
+  {#if address}
+    <span class={["hub", { online }]} title={address} data-tauri-drag-region><i aria-hidden="true"></i>{online ? "hub online" : "hub offline"}</span>
+  {/if}
   {#if isTauri()}
     <div class="window">
       <button aria-label="Minimize" onclick={() => getCurrentWindow().minimize()}><svg viewBox="0 0 10 10"><path d="M0 5h10" /></svg></button>
@@ -68,8 +71,11 @@
     stroke: currentColor;
     stroke-width: 1.2;
   }
-  .hub {
+  .hub,
+  .window:nth-child(3) {
     margin-left: auto;
+  }
+  .hub {
     padding-right: 14px;
   }
   i {

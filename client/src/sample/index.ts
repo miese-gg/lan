@@ -77,13 +77,7 @@ export function createSample(scenario: Scenario, speed: { delay?: number; tick?:
   return {
     session: {
       online: scenario !== "offline",
-      meta: {
-        hub_version: "0.1.0-dev.0",
-        protocol_versions: ["1.0"],
-        canonical_public_url: "http://lanbox.local:8080",
-        server_time: "2026-12-26T18:00:00Z",
-        mumble_url: "lanbox.local:64738",
-      },
+      address: "http://lanbox.local:8080",
       user: {
         user_id: "user_01J3MIESE7K2Q9F4",
         active_pubkey: "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",

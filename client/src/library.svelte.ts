@@ -78,7 +78,8 @@ export class Library {
 
   constructor(
     readonly platform: Platform,
-    private readonly installer: Installer,
+    /** Without one, games can be seen but not installed. */
+    private readonly installer?: Installer,
     installed: InstalledGame[] = [],
   ) {
     this.installed = Object.fromEntries(installed.map((game) => [game.gameId, game]));
@@ -96,6 +97,10 @@ export class Library {
     return this.transfers.find((transfer) => transfer.gameId === gameId);
   }
 
+  get canInstall(): boolean {
+    return this.installer !== undefined;
+  }
+
   decide(game: Game): Decision {
     return decide(game, this.platform, this.installed[game.game_id], this.transferFor(game.game_id));
   }
@@ -111,6 +116,7 @@ export class Library {
   }
 
   async install(game: Game): Promise<void> {
+    if (!this.installer) return;
     const release = offeredRelease(game);
     const target = targetFor(game, this.platform);
     if (!release || !target || !["available", "update", "switch"].includes(this.decide(game).state)) return;
@@ -141,7 +147,7 @@ export class Library {
     }
   }
 
-  play(game: InstalledGame): Promise<void> {
-    return this.installer.play(game);
+  async play(game: InstalledGame): Promise<void> {
+    await this.installer?.play(game);
   }
 }
