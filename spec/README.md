@@ -19,6 +19,7 @@ spec/
     ├── schemas/
     ├── auth/
     ├── distribution/
+    ├── live/
     ├── signing/
     ├── validation/
     ├── test-vectors/
@@ -59,6 +60,7 @@ uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
 uv run python tools/validate_release_control.py
+uv run python tools/validate_live_messages.py
 uv run python tools/validate_lan_sharing.py
 ```
 

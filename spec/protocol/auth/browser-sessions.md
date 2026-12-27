@@ -89,7 +89,8 @@ CSRF tokens. Cookie-authenticated GETs rely on SameSite, SOP, and the absence of
 sensitive CSRF material is never exposed through a public GET.
 
 Browser WebSockets use the same-origin session cookie and always require a valid canonical
-Origin. Browser WebSocket clients do not attach NIP-98 headers; desktop WebSockets do.
+Origin. Browser WebSocket clients do not attach NIP-98 headers; desktop WebSockets do. See
+[live-messages.md](../live/live-messages.md).
 
 ## Logout
 

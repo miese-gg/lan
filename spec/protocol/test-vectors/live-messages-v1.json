@@ -1,0 +1,1245 @@
+{
+  "vector_version": 1,
+  "description": "Live connections, messages, closing, and client reactions. Keys and sessions are symbolic; NIP-98 itself is tested separately.",
+  "messages": [
+    {
+      "name": "valid-game",
+      "valid": true,
+      "message": {
+        "type": "game_changed",
+        "game_id": "quake-iii"
+      }
+    },
+    {
+      "name": "valid-client-game",
+      "valid": true,
+      "message": {
+        "type": "game_changed",
+        "game_id": "@miese-client"
+      }
+    },
+    {
+      "name": "valid-unknown-type",
+      "valid": true,
+      "message": {
+        "type": "chat_message",
+        "room": "general"
+      }
+    },
+    {
+      "name": "valid-unknown-field",
+      "valid": true,
+      "message": {
+        "type": "game_changed",
+        "game_id": "quake-iii",
+        "extra": 1
+      }
+    },
+    {
+      "name": "invalid-missing-type",
+      "valid": false,
+      "message": {
+        "game_id": "quake-iii"
+      }
+    },
+    {
+      "name": "invalid-missing-game",
+      "valid": false,
+      "message": {
+        "type": "game_changed"
+      }
+    },
+    {
+      "name": "invalid-game-id",
+      "valid": false,
+      "message": {
+        "type": "game_changed",
+        "game_id": "Quake III"
+      }
+    }
+  ],
+  "fixtures": {
+    "origin": "http://lanbox.local:8080",
+    "http_url": "http://lanbox.local:8080/ws/v1",
+    "keys": {
+      "key-flo-1": "user_flo_1234",
+      "key-anni-1": "user_anni_1234"
+    },
+    "sessions": {
+      "session-flo": {
+        "user_id": "user_flo_1234",
+        "expires_at": 2000
+      },
+      "session-anni": {
+        "user_id": "user_anni_1234",
+        "expires_at": 3000
+      }
+    },
+    "connections": {}
+  },
+  "cases": [
+    {
+      "name": "everyone-gets-game-changes",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "connect",
+          "id": "anni-panel",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-anni",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "change",
+          "change": "release_publish",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            }
+          ],
+          "closed": null
+        },
+        "flo-phone": {
+          "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            }
+          ],
+          "closed": null
+        },
+        "anni-panel": {
+          "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            }
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "every-kind-of-change",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "change",
+          "change": "game_create",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
+          "change": "release_publish",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
+          "change": "release_yank",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
+          "change": "release_unyank",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
+          "change": "game_yank",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
+          "change": "game_unyank",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "change",
+          "change": "version_choose",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            },
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            }
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "client-updates-are-announced",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "change",
+          "change": "release_publish",
+          "game_id": "@miese-client",
+          "committed": true,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "@miese-client"
+            }
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "only-changes-after-connecting",
+      "operations": [
+        {
+          "action": "change",
+          "change": "release_publish",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        },
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "change",
+          "change": "release_publish",
+          "game_id": "uber-racer",
+          "committed": true,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "uber-racer"
+            }
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "failed-commit-sends-nothing",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "change",
+          "change": "release_publish",
+          "game_id": "quake-iii",
+          "committed": false,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "unchanged-state-sends-nothing",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "change",
+          "change": "release_yank",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": false
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "nip98-with-websocket-url",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "ws://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "error": "authentication_required"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "nip98-invalid",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": false
+          },
+          "cookie": null,
+          "origin": null
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "error": "authentication_required"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "nip98-unknown-key",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-unknown",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "error": "authentication_required"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "invalid-nip98-does-not-fall-back-to-cookie",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": false
+          },
+          "cookie": "session-flo",
+          "origin": null
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "error": "authentication_required"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "browser-without-session",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": null,
+          "origin": "http://lanbox.local:8080"
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "error": "authentication_required"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "browser-with-expired-session",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 2000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://lanbox.local:8080"
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "error": "authentication_required"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "browser-with-wrong-origin",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://evil.example"
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "error": "browser_request_rejected"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "browser-without-origin",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": null
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "error": "browser_request_rejected"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "not-an-upgrade",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": false,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        }
+      ],
+      "expected": [
+        {
+          "status": 400,
+          "error": "invalid_request"
+        }
+      ],
+      "final": {}
+    },
+    {
+      "name": "sixth-connection-refused",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-1",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-2",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-3",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-4",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-5",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-6",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        },
+        {
+          "status": 429,
+          "error": "rate_limited"
+        }
+      ],
+      "final": {
+        "flo-1": {
+          "messages": [],
+          "closed": null
+        },
+        "flo-2": {
+          "messages": [],
+          "closed": null
+        },
+        "flo-3": {
+          "messages": [],
+          "closed": null
+        },
+        "flo-4": {
+          "messages": [],
+          "closed": null
+        },
+        "flo-5": {
+          "messages": [],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "key-replacement-closes-all-of-that-user",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "connect",
+          "id": "anni-panel",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-anni",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "replace_key",
+          "user_id": "user_flo_1234",
+          "new_key": "key-flo-2"
+        },
+        {
+          "action": "change",
+          "change": "release_publish",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [],
+          "closed": 4401
+        },
+        "flo-phone": {
+          "messages": [],
+          "closed": 4401
+        },
+        "anni-panel": {
+          "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            }
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "reconnect-needs-new-key",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "replace_key",
+          "user_id": "user_flo_1234",
+          "new_key": "key-flo-2"
+        },
+        {
+          "action": "connect",
+          "id": "flo-old",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-new",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-2",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        },
+        {
+          "status": 401,
+          "error": "authentication_required"
+        },
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [],
+          "closed": 4401
+        },
+        "flo-new": {
+          "messages": [],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "logout-closes-only-that-session",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "logout",
+          "cookie": "session-flo"
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [],
+          "closed": null
+        },
+        "flo-phone": {
+          "messages": [],
+          "closed": 4401
+        }
+      }
+    },
+    {
+      "name": "session-open-just-before-expiry",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "time",
+          "now": 1999
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-phone": {
+          "messages": [],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "session-expiry-closes-connection",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "time",
+          "now": 2000
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [],
+          "closed": null
+        },
+        "flo-phone": {
+          "messages": [],
+          "closed": 4401
+        }
+      }
+    },
+    {
+      "name": "client-message-closes-connection",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "client_message",
+          "id": "flo-desktop"
+        },
+        {
+          "action": "change",
+          "change": "release_publish",
+          "game_id": "quake-iii",
+          "committed": true,
+          "changed": true
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [],
+          "closed": 1008
+        },
+        "flo-phone": {
+          "messages": [
+            {
+              "type": "game_changed",
+              "game_id": "quake-iii"
+            }
+          ],
+          "closed": null
+        }
+      }
+    },
+    {
+      "name": "hub-stop-closes-everything",
+      "operations": [
+        {
+          "action": "connect",
+          "id": "flo-desktop",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          },
+          "cookie": null,
+          "origin": null
+        },
+        {
+          "action": "connect",
+          "id": "flo-phone",
+          "now": 1000,
+          "is_upgrade": true,
+          "nip98": null,
+          "cookie": "session-flo",
+          "origin": "http://lanbox.local:8080"
+        },
+        {
+          "action": "stop_hub"
+        }
+      ],
+      "expected": [
+        {
+          "status": 101
+        },
+        {
+          "status": 101
+        }
+      ],
+      "final": {
+        "flo-desktop": {
+          "messages": [],
+          "closed": 1001
+        },
+        "flo-phone": {
+          "messages": [],
+          "closed": 1001
+        }
+      }
+    }
+  ],
+  "client_reactions": [
+    {
+      "name": "installed-game",
+      "message": {
+        "type": "game_changed",
+        "game_id": "quake-iii"
+      },
+      "installed": [
+        "quake-iii"
+      ],
+      "visible": [
+        "uber-racer"
+      ],
+      "fetch": "quake-iii"
+    },
+    {
+      "name": "visible-game",
+      "message": {
+        "type": "game_changed",
+        "game_id": "uber-racer"
+      },
+      "installed": [
+        "quake-iii"
+      ],
+      "visible": [
+        "uber-racer"
+      ],
+      "fetch": "uber-racer"
+    },
+    {
+      "name": "other-game",
+      "message": {
+        "type": "game_changed",
+        "game_id": "other-game"
+      },
+      "installed": [
+        "quake-iii"
+      ],
+      "visible": [
+        "uber-racer"
+      ],
+      "fetch": null
+    },
+    {
+      "name": "unknown-type",
+      "message": {
+        "type": "chat_message",
+        "game_id": "quake-iii"
+      },
+      "installed": [
+        "quake-iii"
+      ],
+      "visible": [
+        "uber-racer"
+      ],
+      "fetch": null
+    }
+  ],
+  "reconnect_waits": [
+    {
+      "failures": 0,
+      "seconds": 1
+    },
+    {
+      "failures": 1,
+      "seconds": 2
+    },
+    {
+      "failures": 2,
+      "seconds": 4
+    },
+    {
+      "failures": 3,
+      "seconds": 8
+    },
+    {
+      "failures": 4,
+      "seconds": 16
+    },
+    {
+      "failures": 5,
+      "seconds": 32
+    },
+    {
+      "failures": 6,
+      "seconds": 60
+    },
+    {
+      "failures": 7,
+      "seconds": 60
+    }
+  ]
+}

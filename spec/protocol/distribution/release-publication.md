@@ -30,8 +30,8 @@ The request also requires strict NIP-98 with an active key. The NIP-98 pubkey an
 8. Require every referenced artifact to be complete and to match the declared hash, size, and
    [piece hashes](../validation/release-manifest.md#piece-hashes). The hub calculates piece hashes
    from the stored bytes.
-9. Commit release, artifact links, latest-sequence update, audit event, and notification in one
-   transaction.
+9. Commit release, artifact links, latest-sequence update, and audit event in one transaction. Then send
+   the [live message](../live/live-messages.md).
 
 Failures before the transaction create no release or notification and do not change the game's
 sequence. A failed commit has the same atomicity guarantee.

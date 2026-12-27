@@ -1659,6 +1659,33 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/GameUnavailable"
+  /ws/v1:
+    get:
+      operationId: openLiveConnection
+      summary: Open the WebSocket for live messages
+      description: >-
+        WebSocket upgrade with desktop NIP-98 or a browser session cookie plus Origin. The
+        hub then sends LiveMessage objects as text frames. The NIP-98 u tag uses the http or
+        https form of this URL. See live/live-messages.md.
+      security:
+        - NIP98: []
+        - MemberSessionCookie: []
+        - AdminSessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/PanelOrigin"
+      responses:
+        "101":
+          description: Connection open; the hub sends LiveMessage objects
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/BrowserRequestRejected"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/LiveUnavailable"
 components:
   parameters:
     Origin:
@@ -2128,6 +2155,14 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: artifact_unavailable
+    LiveUnavailable:
+      description: Live messages are unavailable; the rest of the API may still work
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: live_unavailable
     SharingUnavailable:
       description: LAN sharing state is unavailable; clients download from the hub instead
       content:
@@ -3261,6 +3296,29 @@ components:
             - $ref: "#/components/schemas/GameSlug"
             - type: 'null'
           description: Last returned game_id when more results exist, otherwise null
+    LiveMessage:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          maxLength: 64
+          pattern: '^[a-z]+(?:_[a-z]+)*$'
+          description: Clients ignore unknown types
+      if:
+        properties:
+          type:
+            const: game_changed
+      then:
+        required:
+          - game_id
+        properties:
+          game_id:
+            $ref: "#/components/schemas/GameId"
+      example:
+        type: game_changed
+        game_id: quake-iii
     PeerAddress:
       type: string
       pattern: '^(?:10\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])|172\.(?:1[6-9]|2[0-9]|3[01])|192\.168)\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$'
