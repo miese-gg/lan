@@ -2,6 +2,6 @@
   "repository": "miesegg/spec",
   "path": "protocol/openapi/hub-v1.yaml",
   "version": "0.1.0-dev.0",
-  "commit": "92659c065457476db738c40a2a8d158d584b2919",
-  "sha256": "ca4c6a4946eff340cae5c5d49b0e5d5f4dd0954157e02fa18965e3a194000804"
+  "commit": "ad6ca771a6c72bc6f7067af84163561cd8c497ab",
+  "sha256": "92f7fbe60e7c32ad79dd0b880eb72fe536eaa81bc185c6dc2a1f60b7ecb17c8c"
 }

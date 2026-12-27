@@ -35,7 +35,7 @@ paths:
                 server_time: "2026-12-22T18:00:00Z"
                 mumble_url: lanbox.local:64738
         "503":
-          description: Hub is not ready to serve discovery metadata
+          $ref: "#/components/responses/HubUnavailable"
   /api/v1/auth/register:
     post:
       operationId: registerUser
@@ -107,6 +107,8 @@ paths:
                 role: member
         "401":
           $ref: "#/components/responses/AuthenticationRequired"
+        "503":
+          $ref: "#/components/responses/HubUnavailable"
   /api/v1/auth/recovery/fetch:
     post:
       operationId: fetchRecoveryBackup
@@ -2310,6 +2312,14 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: recovery_unavailable
+    HubUnavailable:
+      description: The hub cannot read its database
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: hub_unavailable
     AuthenticationRequired:
       description: Generic NIP-98 authentication or active-key failure
       content:

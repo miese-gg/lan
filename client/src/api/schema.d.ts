@@ -1578,6 +1578,20 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
+        /** @description The hub cannot read its database */
+        HubUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "hub_unavailable"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
         /** @description Generic NIP-98 authentication or active-key failure */
         AuthenticationRequired: {
             headers: {
@@ -1735,13 +1749,7 @@ export interface operations {
                     "application/json": components["schemas"]["HubMeta"];
                 };
             };
-            /** @description Hub is not ready to serve discovery metadata */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            503: components["responses"]["HubUnavailable"];
         };
     };
     registerUser: {
@@ -1818,6 +1826,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationRequired"];
+            503: components["responses"]["HubUnavailable"];
         };
     };
     fetchRecoveryBackup: {
