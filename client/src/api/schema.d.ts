@@ -649,7 +649,7 @@ export interface components {
         };
         /** @description 32-byte x-only secp256k1 public key as lowercase hex */
         Pubkey: string;
-        /** @description Display nickname without whitespace, @, slash, or backslash. The hub applies NFC plus case-fold uniqueness while preserving the submitted display form. */
+        /** @description Display nickname without whitespace, @, slash, backslash, or invisible characters (see auth/registration.md; the pattern covers only a part). The hub applies NFC plus case-fold uniqueness while preserving the submitted display form. */
         Nickname: string;
         /** @description NIP-49 encrypted private-key backup; full bech32/NIP-49 decoding is also required */
         NcryptsecValue: string;

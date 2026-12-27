@@ -2391,7 +2391,8 @@ components:
       maxLength: 32
       pattern: '^[^\s@/\\]+$'
       description: >-
-        Display nickname without whitespace, @, slash, or backslash. The hub applies
+        Display nickname without whitespace, @, slash, backslash, or invisible characters
+        (see auth/registration.md; the pattern covers only a part). The hub applies
         NFC plus case-fold uniqueness while preserving the submitted display form.
     NcryptsecValue:
       type: string
