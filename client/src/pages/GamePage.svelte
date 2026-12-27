@@ -12,8 +12,9 @@
     onback: () => void;
     ontag: (tag: string) => void;
     onplay: (game: InstalledGame) => void;
+    onuninstall: (game: InstalledGame) => void;
   }
-  let { hub, library, gameId, onback, ontag, onplay }: Props = $props();
+  let { hub, library, gameId, onback, ontag, onplay, onuninstall }: Props = $props();
 
   let attempt = $state(0);
   const request = $derived.by(() => {
@@ -25,6 +26,7 @@
   });
   const title = $derived(library.known[gameId]?.title ?? library.installed[gameId]?.title ?? gameId);
   const installed = $derived(library.installed[gameId]);
+  let removing = $state(false);
 </script>
 
 <button class="btn back" onclick={onback}>← Library</button>
@@ -92,6 +94,21 @@
   </div>
 {/await}
 
+{#if installed && library.transferFor(gameId)?.state !== "running"}
+  <h2 class="label">On this computer</h2>
+  {#if removing}
+    <div class="notice" role="alert">
+      <p>Remove {installed.title} from this computer? Files that didn't come with the game, such as saved games, stay in its folder.</p>
+      <div class="buttons">
+        <button class="btn" onclick={() => { removing = false; onuninstall(installed); }}>Remove</button>
+        <button class="btn" onclick={() => (removing = false)}>Keep</button>
+      </div>
+    </div>
+  {:else}
+    <button class="btn" onclick={() => (removing = true)}>Remove from this computer</button>
+  {/if}
+{/if}
+
 <style>
   .back {
     margin-bottom: 20px;
@@ -123,6 +140,10 @@
   }
   dd {
     overflow-wrap: anywhere;
+  }
+  .buttons {
+    display: flex;
+    gap: 8px;
   }
   .tags {
     display: flex;

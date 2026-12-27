@@ -3,8 +3,13 @@
 
 mod account;
 mod commands;
+mod games;
 mod hub;
 mod keys;
+mod manifest;
+
+/// Turns off a way of drawing that fails with some graphics drivers.
+const WEBKIT_SETTING: &str = "WEBKIT_DISABLE_DMABUF_RENDERER";
 
 fn main() {
     #[cfg(target_os = "linux")]
@@ -19,6 +24,10 @@ fn main() {
             commands::list_games,
             commands::get_game,
             commands::get_release,
+            commands::games,
+            commands::install,
+            commands::play,
+            commands::uninstall,
         ])
         .run(tauri::generate_context!())
         .expect("the app window could not be opened");
@@ -28,10 +37,9 @@ fn main() {
 /// leaves the window empty. The slower way is more than enough for this interface.
 #[cfg(target_os = "linux")]
 fn avoid_blank_window_on_nvidia() {
-    const SETTING: &str = "WEBKIT_DISABLE_DMABUF_RENDERER";
     let nvidia = std::path::Path::new("/proc/driver/nvidia/version").exists();
-    if nvidia && std::env::var_os(SETTING).is_none() {
+    if nvidia && std::env::var_os(WEBKIT_SETTING).is_none() {
         // SAFETY: this runs first in main, before any other thread exists.
-        unsafe { std::env::set_var(SETTING, "1") };
+        unsafe { std::env::set_var(WEBKIT_SETTING, "1") };
     }
 }

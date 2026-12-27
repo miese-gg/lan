@@ -2,8 +2,8 @@
 
 Desktop client for the miese.gg LAN hub, built with Tauri (Rust), Svelte, and TypeScript.
 
-**Status:** early development. The desktop app can join a hub and show its games. Installing and playing will
-follow. In a browser, the interface only shows sample data; the "Sample data" menu at the bottom left switches
+**Status:** early development. The desktop app can join a hub and install, play, and remove its games.
+Publishing games from the app will follow. In a browser, the interface only shows sample data; the "Sample data" menu at the bottom left switches
 to special cases such as an offline hub or a failed download.
 
 ## Getting started
@@ -49,7 +49,8 @@ asks for your password at every start. `account.json` holds the rest, including 
 | Windows | `%LOCALAPPDATA%\miese\state\` |
 | macOS | `~/Library/Application Support/miese/state/` |
 
-Set `MIESE_STATE_DIR` to another folder to try things out with a second account.
+Games are in the folder `games/` next to `state/`. Set `MIESE_DIR` to another folder to try things out with a
+second account and separate games.
 
 `cargo test` in `src-tauri/` runs the tests of this part. `src/account.rs` describes how to also run the one that
 joins a real hub.

@@ -1,4 +1,4 @@
-import type { Game, Hub } from "./api/hub";
+import { describeError, HubError, type Game, type Hub } from "./api/hub";
 
 export interface Platform {
   os: string;
@@ -19,6 +19,8 @@ export interface Transfer {
   size: number;
   received: number;
   state: "running" | "done" | "failed";
+  /** Why it failed, as a sentence. */
+  problem?: string;
 }
 
 /** Work done on this computer. The desktop shell will provide the real one. */
@@ -26,6 +28,8 @@ export interface Installer {
   /** Resolves only after the game is completely installed. */
   install(game: Game, size: number, onprogress: (received: number) => void): Promise<void>;
   play(game: InstalledGame): Promise<void>;
+  /** Tells whether files that did not come with the game were kept. */
+  uninstall(game: InstalledGame): Promise<boolean>;
 }
 
 /** "switch" means that another version is required before playing. */
@@ -78,8 +82,7 @@ export class Library {
 
   constructor(
     readonly platform: Platform,
-    /** Without one, games can be seen but not installed. */
-    private readonly installer?: Installer,
+    private readonly installer: Installer,
     installed: InstalledGame[] = [],
   ) {
     this.installed = Object.fromEntries(installed.map((game) => [game.gameId, game]));
@@ -97,10 +100,6 @@ export class Library {
     return this.transfers.find((transfer) => transfer.gameId === gameId);
   }
 
-  get canInstall(): boolean {
-    return this.installer !== undefined;
-  }
-
   decide(game: Game): Decision {
     return decide(game, this.platform, this.installed[game.game_id], this.transferFor(game.game_id));
   }
@@ -116,7 +115,6 @@ export class Library {
   }
 
   async install(game: Game): Promise<void> {
-    if (!this.installer) return;
     const release = offeredRelease(game);
     const target = targetFor(game, this.platform);
     if (!release || !target || !["available", "update", "switch"].includes(this.decide(game).state)) return;
@@ -141,13 +139,22 @@ export class Library {
         version: release.version,
         versionSeq: release.version_seq,
       };
-    } catch {
+    } catch (error) {
       // An older installed version stays usable.
       transfer.state = "failed";
+      transfer.problem = error instanceof HubError ? describeError(error) : "The download failed.";
     }
   }
 
-  async play(game: InstalledGame): Promise<void> {
-    await this.installer?.play(game);
+  /** Tells whether files that did not come with the game were kept. */
+  async uninstall(game: InstalledGame): Promise<boolean> {
+    const kept = await this.installer.uninstall(game);
+    delete this.installed[game.gameId];
+    this.transfers = this.transfers.filter((transfer) => transfer.gameId !== game.gameId);
+    return kept;
+  }
+
+  play(game: InstalledGame): Promise<void> {
+    return this.installer.play(game);
   }
 }

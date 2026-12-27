@@ -9,6 +9,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 const FILES = {
   "hub-v1.yaml": "protocol/openapi/hub-v1.yaml",
   "release-control-v1.json": "protocol/test-vectors/release-control-v1.json",
+  "release-manifest-semantics-v1.json": "protocol/test-vectors/release-manifest-semantics-v1.json",
+  "release-manifest-signing-v1.json": "protocol/test-vectors/release-manifest-signing-v1.json",
+  "release-manifest-v1.json": "protocol/test-vectors/release-manifest-v1.json",
 };
 const local = (name) => new URL(`../protocol/${name}`, import.meta.url);
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");

@@ -1,7 +1,8 @@
 // The connection to the desktop app. It holds the key and talks to the hub; this side never sees either.
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { HubError, type Hub } from "./api/hub";
 import type { AuthIdentity } from "./frame";
+import { offeredRelease, type InstalledGame, type Installer, type Platform } from "./library.svelte";
 
 export type SessionState =
   | { status: "none" }
@@ -19,6 +20,8 @@ export interface Desktop {
   session(): Promise<SessionState>;
   join(request: JoinRequest): Promise<SessionState>;
   unlock(password: string): Promise<SessionState>;
+  games(): Promise<{ platform: Platform; installed: InstalledGame[] }>;
+  installer: Installer;
   /** `ononline` hears after every request whether the hub could be reached. */
   hub(ononline: (online: boolean) => void): Hub;
 }
@@ -36,6 +39,16 @@ export const desktop: Desktop = {
   session: () => call("session"),
   join: (request) => call("join", { ...request }),
   unlock: (password) => call("unlock", { password }),
+  games: () => call("games"),
+  installer: {
+    async install(game, _size, onprogress) {
+      const onProgress = new Channel<number>();
+      onProgress.onmessage = onprogress;
+      await call("install", { gameId: game.game_id, releaseId: offeredRelease(game)?.release_id, onProgress });
+    },
+    play: (game) => call("play", { gameId: game.gameId }),
+    uninstall: (game) => call("uninstall", { gameId: game.gameId }),
+  },
   hub(ononline) {
     async function ask<T>(command: string, args: Record<string, unknown>): Promise<T> {
       try {

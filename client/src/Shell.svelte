@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import type { Hub } from "./api/hub";
+  import { describeError, type Hub } from "./api/hub";
   import DownloadStrip from "./components/DownloadStrip.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import TitleBar from "./components/TitleBar.svelte";
@@ -37,12 +37,18 @@
     view = { page: "library" };
   }
 
-  async function play(game: InstalledGame) {
-    await library.play(game);
-    message = `Simulated: ${game.title} would start now.`;
+  /** Does something with a game and says how it went. */
+  async function tell(work: Promise<string>) {
+    message = await work.catch(describeError);
     clearTimeout(messageTimer);
-    messageTimer = setTimeout(() => (message = ""), 4000);
+    messageTimer = setTimeout(() => (message = ""), 6000);
   }
+
+  const play = (game: InstalledGame) =>
+    tell(library.play(game).then(() => (scenario ? `Simulated: ${game.title} would start now.` : `${game.title} is starting.`)));
+
+  const uninstall = (game: InstalledGame) =>
+    tell(library.uninstall(game).then((kept) => `${game.title} was removed.${kept ? " Your own files, such as saved games, are still in its folder." : ""}`));
 </script>
 
 <div class="app">
@@ -56,7 +62,7 @@
         <DownloadsPage {library} onopen={open} />
       {:else}
         {#key view.gameId}
-          <GamePage {hub} {library} gameId={view.gameId} onback={() => (view = { page: "library" })} ontag={showTag} onplay={play} />
+          <GamePage {hub} {library} gameId={view.gameId} onback={() => (view = { page: "library" })} ontag={showTag} onplay={play} onuninstall={uninstall} />
         {/key}
       {/if}
     </main>

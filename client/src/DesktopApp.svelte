@@ -4,7 +4,7 @@
   import TitleBar from "./components/TitleBar.svelte";
   import type { Desktop, SessionState } from "./desktop";
   import type { Session } from "./frame";
-  import { Library, type Platform } from "./library.svelte";
+  import { Library } from "./library.svelte";
   import JoinPage from "./pages/JoinPage.svelte";
   import UnlockPage from "./pages/UnlockPage.svelte";
   import Shell from "./Shell.svelte";
@@ -15,18 +15,14 @@
   let problem = $state("");
   let online = $state(true);
 
-  // Installing comes with the next version of the app; until then the platform only decides
-  // which size is shown.
-  const platform: Platform = {
-    os: /Windows/.test(navigator.userAgent) ? "windows" : /Mac/.test(navigator.userAgent) ? "macos" : "linux",
-    arch: "x86_64",
-  };
-  const library = new Library(platform);
+  let library = $state.raw<Library | undefined>();
   const hub = untrack(() => desktop).hub((next) => (online = next));
 
   async function load() {
     problem = "";
     try {
+      const games = await desktop.games();
+      library = new Library(games.platform, desktop.installer, games.installed);
       current = await desktop.session();
     } catch (error) {
       problem = describeError(error);
@@ -37,7 +33,7 @@
   const session = $derived<Session | undefined>(current?.status === "ready" ? { online, address: current.hub, user: current.user } : undefined);
 </script>
 
-{#if session}
+{#if session && library}
   <Shell {session} {hub} {library} />
 {:else}
   <div class="frame">

@@ -38,7 +38,7 @@ pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-fn from_hex(text: &str) -> Option<Zeroizing<Vec<u8>>> {
+pub fn from_hex(text: &str) -> Option<Zeroizing<Vec<u8>>> {
     if !text.is_ascii() || text.len() % 2 != 0 {
         return None;
     }

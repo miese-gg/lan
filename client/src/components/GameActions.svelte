@@ -45,7 +45,7 @@
   </div>
 {:else}
   <div class="actions">
-    {#if library.canInstall && (status === "available" || status === "update" || status === "switch")}
+    {#if status === "available" || status === "update" || status === "switch"}
       <button class={["btn", { main: installed }]} onclick={install}>{installLabel} <span class="visually-hidden">{title}</span></button>
     {/if}
     {#if installed && status !== "switch"}

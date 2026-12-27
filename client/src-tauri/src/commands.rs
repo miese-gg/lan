@@ -3,34 +3,44 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, OnceCell};
 use url::form_urlencoded;
 use zeroize::Zeroizing;
 
-use crate::account::{Account, Session, SystemStore};
+use crate::account::{Account, Session, SystemStore, blocking};
+use crate::games::{Games, InstalledGame, PLATFORM, Platform};
 use crate::hub::Failure;
 
-/// The account is opened on first use, because the password store can be slow.
+/// Both are opened on first use, because disks and password stores can be slow.
 #[derive(Default)]
-pub struct App(Mutex<Option<Account>>);
+pub struct App {
+    account: Mutex<Option<Account>>,
+    games: OnceCell<Games>,
+}
 
 type Result<T> = std::result::Result<T, Failure>;
 
-/// Where the app keeps its own data. MIESE_STATE_DIR allows a second account for trying things out.
-fn state_folder(app: &AppHandle) -> Result<PathBuf> {
-    if let Some(folder) = std::env::var_os("MIESE_STATE_DIR") {
+/// Where games and the app's own data are. MIESE_DIR allows a second account for trying things out.
+fn folder(app: &AppHandle) -> Result<PathBuf> {
+    if let Some(folder) = std::env::var_os("MIESE_DIR") {
         return Ok(folder.into());
     }
-    let base = app.path().local_data_dir().map_err(|_| Failure::new("storage_failed"))?;
-    Ok(base.join("miese").join("state"))
+    Ok(app.path().local_data_dir().map_err(|_| Failure::new("storage_failed"))?.join("miese"))
+}
+
+async fn opened_games<'a>(app: &AppHandle, state: &'a App) -> Result<&'a Games> {
+    let folder = folder(app)?;
+    let open = || blocking(move || Games::open(folder.join("games"), folder.join("state")));
+    state.games.get_or_try_init(open).await
 }
 
 async fn opened<'a>(app: &AppHandle, account: &'a mut Option<Account>) -> Result<&'a mut Account> {
     if account.is_none() {
-        let folder = state_folder(app)?;
+        let folder = folder(app)?.join("state");
         let opened = tauri::async_runtime::spawn_blocking(move || Account::open(&folder, Arc::new(SystemStore)));
         *account = Some(opened.await.map_err(|_| Failure::new("storage_failed"))??);
     }
@@ -39,7 +49,7 @@ async fn opened<'a>(app: &AppHandle, account: &'a mut Option<Account>) -> Result
 
 #[tauri::command]
 pub async fn session(app: AppHandle, state: State<'_, App>) -> Result<Session> {
-    let mut account = state.0.lock().await;
+    let mut account = state.account.lock().await;
     Ok(opened(&app, &mut account).await?.session().await)
 }
 
@@ -53,20 +63,20 @@ pub async fn join(
     password: String,
 ) -> Result<Session> {
     let password = Zeroizing::new(password);
-    let mut account = state.0.lock().await;
+    let mut account = state.account.lock().await;
     opened(&app, &mut account).await?.join(&hub, &invite_code, &nickname, password).await
 }
 
 #[tauri::command]
 pub async fn unlock(app: AppHandle, state: State<'_, App>, password: String) -> Result<Session> {
     let password = Zeroizing::new(password);
-    let mut account = state.0.lock().await;
+    let mut account = state.account.lock().await;
     opened(&app, &mut account).await?.unlock(password).await
 }
 
 async fn get(app: &AppHandle, state: &App, target: &str) -> Result<Value> {
     // The lock is released before the request, so that slow answers don't block others.
-    let connection = opened(app, &mut *state.0.lock().await).await?.connection()?;
+    let connection = opened(app, &mut *state.account.lock().await).await?.connection()?;
     connection.get(target).await
 }
 
@@ -105,6 +115,45 @@ pub async fn get_game(app: AppHandle, state: State<'_, App>, game_id: String) ->
 #[tauri::command]
 pub async fn get_release(app: AppHandle, state: State<'_, App>, release_id: String) -> Result<Value> {
     get(&app, &state, &format!("/api/v1/releases/{}", segment(&release_id)?)).await
+}
+
+#[derive(Serialize)]
+pub struct GamesHere {
+    platform: Platform,
+    installed: Vec<InstalledGame>,
+}
+
+#[tauri::command]
+pub async fn games(app: AppHandle, state: State<'_, App>) -> Result<GamesHere> {
+    Ok(GamesHere { platform: PLATFORM, installed: opened_games(&app, &state).await?.installed() })
+}
+
+#[tauri::command]
+pub async fn install(
+    app: AppHandle,
+    state: State<'_, App>,
+    game_id: String,
+    release_id: String,
+    on_progress: Channel<u64>,
+) -> Result<InstalledGame> {
+    let connection = opened(&app, &mut *state.account.lock().await).await?.connection()?;
+    let games = opened_games(&app, &state).await?;
+    // A closed window no longer listens, which is fine.
+    let progress = move |received| drop(on_progress.send(received));
+    games.install(&connection, segment(&game_id)?, segment(&release_id)?, progress).await
+}
+
+#[tauri::command]
+pub async fn play(app: AppHandle, state: State<'_, App>, game_id: String) -> Result<()> {
+    let games = opened_games(&app, &state).await?.clone();
+    blocking(move || games.play(&game_id)).await
+}
+
+/// Tells whether files that did not come with the game were kept.
+#[tauri::command]
+pub async fn uninstall(app: AppHandle, state: State<'_, App>, game_id: String) -> Result<bool> {
+    let games = opened_games(&app, &state).await?.clone();
+    blocking(move || games.uninstall(&game_id)).await
 }
 
 /// IDs become part of an address, so they must not contain anything with a meaning there.

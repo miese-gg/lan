@@ -63,6 +63,7 @@ export function sampleInstaller(fails: boolean, tick = 120): Installer {
       }
     },
     play: async () => {},
+    uninstall: async () => false,
   };
 }
 

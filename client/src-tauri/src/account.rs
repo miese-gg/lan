@@ -202,15 +202,30 @@ impl Connection {
     pub async fn get(&self, target: &str) -> Result<Value, Failure> {
         self.client.get(&self.address, &self.key, target).await
     }
+
+    #[cfg(test)]
+    pub async fn send_raw(&self, method: reqwest::Method, target: &str, body: Vec<u8>, offset: Option<u64>) -> (u16, Value) {
+        self.client.send_raw(&self.address, &self.key, method, target, body, offset).await
+    }
+
+    #[cfg(test)]
+    pub fn key(&self) -> &Key {
+        &self.key
+    }
+
+    /// Reads a part of a file.
+    pub async fn get_range(&self, target: &str, start: u64, length: u64) -> Result<Vec<u8>, Failure> {
+        self.client.get_range(&self.address, &self.key, target, start, length).await
+    }
 }
 
 /// Runs slow calculations without stopping the rest of the app.
-async fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+pub async fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
     tauri::async_runtime::spawn_blocking(work).await.expect("the calculation does not panic")
 }
 
 /// Replaces a file completely or not at all. Only the user may read it.
-fn write_private(path: &Path, content: &[u8]) -> io::Result<()> {
+pub fn write_private(path: &Path, content: &[u8]) -> io::Result<()> {
     let folder = path.parent().expect("the path has a folder");
     fs::create_dir_all(folder)?;
     let temporary = path.with_extension("tmp");
@@ -226,7 +241,7 @@ fn write_private(path: &Path, content: &[u8]) -> io::Result<()> {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use std::collections::HashMap;
     use std::sync::Mutex;
 
@@ -234,7 +249,7 @@ mod tests {
 
     /// A password store in memory. A clone shares the content, like a restarted app does.
     #[derive(Clone, Default)]
-    struct Memory(Arc<Mutex<HashMap<String, String>>>);
+    pub struct Memory(Arc<Mutex<HashMap<String, String>>>);
 
     impl SecretStore for Memory {
         fn save(&self, name: &str, secret: &str) -> bool {
@@ -258,10 +273,10 @@ mod tests {
         }
     }
 
-    struct Folder(PathBuf);
+    pub struct Folder(pub PathBuf);
 
     impl Folder {
-        fn new() -> Self {
+        pub fn new() -> Self {
             Self(std::env::temp_dir().join(format!("miese-test-{}", crate::keys::hex(&crate::keys::random::<8>()))))
         }
     }
@@ -272,11 +287,11 @@ mod tests {
         }
     }
 
-    fn password(text: &str) -> Zeroizing<String> {
+    pub fn password(text: &str) -> Zeroizing<String> {
         Zeroizing::new(text.to_owned())
     }
 
-    fn run<T>(work: impl Future<Output = T>) -> T {
+    pub fn run<T>(work: impl Future<Output = T>) -> T {
         tauri::async_runtime::block_on(work)
     }
 

@@ -15,8 +15,9 @@
 
   /** The one thing worth knowing about a game besides its button. */
   const note = $derived.by((): { tone: "quiet" | "info" | "wrong"; text: string } => {
-    if (library.transferFor(gameId)?.state === "failed") {
-      return { tone: "wrong", text: `The download failed.${installed ? ` Version ${installed.version} still works.` : ""}` };
+    const transfer = library.transferFor(gameId);
+    if (transfer?.state === "failed") {
+      return { tone: "wrong", text: `${transfer.problem}${installed ? ` Version ${installed.version} still works.` : ""}` };
     }
     if (!game) return { tone: "quiet", text: installed?.version ?? "" };
     const target = targetFor(game, library.platform);

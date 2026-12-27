@@ -3,7 +3,7 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use base64::prelude::{BASE64_STANDARD, Engine};
-use reqwest::{Method, Url};
+use reqwest::{Method, RequestBuilder, StatusCode, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -118,6 +118,53 @@ impl Client {
         self.send(address, key, Method::GET, target, None).await.map_err(|(_, failure)| failure)
     }
 
+    /// Reads a part of a file. The caller must compare its content with a signed hash.
+    pub async fn get_range(&self, address: &Address, key: &Key, target: &str, start: u64, length: u64) -> Result<Vec<u8>, Failure> {
+        let request = self
+            .signed(address, key, Method::GET, target, None)
+            .header("Range", format!("bytes={start}-{}", start + length - 1))
+            .timeout(Duration::from_secs(300));
+        let response = request.send().await.map_err(offline)?;
+        let status = response.status();
+        if status != StatusCode::PARTIAL_CONTENT {
+            let answer: Value = response.json().await.unwrap_or_default();
+            return Err(Failure::new(answer["error"].as_str().unwrap_or(Failure::NOT_A_HUB)));
+        }
+        // A longer answer than requested would only waste memory.
+        if response.content_length() != Some(length) {
+            return Err(Failure::new(Failure::NOT_A_HUB));
+        }
+        Ok(response.bytes().await.map_err(offline)?.into())
+    }
+
+    /// Prepares a request with its signature. A body must be added unchanged.
+    fn signed(&self, address: &Address, key: &Key, method: Method, target: &str, body: Option<&[u8]>) -> RequestBuilder {
+        // The URL that is sent and the one that is signed must be spelled the same.
+        let url = Url::parse(&format!("{}{target}", address.entered)).expect("the parts are checked");
+        let signed_url = format!("{}{}", address.public_url, &url[url::Position::BeforePath..url::Position::AfterQuery]);
+        let authorization = authorize(key, method.as_str(), &signed_url, body, now());
+        self.0.request(method, url).header("Authorization", authorization)
+    }
+
+    /// Sends any request, so that tests can publish games.
+    #[cfg(test)]
+    pub async fn send_raw(
+        &self,
+        address: &Address,
+        key: &Key,
+        method: Method,
+        target: &str,
+        body: Vec<u8>,
+        offset: Option<u64>,
+    ) -> (u16, Value) {
+        let mut request = self.signed(address, key, method, target, Some(&body)).header("Content-Length", body.len());
+        if let Some(offset) = offset {
+            request = request.header("Upload-Offset", offset);
+        }
+        let response = request.body(body).send().await.unwrap();
+        (response.status().as_u16(), response.json().await.unwrap())
+    }
+
     async fn send(
         &self,
         address: &Address,
@@ -126,12 +173,8 @@ impl Client {
         target: &str,
         body: Option<&Value>,
     ) -> Result<Value, (Option<u16>, Failure)> {
-        // The URL that is sent and the one that is signed must be spelled the same.
-        let url = Url::parse(&format!("{}{target}", address.entered)).expect("the parts are checked");
-        let signed_url = format!("{}{}", address.public_url, &url[url::Position::BeforePath..url::Position::AfterQuery]);
         let body = body.map(|value| serde_json::to_vec(value).expect("the body is plain data"));
-        let authorization = authorize(key, method.as_str(), &signed_url, body.as_deref(), now());
-        let mut request = self.0.request(method, url).header("Authorization", authorization);
+        let mut request = self.signed(address, key, method, target, body.as_deref());
         if let Some(body) = body {
             request = request.header("Content-Type", "application/json").body(body);
         }

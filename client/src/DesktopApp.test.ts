@@ -14,6 +14,8 @@ function start(session: SessionState, changes: Partial<Desktop> = {}) {
     session: async () => session,
     join: vi.fn(async () => ready),
     unlock: vi.fn(async () => ready),
+    games: async () => ({ platform: { os: "linux", arch: "x86_64" }, installed: [] }),
+    installer: { install: async (_game, size, onprogress) => onprogress(size), play: async () => {}, uninstall: async () => true },
     hub: () => sampleHub(sampleGames, sampleReleases),
     ...changes,
   };
@@ -37,8 +39,6 @@ test("joins a hub and shows its games without sample data", async () => {
   expect(await screen.findByRole("heading", { level: 3, name: "OpenArena" })).toBeTruthy();
   expect(backend.join).toHaveBeenCalledWith({ hub: "lanbox.local:8080", inviteCode: "7K2Q-9FXM-3BCD", nickname: "Flo", password: "correct horse" });
   expect(screen.queryByLabelText("Sample data")).toBeNull();
-  // Installing is not possible yet, so nothing may offer it.
-  expect(screen.queryByRole("button", { name: /Install/ })).toBeNull();
 });
 
 test("checks the password before sending anything", async () => {
@@ -87,4 +87,30 @@ test("a damaged account is explained and never replaced by the join form", async
   expect(screen.queryByLabelText("Invite code or link")).toBeNull();
   await press("Try again");
   expect(await screen.findByRole("heading", { level: 1, name: "Library" })).toBeTruthy();
+});
+
+test("installs, plays, and removes a game", async () => {
+  start(ready);
+  await fireEvent.click(await screen.findByRole("button", { name: /^Install OpenArena/ }));
+  await fireEvent.click(await screen.findByRole("button", { name: /^Play OpenArena/ }));
+  expect(await screen.findByText("OpenArena is starting.")).toBeTruthy();
+  await press("OpenArena");
+  await press("Remove from this computer");
+  await press("Remove");
+  expect(await screen.findByText(/OpenArena was removed\. Your own files/)).toBeTruthy();
+  expect(await screen.findByRole("button", { name: /^Install OpenArena/ })).toBeTruthy();
+});
+
+test("explains why a release was not installed or a game did not start", async () => {
+  const installer: Desktop["installer"] = {
+    install: () => Promise.reject(new HubError("invalid_release")),
+    play: () => Promise.reject(new HubError("game_not_started")),
+    uninstall: async () => false,
+  };
+  const installed = [{ gameId: "openarena", title: "OpenArena", version: "0.8.8-miese", versionSeq: 2 }];
+  start(ready, { installer, games: async () => ({ platform: { os: "linux", arch: "x86_64" }, installed }) });
+  await fireEvent.click(await screen.findByRole("button", { name: /^Install SuperTuxKart/ }));
+  expect(await screen.findByText(/doesn't match its author's signature/)).toBeTruthy();
+  await fireEvent.click(screen.getByRole("button", { name: /^Play OpenArena/ }));
+  expect(await screen.findByText(/couldn't be started/)).toBeTruthy();
 });

@@ -41,6 +41,24 @@ export function describeError(error: unknown): string {
       return "The app couldn't read or save your account on this computer. Check the free disk space and folder permissions.";
     case "authentication_required":
       return "The hub doesn't accept your account. Perhaps your key was replaced, or the hub was set up again.";
+    case "disk_full":
+      return "There is not enough free disk space.";
+    case "damaged_download":
+      return "The download arrived damaged several times. Try again.";
+    case "invalid_release":
+      return "This release doesn't match its author's signature or file list, so it was not installed. Tell the author.";
+    case "author_key_changed":
+      return "The author's key is different from before, so this release was not installed. Ask the author or an admin.";
+    case "release_withdrawn":
+      return "This version has just been withdrawn.";
+    case "unsupported_system":
+      return "This version is not available for your system.";
+    case "game_busy":
+      return "The game is running or being changed. Close it first, then try again.";
+    case "not_installed":
+      return "The game is not installed.";
+    case "game_not_started":
+      return "The game couldn't be started. Its program is missing or doesn't run on this system.";
     case "game_not_found":
       return "This game doesn't exist on the hub.";
     case "rate_limited":
