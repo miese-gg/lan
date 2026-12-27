@@ -2,7 +2,8 @@
 
 This document supplements `GET /api/v1/artifacts/{sha256}` in `openapi/hub-v1.yaml`. Downloads
 are read-only and require an active member key through strict NIP-98. Public installer/feed
-routes are separate contracts.
+routes are separate contracts. Downloads from other players are defined in
+[lan-sharing.md](./lan-sharing.md).
 
 ## Immutable representation
 

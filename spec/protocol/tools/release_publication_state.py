@@ -125,7 +125,7 @@ def prevalidate_publish(state: dict[str, Any], operation: dict[str, Any]) -> dic
         stored = state["artifacts"].get(artifact["sha256"])
         if stored is None:
             return rejection(422, "release_artifacts_missing", "artifacts_missing")
-        if stored["size"] != artifact["size"]:
+        if stored["size"] != artifact["size"] or stored["piece_sha256"] != artifact["piece_sha256"]:
             return rejection(422, "release_artifacts_mismatch", "artifacts_mismatch")
     return {"game": game, "manifest": manifest, "request": operation["request"]}
 

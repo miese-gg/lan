@@ -56,6 +56,7 @@ uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
+uv run python tools/validate_lan_sharing.py
 ```
 
 See [`protocol/README.md`](./protocol/README.md) and

@@ -91,6 +91,19 @@ the installation root by the relative-path schema.
 For archive formats (`zip` and `tar.gz`), the artifact size/hash describe the archive and MUST
 NOT be compared with individual extracted-file sizes/hashes.
 
+## Piece hashes
+
+`piece_sha256` lists the SHA-256 of each consecutive piece of the artifact, in order. Every piece is
+4194304 bytes (4 MiB) except the last, which holds the remaining bytes.
+
+- The list must contain exactly `ceil(size / 4194304)` hashes.
+  - Failure: `piece_count_mismatch`
+- With a single piece, its hash must equal the artifact `sha256`.
+  - Failure: `piece_hash_mismatch`
+
+Whether the hashes match the actual bytes is checked at
+[publication](../distribution/release-publication.md) and during download.
+
 ## Archive contents and resource limits
 
 Semantic manifest validation does not inspect archive bytes and does not prove that the signed

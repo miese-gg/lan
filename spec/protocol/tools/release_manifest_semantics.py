@@ -9,6 +9,7 @@ from __future__ import annotations
 import unicodedata
 from typing import Any
 
+PIECE_SIZE = 4194304
 FORBIDDEN_CHARACTERS = '<>:"|?*'
 RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} | {
     device + digit for device in ("COM", "LPT") for digit in "123456789¹²³"
@@ -97,5 +98,11 @@ def validate_manifest(manifest: dict[str, Any]) -> list[str]:
                     reject("raw_size_mismatch")
                 if artifact["sha256"] != raw_file["sha256"]:
                     reject("raw_hash_mismatch")
+
+        pieces = artifact["piece_sha256"]
+        if len(pieces) != (artifact["size"] + PIECE_SIZE - 1) // PIECE_SIZE:
+            reject("piece_count_mismatch")
+        elif len(pieces) == 1 and pieces[0] != artifact["sha256"]:
+            reject("piece_hash_mismatch")
 
     return errors

@@ -37,7 +37,7 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | File | Coverage |
 |---|---|
 | `release-manifest-v1.json` | JSON Schema structure, required fields, encodings, path constraints, integer limits, reserved client ID, and detached-signature exclusion |
-| `release-manifest-semantics-v1.json` | Unique targets/paths, portable path collisions, portable file names, file/directory conflicts, launch and working-directory consistency, and raw-artifact invariants |
+| `release-manifest-semantics-v1.json` | Unique targets/paths, portable path collisions, portable file names, file/directory conflicts, launch and working-directory consistency, piece hashes, and raw-artifact invariants |
 | `release-manifest-signing-v1.json` | RFC 8785 canonical bytes, domain-separated digests, BIP-340 verification, tampering, and encoding failures |
 | `nip98-v1.json` | Full authorization headers, NIP-01 IDs/signatures, request binding, time windows, endpoint key policy, and replay |
 | `registration-v1.json` | Invite-registration request structure, NIP-49/Unicode examples, sensitive encodings, and invalid fields |
@@ -50,6 +50,7 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `artifact-uploads-v1.json` | Upload declaration structure, hashes, sizes, filenames, MIME types, and invalid fields |
 | `artifact-upload-state-v1.json` | Durable offsets, real content hashes, retries, races, expiry, hash mismatch, deduplication, commit failures, and deletion of unused artifacts |
 | `artifact-download-state-v1.json` | Full/ranged downloads, suffixes, clamping, malformed/multiple/unsatisfiable ranges, ETags, and Content-Range |
+| `lan-sharing-v1.json` | Private addresses, registrations, expiry, peer lists, and grants with real HMACs |
 | `game-v1.json` | Game-creation request structure, IDs, titles, tags, and invalid fields |
 | `game-state-v1.json` | Ownership, permanent ID claims, retries, races, commit failure, lookup, filtering, and pagination |
 | `release-publication-v1.json` | Canonical manifest/signature wrapper structure, encodings, and invalid fields |
@@ -82,6 +83,7 @@ uv run python tools/generate_game_vectors.py
 uv run python tools/generate_game_state_vectors.py
 uv run python tools/generate_release_publication_vectors.py
 uv run python tools/generate_release_publication_state_vectors.py
+uv run python tools/generate_lan_sharing_vectors.py
 uv run python tools/validate_release_manifest_vectors.py
 uv run python tools/validate_nip98_vectors.py
 uv run python tools/validate_registration_vectors.py
@@ -98,4 +100,5 @@ uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
+uv run python tools/validate_lan_sharing.py
 ```

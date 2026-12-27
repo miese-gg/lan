@@ -68,6 +68,7 @@ def assert_final(case: dict[str, Any], state: dict[str, Any]) -> None:
         for artifact in manifest["artifacts"]:
             stored = state["artifacts"].get(artifact["sha256"])
             assert stored is not None and stored["size"] == artifact["size"], case["name"]
+            assert stored["piece_sha256"] == artifact["piece_sha256"], case["name"]
         game = state["games"][release["game_id"]]
         releases_for_game = [item for item in state["releases"].values() if item["game_id"] == release["game_id"]]
         assert game["current_seq"] == max(item["version_seq"] for item in releases_for_game), case["name"]

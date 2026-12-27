@@ -62,7 +62,7 @@ def final(
         "versions": versions or [],
         "artifact_links": links,
         "notifications": notifications,
-        "artifact_count": 1,
+        "artifact_count": 2,
     }
 
 
@@ -107,12 +107,18 @@ def main() -> None:
     missing = copy.deepcopy(base)
     missing["artifacts"][0]["format"] = "zip"
     missing["artifacts"][0]["sha256"] = "cc" * 32
+    missing["artifacts"][0]["piece_sha256"] = ["cc" * 32]
     missing["artifacts"][0]["files"][0]["sha256"] = "cc" * 32
     missing = signed_manifest(missing, {})
     size_mismatch = copy.deepcopy(base)
     size_mismatch["artifacts"][0]["format"] = "zip"
     size_mismatch["artifacts"][0]["size"] = 999
     size_mismatch = signed_manifest(size_mismatch, {})
+    two_pieces = copy.deepcopy(base)
+    two_pieces["artifacts"][0].update(format="zip", size=5000000, sha256="dd" * 32, piece_sha256=["ee" * 32, "ff" * 32])
+    wrong_piece = copy.deepcopy(two_pieces)
+    wrong_piece["artifacts"][0]["piece_sha256"][1] = "ab" * 32
+    two_pieces, wrong_piece = signed_manifest(two_pieces, {}), signed_manifest(wrong_piece, {})
     yanked = signed_manifest(base, {"game_id": "yanked-game"})
     missing_game = signed_manifest(base, {"game_id": "missing-game"})
 
@@ -127,7 +133,8 @@ def main() -> None:
             "yanked-game": {"owner_user_id": "user_flo_1234", "current_seq": 4, "yanked": True},
         },
         "artifacts": {
-            "aa" * 32: {"size": 1000},
+            "aa" * 32: {"size": 1000, "piece_sha256": ["aa" * 32]},
+            "dd" * 32: {"size": 5000000, "piece_sha256": ["ee" * 32, "ff" * 32]},
         },
         "releases": {},
         "notifications": 0,
@@ -153,6 +160,8 @@ def main() -> None:
         case("invalid-signature", [publish(invalid_signature)], [expected(422, "invalid_signature")], unchanged),
         case("invalid-missing-artifact", [publish(missing)], [expected(422, "artifacts_missing")], unchanged),
         case("invalid-artifact-size-mismatch", [publish(size_mismatch)], [expected(422, "artifacts_mismatch")], unchanged),
+        case("valid-several-pieces", [publish(two_pieces)], [expected(201, "ok", release_id="release-1", version_seq=1, release_count=1)], final(count=1, seq=1, ids=["release-1"], versions=["lan-2026.3"], links=1, notifications=1)),
+        case("invalid-artifact-piece-mismatch", [publish(wrong_piece)], [expected(422, "artifacts_mismatch")], unchanged),
         case("invalid-missing-game", [publish(missing_game, path_game_id="missing-game")], [expected(404, "game_not_found")], unchanged),
         case("invalid-yanked-game", [publish(yanked, path_game_id="yanked-game")], [expected(409, "game_yanked")], unchanged),
         case(

@@ -1,0 +1,755 @@
+{
+  "vector_version": 1,
+  "description": "LAN-sharing requests, registrations, peer lists, and grants with real HMACs. All secrets are synthetic.",
+  "requests": [
+    {
+      "name": "valid-class-c-address",
+      "valid": true,
+      "request": {
+        "address": "192.168.1.23",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "valid-class-a-address",
+      "valid": true,
+      "request": {
+        "address": "10.0.0.5",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "valid-class-b-address",
+      "valid": true,
+      "request": {
+        "address": "172.31.255.1",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "valid-stop-sharing",
+      "valid": true,
+      "request": {
+        "address": "192.168.1.23",
+        "port": 47800,
+        "artifacts": []
+      }
+    },
+    {
+      "name": "invalid-public-address",
+      "valid": false,
+      "request": {
+        "address": "8.8.8.8",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "invalid-loopback-address",
+      "valid": false,
+      "request": {
+        "address": "127.0.0.1",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "invalid-outside-class-b",
+      "valid": false,
+      "request": {
+        "address": "172.32.0.1",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "invalid-octet",
+      "valid": false,
+      "request": {
+        "address": "192.168.1.256",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "invalid-hostname",
+      "valid": false,
+      "request": {
+        "address": "lanbox.local",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "invalid-low-port",
+      "valid": false,
+      "request": {
+        "address": "192.168.1.23",
+        "port": 80,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "invalid-high-port",
+      "valid": false,
+      "request": {
+        "address": "192.168.1.23",
+        "port": 65536,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "invalid-artifact-hash",
+      "valid": false,
+      "request": {
+        "address": "192.168.1.23",
+        "port": 47800,
+        "artifacts": [
+          "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        ]
+      }
+    },
+    {
+      "name": "invalid-duplicate-artifact",
+      "valid": false,
+      "request": {
+        "address": "192.168.1.23",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      }
+    },
+    {
+      "name": "invalid-extra-field",
+      "valid": false,
+      "request": {
+        "address": "192.168.1.23",
+        "port": 47800,
+        "artifacts": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "path": "/home"
+      }
+    }
+  ],
+  "fixtures": {
+    "artifacts": {
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+        "released": true
+      },
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+        "released": true
+      },
+      "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+        "released": false
+      }
+    },
+    "peers": {}
+  },
+  "cases": [
+    {
+      "name": "register-and-list",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        },
+        {
+          "action": "list",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peers": [
+            {
+              "address": "192.168.1.23",
+              "port": 47800,
+              "grant": "1800000600.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "same-device-id-different-users",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        },
+        {
+          "action": "register",
+          "user_id": "user_anni_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "request": {
+            "address": "192.168.1.42",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        },
+        {
+          "action": "list",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peer_secret": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peers": [
+            {
+              "address": "192.168.1.23",
+              "port": 47800,
+              "grant": "1800000600.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230"
+            },
+            {
+              "address": "192.168.1.42",
+              "port": 47800,
+              "grant": "1800000600.2159801b2f468fef08454ccc276122d1b69459151ae874a8052c4a76c49b7ec7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "renewal-keeps-secret-and-replaces-details",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        },
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000030,
+          "new_secret": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47801,
+            "artifacts": [
+              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ]
+          }
+        },
+        {
+          "action": "list",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "now": 1800000030
+        },
+        {
+          "action": "list",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "now": 1800000030
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000330
+        },
+        {
+          "status": 200,
+          "peers": []
+        },
+        {
+          "status": 200,
+          "peers": [
+            {
+              "address": "192.168.1.23",
+              "port": 47801,
+              "grant": "1800000630.f5f5c0941da75bde4486810d251c9214e37e5bf6ba8672cbd0f0d7bd657d717e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "registration-listed-just-before-expiry",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        },
+        {
+          "action": "list",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "now": 1800000299
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peers": [
+            {
+              "address": "192.168.1.23",
+              "port": 47800,
+              "grant": "1800000899.7688c83a191c16c38fd6c1b9d8b4f78d5770c9cdf00f26595bcc1b1743a539d4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "registration-hidden-at-expiry",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        },
+        {
+          "action": "list",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "now": 1800000300
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peers": []
+        }
+      ]
+    },
+    {
+      "name": "expired-registration-gets-new-secret",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        },
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000300,
+          "new_secret": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peer_secret": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+          "expires_at": 1800000600
+        }
+      ]
+    },
+    {
+      "name": "empty-list-stops-sharing",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            ]
+          }
+        },
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": []
+          }
+        },
+        {
+          "action": "list",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peers": []
+        }
+      ]
+    },
+    {
+      "name": "artifact-without-active-release-hidden",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ]
+          }
+        },
+        {
+          "action": "list",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 200,
+          "peers": []
+        }
+      ]
+    },
+    {
+      "name": "unknown-artifact",
+      "operations": [
+        {
+          "action": "register",
+          "user_id": "user_flo_1234",
+          "device_id": "device_shared_id",
+          "now": 1800000000,
+          "new_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "request": {
+            "address": "192.168.1.23",
+            "port": 47800,
+            "artifacts": [
+              "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            ]
+          }
+        },
+        {
+          "action": "list",
+          "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "expires_at": 1800000300
+        },
+        {
+          "status": 404,
+          "error": "artifact_not_found"
+        }
+      ]
+    },
+    {
+      "name": "grant-valid",
+      "operations": [
+        {
+          "action": "check_grant",
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "offered": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "grant": "1800000600.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "grant-valid-within-clock-tolerance",
+      "operations": [
+        {
+          "action": "check_grant",
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "offered": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "grant": "1800000600.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230",
+          "now": 1800000659
+        }
+      ],
+      "expected": [
+        {
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "grant-expired",
+      "operations": [
+        {
+          "action": "check_grant",
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "offered": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "grant": "1800000600.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230",
+          "now": 1800000660
+        }
+      ],
+      "expected": [
+        {
+          "status": 401
+        }
+      ]
+    },
+    {
+      "name": "grant-for-other-artifact",
+      "operations": [
+        {
+          "action": "check_grant",
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "offered": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "grant": "1800000600.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 401
+        }
+      ]
+    },
+    {
+      "name": "grant-for-other-peer",
+      "operations": [
+        {
+          "action": "check_grant",
+          "peer_secret": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI",
+          "offered": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "grant": "1800000600.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 401
+        }
+      ]
+    },
+    {
+      "name": "grant-with-extended-expiry",
+      "operations": [
+        {
+          "action": "check_grant",
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "offered": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "grant": "1800001200.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 401
+        }
+      ]
+    },
+    {
+      "name": "grant-with-wrong-mac",
+      "operations": [
+        {
+          "action": "check_grant",
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "offered": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "grant": "1800000600.0000000000000000000000000000000000000000000000000000000000000000",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 401
+        }
+      ]
+    },
+    {
+      "name": "grant-for-artifact-no-longer-offered",
+      "operations": [
+        {
+          "action": "check_grant",
+          "peer_secret": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "offered": [
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "grant": "1800000600.1c7b2cc73470a7c90a5b193c01e741a6ece853954e3c4ccaefa65e4b5c6f8230",
+          "now": 1800000000
+        }
+      ],
+      "expected": [
+        {
+          "status": 404
+        }
+      ]
+    }
+  ]
+}

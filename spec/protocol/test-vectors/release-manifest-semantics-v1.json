@@ -23,6 +23,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "bin"},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -52,6 +53,7 @@
             "format": "raw",
             "size": 1000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "quake3", "size": 1000, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "executable": true}
@@ -80,6 +82,7 @@
             "format": "zip",
             "size": 1000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/one", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/one", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
@@ -92,6 +95,7 @@
             "format": "zip",
             "size": 2000,
             "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "piece_sha256": ["cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
             "launch": {"path": "bin/two", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/two", "size": 2000, "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "executable": true}
@@ -120,6 +124,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -149,6 +154,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "Bin/Game.exe", "args": [], "working_dir": "."},
             "files": [
               {"path": "Bin/Game.exe", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -178,6 +184,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "content/Grüße.txt", "args": [], "working_dir": "."},
             "files": [
               {"path": "content/Grüße.txt", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -207,6 +214,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/missing", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
@@ -235,6 +243,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": false}
@@ -263,6 +272,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "config"},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
@@ -291,6 +301,7 @@
             "format": "raw",
             "size": 1000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "quake3", "size": 1000, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "executable": true},
@@ -320,6 +331,7 @@
             "format": "raw",
             "size": 2000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
@@ -348,6 +360,7 @@
             "format": "raw",
             "size": 1000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "other", "args": [], "working_dir": "."},
             "files": [
               {"path": "quake3", "size": 1000, "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "executable": true}
@@ -376,6 +389,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -410,6 +424,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -439,6 +454,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -468,6 +484,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -497,6 +514,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -526,6 +544,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -555,6 +574,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -584,6 +604,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -613,6 +634,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -642,6 +664,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -671,6 +694,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -700,6 +724,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -729,6 +754,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -758,6 +784,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -787,6 +814,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -816,6 +844,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -845,6 +874,7 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
@@ -874,11 +904,195 @@
             "format": "zip",
             "size": 5000,
             "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
             "launch": {"path": "bin/quake3", "args": [], "working_dir": "."},
             "files": [
               {"path": "bin/quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true},
               {"path": "Data", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false},
               {"path": "data/levels/one.map", "size": 200, "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "executable": false}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "valid-one-full-piece",
+      "valid": true,
+      "expected_errors": [],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 4194304,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "valid-one-byte-in-second-piece",
+      "valid": true,
+      "expected_errors": [],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 4194305,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": [
+              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "valid-identical-pieces",
+      "valid": true,
+      "expected_errors": [],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 8388608,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": [
+              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ],
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-too-few-pieces",
+      "valid": false,
+      "expected_errors": ["piece_count_mismatch"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 4194305,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-too-many-pieces",
+      "valid": false,
+      "expected_errors": ["piece_count_mismatch"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 4194304,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": [
+              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-single-piece-hash",
+      "valid": false,
+      "expected_errors": ["piece_hash_mismatch"],
+      "manifest": {
+        "manifest_version": 1,
+        "game_id": "quake-iii",
+        "version": "lan-2026.3",
+        "version_seq": 3,
+        "created_at": "2026-12-22T18:00:00Z",
+        "signer_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "changelog_md": "",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "filename": "quake3.zip",
+            "format": "zip",
+            "size": 5000,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "piece_sha256": ["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],
+            "launch": {"path": "quake3", "args": [], "working_dir": "."},
+            "files": [
+              {"path": "quake3", "size": 1000, "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "executable": true}
             ]
           }
         ]

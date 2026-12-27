@@ -88,6 +88,7 @@ def main() -> None:
                 "format": "raw",
                 "size": 1000,
                 "sha256": "aa" * 32,
+                "piece_sha256": ["aa" * 32],
                 "launch": {"path": "quake3", "args": [], "working_dir": "."},
                 "files": [
                     {
@@ -116,6 +117,7 @@ def main() -> None:
                 "format": "zip",
                 "size": 2048,
                 "sha256": "cc" * 32,
+                "piece_sha256": ["cc" * 32],
                 "launch": {
                     "path": "Miese Pack.app/Contents/MacOS/miese-client",
                     "args": ["--name", "Grüße 😀"],

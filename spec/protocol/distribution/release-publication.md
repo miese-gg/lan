@@ -27,7 +27,9 @@ The request also requires strict NIP-98 with an active key. The NIP-98 pubkey an
 6. Require the path game ID to equal `manifest.game_id`, the game to exist, and the game not to
    be yanked.
 7. Require `version_seq` to be exactly the game's next sequence and `version` to be unique.
-8. Require every referenced artifact to be complete and to match declared hash and size.
+8. Require every referenced artifact to be complete and to match the declared hash, size, and
+   [piece hashes](../validation/release-manifest.md#piece-hashes). The hub calculates piece hashes
+   from the stored bytes.
 9. Commit release, artifact links, latest-sequence update, audit event, and notification in one
    transaction.
 
@@ -85,5 +87,5 @@ uv run python tools/validate_release_publication_state.py
 ```
 
 The stateful suite covers real signatures, non-owner/revoked/mismatched keys, canonicalization,
-schema/semantic failures, artifact existence/size, sequence/version conflicts, idempotent and
+schema/semantic failures, artifact existence/size/piece hashes, sequence/version conflicts, idempotent and
 concurrent publication, commit retry, and immutable lookup.

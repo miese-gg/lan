@@ -99,6 +99,7 @@
         "format",
         "size",
         "sha256",
+        "piece_sha256",
         "launch",
         "files"
       ],
@@ -126,6 +127,14 @@
         },
         "sha256": {
           "$ref": "#/$defs/sha256"
+        },
+        "piece_sha256": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sha256"
+          },
+          "description": "SHA-256 of each consecutive 4 MiB piece of the artifact; the last piece may be shorter"
         },
         "launch": {
           "type": "object",
