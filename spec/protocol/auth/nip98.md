@@ -87,6 +87,9 @@ payload = SHA256(raw_body_bytes)
 
 - A present body requires exactly one `payload` tag, including a present zero-length body.
 - No body forbids a `payload` tag.
+- HTTP libraries send `Content-Length: 0` both for no body and for a zero-length body. A request with that header
+  is therefore accepted without a `payload` tag, or with one that is the hash of zero bytes. A request with
+  neither a length nor a transfer encoding has no body.
 - JSON is hashed as received, without parsing or canonicalizing it.
 - Artifact-upload chunks are hashed as raw bytes and streamed through the digest implementation.
 
