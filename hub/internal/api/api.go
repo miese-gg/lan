@@ -1,0 +1,104 @@
+// Package api serves the hub's HTTP API as defined in the spec repository.
+package api
+
+import (
+	"context"
+	"encoding/json"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/miesegg/hub/internal/config"
+)
+
+// protocolVersions lists the wire versions this hub supports.
+var protocolVersions = []string{"1.0"}
+
+// Store is what the API needs from the database.
+type Store interface {
+	Ready(context.Context) error
+}
+
+type server struct {
+	config  config.Config
+	store   Store
+	version string
+	log     *slog.Logger
+	now     func() time.Time
+}
+
+// New returns the handler for all hub routes.
+func New(cfg config.Config, store Store, version string, log *slog.Logger) http.Handler {
+	return newHandler(&server{config: cfg, store: store, version: version, log: log, now: time.Now})
+}
+
+func newHandler(s *server) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/meta", s.getMeta)
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		s.writeError(w, http.StatusNotFound, "not_found")
+	})
+	return s.logRequests(mux)
+}
+
+type meta struct {
+	HubVersion         string   `json:"hub_version"`
+	ProtocolVersions   []string `json:"protocol_versions"`
+	CanonicalPublicURL string   `json:"canonical_public_url"`
+	ServerTime         string   `json:"server_time"`
+	MumbleURL          string   `json:"mumble_url"`
+}
+
+func (s *server) getMeta(w http.ResponseWriter, r *http.Request) {
+	if err := s.store.Ready(r.Context()); err != nil {
+		s.log.Error("database is not ready", "error", err)
+		s.writeError(w, http.StatusServiceUnavailable, "hub_unavailable")
+		return
+	}
+	s.writeJSON(w, http.StatusOK, meta{
+		HubVersion:         s.version,
+		ProtocolVersions:   protocolVersions,
+		CanonicalPublicURL: s.config.PublicURL,
+		ServerTime:         s.now().UTC().Format(time.RFC3339Nano),
+		MumbleURL:          s.config.MumbleURL,
+	})
+}
+
+func (s *server) writeJSON(w http.ResponseWriter, status int, value any) {
+	header := w.Header()
+	header.Set("Content-Type", "application/json")
+	header.Set("Cache-Control", "no-store")
+	header.Set("X-Content-Type-Options", "nosniff")
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(value); err != nil {
+		s.log.Debug("response not delivered", "error", err)
+	}
+}
+
+func (s *server) writeError(w http.ResponseWriter, status int, code string) {
+	s.writeJSON(w, status, map[string]string{"error": code})
+}
+
+// logRequests records the path but never the query, headers, or body, which can hold secrets.
+func (s *server) logRequests(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		started := time.Now()
+		recorder := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		next.ServeHTTP(recorder, r)
+		s.log.Info("request", "method", r.Method, "path", r.URL.Path, "status", recorder.status,
+			"duration", time.Since(started).Round(time.Microsecond))
+	})
+}
+
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (r *statusRecorder) WriteHeader(status int) {
+	r.status = status
+	r.ResponseWriter.WriteHeader(status)
+}
+
+// Unwrap lets http.ResponseController reach the original writer.
+func (r *statusRecorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
