@@ -191,6 +191,95 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/RecoveryUnavailable"
+  /api/v1/auth/keys/rotate:
+    post:
+      operationId: rotateKey
+      summary: Replace the current key with a new one while the old key is still available
+      description: >-
+        Requires NIP-98 with the old, active key and signatures by both keys over the same
+        digest. Atomically activates the new key, revokes the old key, replaces the backup,
+        and revokes the user's browser sessions and unused login codes. The account, role,
+        and games are unchanged. See auth/key-rotation.md.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RotateKeyRequest"
+            example:
+              new_pubkey: 3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1
+              ncryptsec: ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p
+              old_key_sig: 6b1d4131a34e3bdb91a0498d186fb9dbc26e3fe209f35edb69b518bfb11daa3ae3de8176842b422467168c40458013e72cbbec0763c2d86c2fbe9fe74dff0a49
+              new_key_sig: aa737147c072b422f946d7f3f8c92266181f961d7dea14dcb883d6b1ecafe9ee6ff3e5d5cd10d494565b79b445e03912f477b9355b027fe86fd1c5dc0f2b7982
+      responses:
+        "200":
+          description: New key is active
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthIdentity"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                active_pubkey: 3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1
+                nickname: flo
+                role: member
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "409":
+          $ref: "#/components/responses/KeyRotationConflict"
+        "422":
+          $ref: "#/components/responses/KeyRotationProofInvalid"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/KeyRotationUnavailable"
+  /api/v1/users/{user_id}/keys:
+    get:
+      operationId: getKeyHistory
+      summary: Read a user's current and earlier public keys
+      description: >-
+        Lists all keys oldest first, with verifiable proofs for normal rotations. Clients use
+        it to decide whether to accept a changed author key. See auth/key-rotation.md.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: Complete key history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KeyHistory"
+              example:
+                user_id: user_01J3MIESE7K2Q9F4
+                keys:
+                  - pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                    activated_at: "2026-12-22T18:00:00Z"
+                    revoked_at: "2026-12-24T12:00:00Z"
+                    origin: registration
+                    rotation: null
+                  - pubkey: 3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1
+                    activated_at: "2026-12-24T12:00:00Z"
+                    revoked_at: null
+                    origin: rotation
+                    rotation:
+                      old_key_sig: 6b1d4131a34e3bdb91a0498d186fb9dbc26e3fe209f35edb69b518bfb11daa3ae3de8176842b422467168c40458013e72cbbec0763c2d86c2fbe9fe74dff0a49
+                      new_key_sig: aa737147c072b422f946d7f3f8c92266181f961d7dea14dcb883d6b1ecafe9ee6ff3e5d5cd10d494565b79b445e03912f477b9355b027fe86fd1c5dc0f2b7982
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/UserNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/KeyRotationUnavailable"
   /api/v1/auth/browser-codes:
     post:
       operationId: issueBrowserLoginCode
@@ -1188,6 +1277,14 @@ components:
       schema:
         type: string
       example: http://lanbox.local:8080
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      description: Stable opaque user identifier
+      schema:
+        $ref: "#/components/schemas/UserId"
+      example: user_01J3MIESE7K2Q9F4
     InviteId:
       name: invite_id
       in: path
@@ -1684,6 +1781,30 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: browser_auth_unavailable
+    KeyRotationConflict:
+      description: New key was already used, or the account's key changed meanwhile
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: key_rotation_conflict
+    KeyRotationProofInvalid:
+      description: The old-key or new-key signature is invalid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: key_rotation_proof_invalid
+    KeyRotationUnavailable:
+      description: Key state cannot be read or committed; nothing partial is visible
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: key_rotation_unavailable
     RecoveryRejected:
       description: >-
         Generic recovery rejection. The response never identifies whether the nickname
@@ -1822,6 +1943,85 @@ components:
           $ref: "#/components/schemas/Ncryptsec"
         mumble_secret:
           $ref: "#/components/schemas/MumbleSecret"
+    KeySignature:
+      type: string
+      pattern: '^[0-9a-f]{128}$'
+      description: BIP-340 signature over the key-rotation digest as lowercase hex
+    RotateKeyRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - new_pubkey
+        - ncryptsec
+        - old_key_sig
+        - new_key_sig
+      properties:
+        new_pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        ncryptsec:
+          $ref: "#/components/schemas/Ncryptsec"
+        old_key_sig:
+          $ref: "#/components/schemas/KeySignature"
+        new_key_sig:
+          $ref: "#/components/schemas/KeySignature"
+    KeyHistoryEntry:
+      type: object
+      required:
+        - pubkey
+        - activated_at
+        - revoked_at
+        - origin
+        - rotation
+      properties:
+        pubkey:
+          $ref: "#/components/schemas/Pubkey"
+        activated_at:
+          $ref: "#/components/schemas/UtcTimestamp"
+        revoked_at:
+          oneOf:
+            - $ref: "#/components/schemas/UtcTimestamp"
+            - type: 'null'
+        origin:
+          type: string
+          enum: [registration, rotation, recovery]
+        rotation:
+          oneOf:
+            - type: object
+              required:
+                - old_key_sig
+                - new_key_sig
+              properties:
+                old_key_sig:
+                  $ref: "#/components/schemas/KeySignature"
+                new_key_sig:
+                  $ref: "#/components/schemas/KeySignature"
+            - type: 'null'
+      if:
+        properties:
+          origin:
+            const: rotation
+      then:
+        properties:
+          rotation:
+            type: object
+      else:
+        properties:
+          rotation:
+            type: 'null'
+    KeyHistory:
+      type: object
+      required:
+        - user_id
+        - keys
+      properties:
+        user_id:
+          $ref: "#/components/schemas/UserId"
+        keys:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/KeyHistoryEntry"
+          description: Oldest first; the old key of a rotation is the entry before it
     FetchRecoveryRequest:
       type: object
       additionalProperties: false

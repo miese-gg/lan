@@ -104,6 +104,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/keys/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace the current key with a new one while the old key is still available
+         * @description Requires NIP-98 with the old, active key and signatures by both keys over the same digest. Atomically activates the new key, revokes the old key, replaces the backup, and revokes the user's browser sessions and unused login codes. The account, role, and games are unchanged. See auth/key-rotation.md.
+         */
+        post: operations["rotateKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a user's current and earlier public keys
+         * @description Lists all keys oldest first, with verifiable proofs for normal rotations. Clients use it to decide whether to accept a changed author key. See auth/key-rotation.md.
+         */
+        get: operations["getKeyHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/browser-codes": {
         parameters: {
             query?: never;
@@ -518,6 +558,30 @@ export interface components {
             nickname: components["schemas"]["Nickname"];
             ncryptsec: components["schemas"]["Ncryptsec"];
             mumble_secret: components["schemas"]["MumbleSecret"];
+        };
+        /** @description BIP-340 signature over the key-rotation digest as lowercase hex */
+        KeySignature: string;
+        RotateKeyRequest: {
+            new_pubkey: components["schemas"]["Pubkey"];
+            ncryptsec: components["schemas"]["Ncryptsec"];
+            old_key_sig: components["schemas"]["KeySignature"];
+            new_key_sig: components["schemas"]["KeySignature"];
+        };
+        KeyHistoryEntry: {
+            pubkey: components["schemas"]["Pubkey"];
+            activated_at: components["schemas"]["UtcTimestamp"];
+            revoked_at: components["schemas"]["UtcTimestamp"] | null;
+            /** @enum {string} */
+            origin: "registration" | "rotation" | "recovery";
+            rotation: {
+                old_key_sig: components["schemas"]["KeySignature"];
+                new_key_sig: components["schemas"]["KeySignature"];
+            } | null;
+        };
+        KeyHistory: {
+            user_id: components["schemas"]["UserId"];
+            /** @description Oldest first; the old key of a rotation is the entry before it */
+            keys: components["schemas"]["KeyHistoryEntry"][];
         };
         FetchRecoveryRequest: {
             nickname: components["schemas"]["Nickname"];
@@ -1231,6 +1295,48 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
+        /** @description New key was already used, or the account's key changed meanwhile */
+        KeyRotationConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "key_rotation_conflict"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description The old-key or new-key signature is invalid */
+        KeyRotationProofInvalid: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "key_rotation_proof_invalid"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description Key state cannot be read or committed; nothing partial is visible */
+        KeyRotationUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "key_rotation_unavailable"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
         /** @description Generic recovery rejection. The response never identifies whether the nickname exists, a code was invalid/expired/used/wrong-kind, NIP-98 failed, or a new-key/state conflict occurred. 401 covers rejection; 409 covers conflicts. */
         RecoveryRejected: {
             headers: {
@@ -1299,6 +1405,11 @@ export interface components {
          * @example http://lanbox.local:8080
          */
         Origin: string;
+        /**
+         * @description Stable opaque user identifier
+         * @example user_01J3MIESE7K2Q9F4
+         */
+        UserId: components["schemas"]["UserId"];
         /**
          * @description Opaque invite identifier; not the invite code
          * @example invite_01J3INVITE7K2Q
@@ -1569,6 +1680,107 @@ export interface operations {
             409: components["responses"]["RecoveryRejected"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["RecoveryUnavailable"];
+        };
+    };
+    rotateKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "new_pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+                 *       "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p",
+                 *       "old_key_sig": "6b1d4131a34e3bdb91a0498d186fb9dbc26e3fe209f35edb69b518bfb11daa3ae3de8176842b422467168c40458013e72cbbec0763c2d86c2fbe9fe74dff0a49",
+                 *       "new_key_sig": "aa737147c072b422f946d7f3f8c92266181f961d7dea14dcb883d6b1ecafe9ee6ff3e5d5cd10d494565b79b445e03912f477b9355b027fe86fd1c5dc0f2b7982"
+                 *     }
+                 */
+                "application/json": components["schemas"]["RotateKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description New key is active */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "user_id": "user_01J3MIESE7K2Q9F4",
+                     *       "active_pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+                     *       "nickname": "flo",
+                     *       "role": "member"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["AuthIdentity"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            409: components["responses"]["KeyRotationConflict"];
+            422: components["responses"]["KeyRotationProofInvalid"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["KeyRotationUnavailable"];
+        };
+    };
+    getKeyHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Stable opaque user identifier
+                 * @example user_01J3MIESE7K2Q9F4
+                 */
+                user_id: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Complete key history */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "user_id": "user_01J3MIESE7K2Q9F4",
+                     *       "keys": [
+                     *         {
+                     *           "pubkey": "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+                     *           "activated_at": "2026-12-22T18:00:00Z",
+                     *           "revoked_at": "2026-12-24T12:00:00Z",
+                     *           "origin": "registration",
+                     *           "rotation": null
+                     *         },
+                     *         {
+                     *           "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+                     *           "activated_at": "2026-12-24T12:00:00Z",
+                     *           "revoked_at": null,
+                     *           "origin": "rotation",
+                     *           "rotation": {
+                     *             "old_key_sig": "6b1d4131a34e3bdb91a0498d186fb9dbc26e3fe209f35edb69b518bfb11daa3ae3de8176842b422467168c40458013e72cbbec0763c2d86c2fbe9fe74dff0a49",
+                     *             "new_key_sig": "aa737147c072b422f946d7f3f8c92266181f961d7dea14dcb883d6b1ecafe9ee6ff3e5d5cd10d494565b79b445e03912f477b9355b027fe86fd1c5dc0f2b7982"
+                     *           }
+                     *         }
+                     *       ]
+                     *     }
+                     */
+                    "application/json": components["schemas"]["KeyHistory"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            404: components["responses"]["UserNotFound"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["KeyRotationUnavailable"];
         };
     };
     issueBrowserLoginCode: {
