@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/miesegg/hub/internal/nickname"
+	"github.com/miesegg/hub/internal/nip49"
 	"github.com/miesegg/hub/internal/store"
 )
 
@@ -38,6 +40,30 @@ func TestSharedRequestVectors(t *testing.T) {
 			Valid       bool
 			Request     json.RawMessage
 		}
+	}
+	var rules struct {
+		Nicknames []struct {
+			Name, Nickname string
+			Valid          bool
+		}
+		Backups []struct {
+			Name, Ncryptsec string
+			Valid           bool
+		}
+	}
+	readVectors(t, "registration-v1.json", &rules)
+	for _, test := range rules.Nicknames {
+		if nickname.Valid(test.Nickname) != test.Valid {
+			t.Errorf("nickname %s: want %t", test.Name, test.Valid)
+		}
+	}
+	for _, test := range rules.Backups {
+		if nip49.Valid(test.Ncryptsec) != test.Valid {
+			t.Errorf("backup %s: want %t", test.Name, test.Valid)
+		}
+	}
+	if len(rules.Nicknames) == 0 || len(rules.Backups) == 0 {
+		t.Error("no rules")
 	}
 	readVectors(t, "registration-v1.json", &registration)
 	readVectors(t, "admin-codes-v1.json", &admin)

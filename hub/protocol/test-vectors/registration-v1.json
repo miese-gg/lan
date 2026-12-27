@@ -102,5 +102,179 @@
         "mumble_secret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     }
+  ],
+  "nicknames": [
+    {
+      "name": "one-character",
+      "valid": true,
+      "nickname": "f"
+    },
+    {
+      "name": "longest",
+      "valid": true,
+      "nickname": "ääääääääääääääääääääääääääääääää"
+    },
+    {
+      "name": "other-scripts",
+      "valid": true,
+      "nickname": "ミエ-Жук"
+    },
+    {
+      "name": "simple-emoji",
+      "valid": true,
+      "nickname": "flo😀"
+    },
+    {
+      "name": "combining-accent",
+      "valid": true,
+      "nickname": "flö"
+    },
+    {
+      "name": "empty",
+      "valid": false,
+      "nickname": ""
+    },
+    {
+      "name": "too-long",
+      "valid": false,
+      "nickname": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "name": "space",
+      "valid": false,
+      "nickname": "a b"
+    },
+    {
+      "name": "no-break-space",
+      "valid": false,
+      "nickname": "a b"
+    },
+    {
+      "name": "line-separator",
+      "valid": false,
+      "nickname": "a b"
+    },
+    {
+      "name": "control-character",
+      "valid": false,
+      "nickname": "a\u0000b"
+    },
+    {
+      "name": "zero-width-space",
+      "valid": false,
+      "nickname": "flo​"
+    },
+    {
+      "name": "byte-order-mark",
+      "valid": false,
+      "nickname": "﻿flo"
+    },
+    {
+      "name": "right-to-left-override",
+      "valid": false,
+      "nickname": "‮olf"
+    },
+    {
+      "name": "soft-hyphen",
+      "valid": false,
+      "nickname": "f­lo"
+    },
+    {
+      "name": "hangul-filler",
+      "valid": false,
+      "nickname": "ㅤ"
+    },
+    {
+      "name": "braille-blank",
+      "valid": false,
+      "nickname": "flo⠀"
+    },
+    {
+      "name": "variation-selector",
+      "valid": false,
+      "nickname": "flo️"
+    },
+    {
+      "name": "tag-character",
+      "valid": false,
+      "nickname": "flo󠁡"
+    },
+    {
+      "name": "private-use",
+      "valid": false,
+      "nickname": "flo"
+    },
+    {
+      "name": "at-sign",
+      "valid": false,
+      "nickname": "fl@"
+    },
+    {
+      "name": "slash",
+      "valid": false,
+      "nickname": "f/o"
+    },
+    {
+      "name": "backslash",
+      "valid": false,
+      "nickname": "f\\o"
+    }
+  ],
+  "backups": [
+    {
+      "name": "official",
+      "valid": true,
+      "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4p"
+    },
+    {
+      "name": "highest-cost",
+      "valid": true,
+      "ncryptsec": "ncryptsec1qgt9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wc7f3lc8"
+    },
+    {
+      "name": "excessive-cost",
+      "valid": false,
+      "ncryptsec": "ncryptsec1qgt4947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wc2ya36c"
+    },
+    {
+      "name": "weak-cost",
+      "valid": false,
+      "ncryptsec": "ncryptsec1qg84947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wcwv7c8q"
+    },
+    {
+      "name": "other-version",
+      "valid": false,
+      "ncryptsec": "ncryptsec1qyg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wcczyvzm"
+    },
+    {
+      "name": "highest-security-flag",
+      "valid": true,
+      "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57ls9w8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wcplklg7"
+    },
+    {
+      "name": "unknown-security-flag",
+      "valid": false,
+      "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57ls8w8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wcw4wmj9"
+    },
+    {
+      "name": "too-short",
+      "valid": false,
+      "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8r5hes6"
+    },
+    {
+      "name": "too-long",
+      "valid": false,
+      "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wcqq769lkn"
+    },
+    {
+      "name": "wrong-checksum",
+      "valid": false,
+      "ncryptsec": "ncryptsec1qgg9947rlpvqu76pj5ecreduf9jxhselq2nae2kghhvd5g7dgjtcxfqtd67p9m0w57lspw8gsq6yphnm8623nsl8xn9j4jdzz84zm3frztj3z7s35vpzmqf6ksu8r89qk5z2zxfmu5gv8th8wclt0h4q"
+    },
+    {
+      "name": "uppercase",
+      "valid": false,
+      "ncryptsec": "NCRYPTSEC1QGG9947RLPVQU76PJ5ECREDUF9JXHSELQ2NAE2KGHHVD5G7DGJTCXFQTD67P9M0W57LSPW8GSQ6YPHNM8623NSL8XN9J4JDZZ84ZM3FRZTJ3Z7S35VPZMQF6KSU8R89QK5Z2ZXFMU5GV8TH8WCLT0H4P"
+    }
   ]
 }
