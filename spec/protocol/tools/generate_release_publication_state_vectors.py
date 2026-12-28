@@ -50,6 +50,7 @@ def final(
     *,
     count: int = 0,
     seq: int = 0,
+    client_seq: int = 0,
     ids: list[str] | None = None,
     versions: list[str] | None = None,
     links: int = 0,
@@ -57,7 +58,7 @@ def final(
 ) -> dict[str, Any]:
     return {
         "release_count": count,
-        "game_sequences": {"quake-iii": seq, "other-game": 0, "yanked-game": 4},
+        "game_sequences": {"quake-iii": seq, "other-game": 0, "yanked-game": 4, "@miese-client": client_seq},
         "release_ids": sorted(ids or []),
         "versions": versions or [],
         "artifact_links": links,
@@ -120,17 +121,21 @@ def main() -> None:
     wrong_piece["artifacts"][0]["piece_sha256"][1] = "ab" * 32
     two_pieces, wrong_piece = signed_manifest(two_pieces, {}), signed_manifest(wrong_piece, {})
     yanked = signed_manifest(base, {"game_id": "yanked-game"})
+    client_by_admin = signed_manifest(base, {"game_id": "@miese-client"}, OTHER_SECRET)
+    client_by_member = signed_manifest(base, {"game_id": "@miese-client"})
     missing_game = signed_manifest(base, {"game_id": "missing-game"})
 
     fixtures = {
         "keys": {
-            PUBKEY: {"user_id": "user_flo_1234", "status": "active"},
-            OTHER_PUBKEY: {"user_id": "user_anni_1234", "status": "active"},
+            PUBKEY: {"user_id": "user_flo_1234", "role": "member", "status": "active"},
+            OTHER_PUBKEY: {"user_id": "user_anni_1234", "role": "admin", "status": "active"},
         },
         "games": {
             "quake-iii": {"owner_user_id": "user_flo_1234", "current_seq": 0, "yanked": False},
             "other-game": {"owner_user_id": "user_flo_1234", "current_seq": 0, "yanked": False},
             "yanked-game": {"owner_user_id": "user_flo_1234", "current_seq": 4, "yanked": True},
+            # The owner is no longer an admin, so only the role can decide.
+            "@miese-client": {"owner_user_id": "user_flo_1234", "current_seq": 0, "yanked": False},
         },
         "artifacts": {
             "aa" * 32: {"size": 1000, "piece_sha256": ["aa" * 32]},
@@ -151,6 +156,8 @@ def main() -> None:
         case("invalid-initial-sequence", [publish(wrong_sequence)], [expected(409, "sequence_conflict", expected_version_seq=1)], unchanged),
         case("invalid-path-game-mismatch", [publish(valid, path_game_id="other-game")], [expected(409, "game_mismatch")], unchanged),
         case("invalid-non-owner", [publish(nonowner, auth_pubkey=OTHER_PUBKEY)], [expected(403, "ownership_rejected")], unchanged),
+        case("valid-client-by-admin", [publish(client_by_admin, auth_pubkey=OTHER_PUBKEY, path_game_id="@miese-client")], [expected(201, "ok", release_id="release-1", version_seq=1, release_count=1)], final(count=1, client_seq=1, ids=["release-1"], versions=["lan-2026.3"], links=1, notifications=1)),
+        case("invalid-client-by-member", [publish(client_by_member, path_game_id="@miese-client")], [expected(403, "ownership_rejected")], unchanged),
         case("invalid-nip98-signer-mismatch", [publish(valid, auth_pubkey=OTHER_PUBKEY)], [expected(403, "signer_mismatch")], unchanged),
         case("invalid-revoked-key", [publish(valid, auth_key_status="revoked")], [expected(401, "auth_revoked")], unchanged),
         case("invalid-noncanonical-manifest", [publish(noncanonical)], [expected(422, "noncanonical_manifest")], unchanged),

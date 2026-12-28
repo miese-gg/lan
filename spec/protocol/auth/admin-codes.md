@@ -42,7 +42,7 @@ Loopback or kiosk origin never grants any rights. The kiosk must not offer a way
 ## Host commands
 
 Someone with command-line access to the hub host controls the hub and its database and is trusted.
-Two commands cover the cases where no admin can sign in. They are not available through the API.
+These commands are not available through the API.
 
 - `hub create-admin <nickname>` prints a single-use admin invite. It creates the first admin and
   can be run again later to add another. The nickname is a label for the invite; the user still
@@ -50,6 +50,7 @@ Two commands cover the cases where no admin can sign in. They are not available 
 - `hub recover-admin <nickname>` prints a `replace-key` recovery code for an **existing** account
   whose role is `admin`. Redeeming it keeps the user ID, role, and game ownership. The command
   refuses unknown nicknames and non-admin accounts.
+- `hub kiosk` prints the link to the [kiosk screen](#invites-on-the-kiosk-screen).
 
 Codes from host commands follow the lifetime, storage, and audit rules below. The audit event
 records the host as the actor instead of a user.
@@ -78,6 +79,17 @@ of randomness.
 
 Creation is not idempotent: a repeated request creates another invite. After an unclear failure,
 an admin can find and revoke the extra invite in the list.
+
+### Invites on the kiosk screen
+
+The hub may show one open member invite on a screen at the party, so that people can join without
+an admin.
+
+- The screen opens only with a secret link from the host command `hub kiosk`. A new link replaces
+  the previous one. The link shows the screen and grants nothing else.
+- The hub creates the invite itself, with the host as the actor. It shows another one as soon as the
+  invite is used, revoked, or valid for less than an hour.
+- Invites created by admins never appear there.
 
 ### Listing invites
 

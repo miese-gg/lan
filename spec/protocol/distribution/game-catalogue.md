@@ -18,7 +18,7 @@ Any registered user, member or admin, may create a game by sending `game_id`, `t
 - Ownership belongs to the user, not the key, so it survives key rotation and recovery.
 - A `game_id` is claimed permanently. Yanking a game does not release it, because old signed
   manifests still name it.
-- `@miese-client` is reserved and cannot be created here. The hub provisions that game itself.
+- `@miese-client` is reserved and cannot be created here. See [The client itself](#the-client-itself).
 - Titles are not unique. Clients show the owner and `game_id` so that similar titles can be told
   apart.
 - `tags` is a set. The hub stores and returns it sorted ascending by ASCII bytes.
@@ -79,6 +79,24 @@ clients fetch the release and verify its manifest, signature, and signer against
   NOT present it as the game's version or ask the publisher to choose it.
 
 Release order comes only from `version_seq`, never from comparing `version` strings.
+
+## The client itself
+
+The client is distributed as the game `@miese-client`. The hub creates this entry together with the first
+admin account, without an audit entry, and names that admin as its owner.
+
+- Only current admins may [publish](./release-publication.md) to it, whoever the owner is.
+- It cannot be edited or withdrawn as a whole, and it is never listed. Single releases can be withdrawn.
+- A release contains the client for Windows, Linux, or both, for `x86_64`.
+
+People without an account need the client first. The hub therefore also offers the current release, chosen as
+described in [release-control.md](./release-control.md), without sign-in:
+
+- `GET /download/windows` and `GET /download/linux` return the archive of the release with its original bytes and
+  a readable file name. They support `HEAD` and single ranges.
+- If there is none for that system, the hub answers `404`.
+
+This is the only game file that can be loaded without an account.
 
 ## Listing
 

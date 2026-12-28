@@ -16,6 +16,7 @@ from release_manifest_semantics import validate_manifest as semantic_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = b"miese.gg/release-manifest/v1"
+CLIENT_GAME_ID = "@miese-client"
 SCHEMA = json.loads((ROOT / "schemas" / "release-manifest-v1.schema.json").read_text())
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
 
@@ -102,7 +103,8 @@ def prevalidate_publish(state: dict[str, Any], operation: dict[str, Any]) -> dic
         return rejection(404, "game_not_found", "game_not_found")
     if manifest["game_id"] != path_game_id:
         return rejection(409, "release_game_mismatch", "game_mismatch")
-    if key["user_id"] != game["owner_user_id"]:
+    allowed = key["role"] == "admin" if path_game_id == CLIENT_GAME_ID else key["user_id"] == game["owner_user_id"]
+    if not allowed:
         return rejection(403, "release_ownership_rejected", "ownership_rejected")
     if game["yanked"]:
         return rejection(409, "release_state_rejected", "game_yanked")

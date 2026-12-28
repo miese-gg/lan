@@ -15,7 +15,9 @@ A nested manifest object is not accepted. The wrapper carries JSON text so the h
 exact canonical bytes instead of guessing how a client originally serialized an object.
 
 The request also requires strict NIP-98 with an active key. The NIP-98 pubkey and the manifest
-`signer_pubkey` must match, and that key must belong to the game's current owner.
+`signer_pubkey` must match, and that key must belong to the game's current owner. Admins may not publish
+for other owners. The only exception is `@miese-client`: every current admin may publish to it, and nobody
+else.
 
 ## Validation order
 
@@ -23,7 +25,7 @@ The request also requires strict NIP-98 with an active key. The NIP-98 pubkey an
 2. Parse manifest JSON with duplicate-key rejection.
 3. Validate `release-manifest-v1.schema.json` and all cross-field semantic rules.
 4. Require exact canonical bytes and verify the domain-separated BIP-340 signature.
-5. Require NIP-98/manifest signer equality and current game-owner authorization.
+5. Require NIP-98/manifest signer equality and the right to publish to this game.
 6. Require the path game ID to equal `manifest.game_id`, the game to exist, and the game not to
    be yanked.
 7. Require `version_seq` to be exactly the game's next sequence and `version` to be unique.
