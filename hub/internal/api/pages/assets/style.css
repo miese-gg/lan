@@ -1,4 +1,4 @@
-/* The same colours as in the app. Amber: act here. Red: a problem. */
+/* The same colours as in the client. Amber: act here. Red: a problem. */
 @font-face {
   font-family: "JetBrains Mono";
   src: url("/assets/jetbrains-mono.woff2") format("woff2");

@@ -35,7 +35,7 @@ docker compose up -d --build
 docker compose exec hub hub create-admin <your nickname>
 ```
 
-Enter the printed code in the app, with `lanbox.local:8080` as the hub. The hub starts again by itself after a
+Enter the printed code in the client, with `lanbox.local:8080` as the hub. The hub starts again by itself after a
 reboot.
 
 The defaults fit a laptop named `lanbox`. To change them, create a file named `.env` next to `compose.yaml`:
@@ -71,6 +71,9 @@ at the party, put the keyboard away.
 | Another admin | `docker compose exec hub hub create-admin <nickname>` |
 | Update | Replace the files of the hub folder, keep `data` and `.env`, then `docker compose up -d --build` |
 
+If you install `make`, the same tasks have short names: `make up`, `make down`, `make logs`,
+`make docker-admin NAME=<nickname>`, and `make docker-kiosk`.
+
 ## Backup
 
 Stop the hub first; copies of a running database can be damaged.
@@ -90,4 +93,4 @@ the hub, put the copy back as `data`, and start the hub.
   the same network. Some guest networks and routers keep computers apart.
 - **"bind source path does not exist":** create the data folder with `mkdir -p data/hub`.
 - **"permission denied" in the log:** the data folder belongs to someone else. Set `MIESE_USER`.
-- **"wrong clock" in the app:** the clocks of the laptop and the player differ by more than a minute.
+- **"wrong clock" in the client:** the clocks of the laptop and the player differ by more than a minute.

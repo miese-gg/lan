@@ -31,6 +31,8 @@ MIESE_PUBLIC_URL=http://localhost:8080 go run . create-admin <nickname>
 | `go vet ./...` | Check the code |
 | `CGO_ENABLED=0 go build -o hub .` | Build the single `hub` file |
 
+`make` lists shorter names for these and more, such as `make run` and `make test`.
+
 ## Settings
 
 | Variable | Default | Meaning |

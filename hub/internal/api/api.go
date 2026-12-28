@@ -59,6 +59,7 @@ func newHandler(s *server) http.Handler {
 	mux.HandleFunc("GET /{$}", s.startPage)
 	mux.HandleFunc("GET /kiosk", s.kioskPage)
 	mux.HandleFunc("GET /download/{system}", s.downloadClient)
+	mux.HandleFunc("GET /install.sh", s.installScript)
 	mux.HandleFunc("GET /assets/{file}", s.getAsset)
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		s.writeError(w, http.StatusNotFound, "not_found")

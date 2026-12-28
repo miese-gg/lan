@@ -8,6 +8,7 @@ import (
 	"html/template"
 	"net/http"
 	"strings"
+	texttemplate "text/template"
 	"time"
 
 	"github.com/miesegg/hub/internal/store"
@@ -18,9 +19,12 @@ var pageFiles embed.FS
 
 var pageTemplates = template.Must(template.New("").Funcs(template.FuncMap{"size": formatSize}).ParseFS(pageFiles, "pages/*.html"))
 
+var installTemplate = texttemplate.Must(texttemplate.ParseFS(pageFiles, "pages/install.sh"))
+
 // page is what the web pages show. Overview, Free, and Code are only set on the kiosk screen.
 type page struct {
 	Address string
+	URL     string
 	// Client holds the app by system, and Version its version.
 	Client   map[string]store.ClientFile
 	Version  string
@@ -42,7 +46,7 @@ func (s *server) startPage(w http.ResponseWriter, r *http.Request) {
 // joinPage is what both pages say about joining.
 func (s *server) joinPage(ctx context.Context) (page, error) {
 	client, err := s.store.Client(ctx)
-	shown := page{Address: s.shortAddress(), Client: client}
+	shown := page{Address: s.shortAddress(), URL: s.config.PublicURL, Client: client}
 	for _, file := range client {
 		shown.Version = file.Version
 	}
@@ -76,6 +80,33 @@ func (s *server) downloadClient(w http.ResponseWriter, r *http.Request) {
 	header.Set("Cache-Control", "no-cache")
 	header.Set("X-Content-Type-Options", "nosniff")
 	http.ServeContent(w, r, "", time.Time{}, file)
+}
+
+// installScript installs the macOS app. macOS blocks unsigned apps that a browser downloaded, but
+// not those that a script loads.
+func (s *server) installScript(w http.ResponseWriter, r *http.Request) {
+	files, err := s.store.Client(r.Context())
+	if err != nil {
+		s.unavailable(w, r, "artifact_unavailable", err)
+		return
+	}
+	client, exists := files["macos"]
+	if !exists || client.Format != "tar.gz" {
+		s.writeError(w, http.StatusNotFound, "not_found")
+		return
+	}
+	var script bytes.Buffer
+	if err := installTemplate.Execute(&script, map[string]string{"URL": s.config.PublicURL, "Version": client.Version, "SHA256": client.SHA256}); err != nil {
+		s.unavailable(w, r, "artifact_unavailable", err)
+		return
+	}
+	header := w.Header()
+	header.Set("Content-Type", "text/plain; charset=utf-8")
+	header.Set("Cache-Control", "no-store")
+	header.Set("X-Content-Type-Options", "nosniff")
+	if _, err := script.WriteTo(w); err != nil {
+		s.log.Debug("script not delivered", "error", err)
+	}
 }
 
 // kioskPage is for a screen that everyone in the room can see. Its link contains a secret,
