@@ -1,7 +1,6 @@
 # miese.gg Specification
 
-This repository is the umbrella for the project's normative protocol contracts and accepted
-subsystem designs.
+This repository is the umbrella for the project's concept and its normative protocol contracts.
 
 It does not contain hub or client implementation libraries. Implementations consume the
 versioned contracts and prove compatibility with the shared test vectors.
@@ -11,7 +10,7 @@ versioned contracts and prove compatibility with the shared test vectors.
 ```text
 spec/
 ├── README.md
-├── design/               # Accepted human-readable designs
+├── design/               # Concept of the whole system
 └── protocol/             # Versioned wire contracts and executable test tooling
     ├── VERSION
     ├── COMPATIBILITY.md
@@ -32,7 +31,7 @@ spec/
 
 - [`protocol/`](./protocol/README.md) — normative wire contracts, schemas, signing rules,
   compatibility requirements, and executable test vectors.
-- [`design/`](./design/README.md) — accepted subsystem designs and cross-component invariants.
+- [`design/`](./design/README.md) — the concept: goals, architecture, and plans.
 
 ## Protocol validation
 
