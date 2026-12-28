@@ -79,6 +79,13 @@ func (s *Store) Register(ctx context.Context, event nip98.Event, request Registr
 			return User{}, err
 		}
 	}
+	if role == "admin" {
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at)
+			VALUES (?, 'miese.gg', '', '[]', ?, ?) ON CONFLICT DO NOTHING`, ClientGameID, request.UserID, now.UnixMilli()); err != nil {
+			return User{}, err
+		}
+	}
 	if err := audit(ctx, tx, now, codeHolder, "invite_redeem",
 		details{"invite_id": inviteID, "user_id": request.UserID, "role": role}); err != nil {
 		return User{}, err

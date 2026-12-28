@@ -1,5 +1,5 @@
 {
-  "commit": "5abe6c709e7d377e692a82ff90bb82b5872020be",
+  "commit": "3cb59387992cd95907c68d1969221c3a4223c1c5",
   "files": {
     "test-vectors/admin-codes-state-v1.json": "0c4c28bd490976b89c2429bf81730b7c718b9f573e204ae423ba8297cef62d57",
     "test-vectors/admin-codes-v1.json": "676641eed59f8274c80ec287bc94f6baba0760901133965747b099ca80d33f99",
@@ -16,7 +16,7 @@
     "test-vectors/release-manifest-semantics-v1.json": "9ff1cae78dce94740e245e1441471a7c7f25e0894752f5abe6d214f83af83c03",
     "test-vectors/release-manifest-signing-v1.json": "51ac6877d1f59d5589bdcb4d7b3f216186f9f9af7afc07c6260e8506bed6947a",
     "test-vectors/release-manifest-v1.json": "785ed80b40f5da705e069d1a9391fdab3e59b8dc53b625cec084b18a72c643b5",
-    "test-vectors/release-publication-state-v1.json": "064ba10407a74dd4edb781a1656b9f663186062a6f3d3ba961c3b6943ac36d7b",
+    "test-vectors/release-publication-state-v1.json": "982beca92fdc7ce8e62359612a7c974c568ad6235f5a7707d56f47efbc31f041",
     "test-vectors/release-publication-v1.json": "c50ca55a88a4e65a9066bef19c5034309e55822572829dd96406449a159bbd81"
   },
   "repository": "miesegg/spec",

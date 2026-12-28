@@ -5,14 +5,17 @@ import (
 	"context"
 	"database/sql"
 	"embed"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net/url"
 	"os"
 	"path/filepath"
 	"sync"
+	"time"
 
-	_ "modernc.org/sqlite"
+	"modernc.org/sqlite"
+	sqlite3 "modernc.org/sqlite/lib"
 )
 
 //go:embed migrations/*.sql
@@ -71,11 +74,25 @@ func open(ctx context.Context, dataDir string, migrations fs.FS) (*Store, error)
 	if err != nil {
 		return nil, err
 	}
-	if err := migrate(ctx, db, migrations); err != nil {
+	if err := whenFree(func() error { return migrate(ctx, db, migrations) }); err != nil {
 		db.Close()
 		return nil, err
 	}
 	return &Store{db: db, dir: dir, maxChunk: MaxChunk, freeSpace: freeSpace}, nil
+}
+
+// whenFree repeats work while another process keeps the database locked. SQLite does not wait by
+// itself when several processes open a new database at the same moment.
+func whenFree(work func() error) error {
+	const patience = 5 * time.Second
+	for started := time.Now(); ; time.Sleep(20 * time.Millisecond) {
+		err := work()
+		var failure *sqlite.Error
+		busy := errors.As(err, &failure) && failure.Code()&0xff == sqlite3.SQLITE_BUSY
+		if !busy || time.Since(started) > patience {
+			return err
+		}
+	}
 }
 
 func (s *Store) Close() error { return s.db.Close() }

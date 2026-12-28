@@ -68,7 +68,7 @@ func (s *Store) Publish(ctx context.Context, user User, gameID string, p Publica
 		return fail(err)
 	case p.Manifest.GameID != gameID:
 		return fail(ErrGameMismatch)
-	case owner != user.ID:
+	case gameID == ClientGameID && user.Role != "admin", gameID != ClientGameID && owner != user.ID:
 		return fail(ErrNotOwner)
 	case withdrawn:
 		return fail(ErrWithdrawn)

@@ -67,6 +67,14 @@ func (s *Store) CreateInvite(ctx context.Context, actor Actor, invite NewInvite,
 		return Invite{}, err
 	}
 	defer tx.Rollback()
+	created, err := insertInvite(ctx, tx, actor, invite, now)
+	if err != nil {
+		return Invite{}, err
+	}
+	return created, tx.Commit()
+}
+
+func insertInvite(ctx context.Context, tx *sql.Tx, actor Actor, invite NewInvite, now time.Time) (Invite, error) {
 	var readable any
 	if invite.Role == "member" {
 		readable = invite.Code
@@ -85,7 +93,7 @@ func (s *Store) CreateInvite(ctx context.Context, actor Actor, invite NewInvite,
 		return Invite{}, err
 	}
 	created.Code = invite.Code
-	return created, tx.Commit()
+	return created, nil
 }
 
 // Invites returns one page, newest first, and the ID to continue after, or "" at the end.

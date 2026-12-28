@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>miese.gg</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="start">
+<header><b>MIESE.GG</b></header>
+<main>
+<img class="logo" src="/assets/logo.svg" alt="miese.gg">
+<p>The games of this LAN party: install, play, and publish them in one app.</p>
+<h1 class="label">How to join</h1>
+<ol>
+<li><h2>Get the app</h2>
+{{if .Client}}<p class="buttons">
+{{with index .Client "windows"}}{{if .SHA256}}<a href="/download/windows">Windows <small>zip, {{size .Size}}</small></a>{{end}}{{end}}
+{{with index .Client "linux"}}{{if .SHA256}}<a href="/download/linux">Linux <small>tar.gz, {{size .Size}}</small></a>{{end}}{{end}}
+</p><p class="quiet">Version {{.Version}}. Unpack it and start miesegg. There is nothing to install.</p>
+{{else}}<p>Ask the host for the miese.gg app for Windows or Linux.</p>{{end}}</li>
+<li><h2>Enter this hub</h2><p class="big">{{.Address}}</p></li>
+<li><h2>Enter an invite code</h2><p>It is on the big screen, or ask the host. Then choose a nickname and a password.</p></li>
+</ol>
+<section>
+<h1 class="label">Help with Windows</h1>
+<ul>
+<li>Unpack the whole zip into a folder of your own, for example in Documents. It doesn't work inside the zip.</li>
+<li><b>WebView2Loader.dll must stay next to miesegg.exe.</b> If you move the app, move both.</li>
+<li>Windows may warn about an unknown publisher. Choose "More info", then "Run anyway".</li>
+<li>If the window doesn't open, install the "WebView2 Runtime" from Microsoft. Windows 11 already has it.</li>
+</ul>
+</section>
+<section>
+<h1 class="label">Help with Linux</h1>
+<ul>
+<li>Unpack and start: <code>tar xf miesegg-*-linux.tar.gz</code> <code>./miesegg</code></li>
+<li>If the window doesn't open, install WebKitGTK 4.1. This needs the internet, so do it before the party:
+<dl>
+<dt>Ubuntu, Debian, Mint</dt><dd><code>sudo apt install libwebkit2gtk-4.1-0</code></dd>
+<dt>Arch, CachyOS, Manjaro</dt><dd><code>sudo pacman -S webkit2gtk-4.1</code></dd>
+<dt>Fedora</dt><dd><code>sudo dnf install webkit2gtk4.1</code></dd>
+</dl></li>
+</ul>
+</section>
+</main>
+</body>
+</html>

@@ -71,7 +71,7 @@ func TestMetaWithoutDatabase(t *testing.T) {
 }
 
 func TestUnknownRoutes(t *testing.T) {
-	for _, target := range []string{"/", "/api/meta/", "/api/v1/unknown"} {
+	for _, target := range []string{"/api/meta/", "/api/v1/unknown"} {
 		if response, body, _ := request(t, openStore(t), "GET", target); response.Code != http.StatusNotFound || body["error"] != "not_found" {
 			t.Errorf("%s: got %d %v", target, response.Code, body)
 		}

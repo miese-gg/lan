@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>miese.gg</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/kiosk.js" defer></script>
+</head>
+<body class="kiosk">
+<header><b>MIESE.GG</b><span id="state" role="status">HUB ONLINE</span></header>
+<main>
+<section class="join">
+<img class="logo" src="/assets/logo.svg" alt="miese.gg">
+<ol>
+<li><h2>Get the app</h2>{{if .Client}}<p>Open <b>http://{{.Address}}</b> in a browser and download it.</p>{{else}}<p>Ask the host for the miese.gg app for Windows or Linux.</p>{{end}}</li>
+<li><h2>Start it and enter this hub</h2><p class="big">{{.Address}}</p></li>
+<li><h2>Enter this invite code</h2><p class="big code">{{.Code}}</p><p class="quiet">Works once. The next code appears by itself.</p></li>
+</ol>
+</section>
+<aside>
+<h2 class="label">Newest games</h2>
+{{if .Overview.Newest}}<ul>{{range .Overview.Newest}}<li><b>{{.Title}}</b><span class="quiet">{{.Version}} by {{.Nickname}}</span></li>{{end}}</ul>
+{{else}}<p class="quiet">Nobody has published a game yet.</p>{{end}}
+</aside>
+<footer>
+<span><b>{{.Overview.Members}}</b> {{if eq .Overview.Members 1}}member{{else}}members{{end}}</span>
+<span><b>{{.Overview.Games}}</b> {{if eq .Overview.Games 1}}game{{else}}games{{end}}</span>
+<span><b>{{.Free}}</b> free</span>
+</footer>
+</main>
+</body>
+</html>

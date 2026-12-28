@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"io"
@@ -29,6 +30,7 @@ const usage = `Usage: hub <command>
 Commands:
   serve                     Start the hub
   create-admin <nickname>   Print an invite for a new admin
+  kiosk                     Print a new link for the kiosk screen; the previous one stops working
   version                   Print the version
 `
 
@@ -61,6 +63,12 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 			return err
 		}
 		return createAdmin(ctx, cfg, args[1], out)
+	case "kiosk":
+		cfg, err := config.Load(os.Getenv)
+		if err != nil {
+			return err
+		}
+		return createKioskLink(ctx, cfg, out)
 	case "serve":
 		cfg, err := config.Load(os.Getenv)
 		if err != nil {
@@ -101,6 +109,21 @@ func createAdmin(ctx context.Context, cfg config.Config, name string, out io.Wri
 	}
 	link := "miesegg://join?" + url.Values{"hub": {cfg.PublicURL}, "code": {invite.Code}}.Encode()
 	_, err = fmt.Fprintf(out, "Admin invite for %s. It works once and expires in 24 hours.\n\n  Code: %s\n  Link: %s\n", name, invite.Code, link)
+	return err
+}
+
+// createKioskLink prints the secret link for the kiosk screen. It works while the hub is running.
+func createKioskLink(ctx context.Context, cfg config.Config, out io.Writer) error {
+	db, err := store.Open(ctx, cfg.DataDir)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	key := rand.Text()
+	if err := db.SetKioskKey(ctx, key); err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(out, "Kiosk screen. Whoever has this link can see invite codes. Earlier links no longer work.\n\n  %s/kiosk?key=%s\n", cfg.PublicURL, key)
 	return err
 }
 

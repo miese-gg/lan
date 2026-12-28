@@ -1,2 +1,4 @@
 /hub
 /data/
+/.env
+/backup*/

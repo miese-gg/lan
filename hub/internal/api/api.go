@@ -56,6 +56,10 @@ func newHandler(s *server) http.Handler {
 	mux.HandleFunc("PATCH /api/v1/artifact-uploads/{upload_id}", s.appendChunk)
 	mux.HandleFunc("POST /api/v1/artifact-uploads/{upload_id}/complete", s.member("upload_unavailable", smallBody, s.completeUpload))
 	mux.HandleFunc("GET /api/v1/artifacts/{sha256}", s.member("artifact_unavailable", smallBody, s.downloadArtifact))
+	mux.HandleFunc("GET /{$}", s.startPage)
+	mux.HandleFunc("GET /kiosk", s.kioskPage)
+	mux.HandleFunc("GET /download/{system}", s.downloadClient)
+	mux.HandleFunc("GET /assets/{file}", s.getAsset)
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		s.writeError(w, http.StatusNotFound, "not_found")
 	})

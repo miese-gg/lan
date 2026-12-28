@@ -60,6 +60,7 @@ func TestSharedPublicationVectors(t *testing.T) {
 		Fixtures struct {
 			Keys map[string]struct {
 				UserID string `json:"user_id"`
+				Role   string
 			}
 			Games map[string]struct {
 				Owner  string `json:"owner_user_id"`
@@ -115,7 +116,7 @@ func TestSharedPublicationVectors(t *testing.T) {
 			hub.now = func() time.Time { return now }
 			handler := newHandler(hub.server)
 			for pubkey, key := range file.Fixtures.Keys {
-				hub.exec("INSERT INTO users VALUES (?, ?, ?, 'member', 'x', 1, NULL)", key.UserID, key.UserID, key.UserID)
+				hub.exec("INSERT INTO users VALUES (?, ?, ?, ?, 'x', 1, NULL)", key.UserID, key.UserID, key.UserID, key.Role)
 				hub.exec("INSERT INTO user_keys VALUES (?, ?, 1, NULL, 'registration', NULL, NULL)", pubkey, key.UserID)
 			}
 			for id, g := range file.Fixtures.Games {
@@ -192,13 +193,17 @@ func anyKey(signers map[string]signer) string {
 	return ""
 }
 
-// publication signs a manifest for one Linux file.
+// publication signs a manifest for one Linux file, or for an archive if it is the client.
 func (s signer) publication(t *testing.T, gameID, version string, seq int, hash string, size int) map[string]string {
 	t.Helper()
-	text := fmt.Sprintf(`{"artifacts":[{"arch":"x86_64","filename":"game","files":[{"executable":true,"path":"game","sha256":"%[1]s","size":%[2]d}],"format":"raw",`+
+	format := "raw"
+	if gameID == store.ClientGameID {
+		format = "tar.gz"
+	}
+	text := fmt.Sprintf(`{"artifacts":[{"arch":"x86_64","filename":"game","files":[{"executable":true,"path":"game","sha256":"%[1]s","size":%[2]d}],"format":"%[7]s",`+
 		`"launch":{"args":[],"path":"game","working_dir":"."},"os":"linux","piece_sha256":["%[1]s"],"sha256":"%[1]s","size":%[2]d}],"changelog_md":"",`+
 		`"created_at":"2027-01-15T08:00:00Z","game_id":"%[3]s","manifest_version":1,"signer_pubkey":"%[4]s","version":"%[5]s","version_seq":%[6]d}`,
-		hash, size, gameID, s.pubkey(), version, seq)
+		hash, size, gameID, s.pubkey(), version, seq, format)
 	digest := sha256.Sum256([]byte("miese.gg/release-manifest/v1\x00" + text))
 	signature, err := schnorr.Sign(s.key, digest[:])
 	if err != nil {

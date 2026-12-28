@@ -3,7 +3,9 @@
 The server of the miese.gg LAN platform, written in Go. It is one program with a SQLite database.
 
 **Status:** early development. Accounts and games work, from uploading and publishing to editing and withdrawing.
-Recovery, live messages, LAN sharing, and the web pages will follow.
+Recovery, live messages, LAN sharing, and the admin panel will follow.
+
+**Setting up a LAN party?** Follow [deploy/README.md](deploy/README.md), which uses Docker.
 
 ## Getting started
 
@@ -13,13 +15,15 @@ You need Go 1.27 or newer.
 MIESE_PUBLIC_URL=http://localhost:8080 go run . serve
 ```
 
-Then open <http://localhost:8080/api/meta>. Stop the hub with Ctrl+C.
+Then open <http://localhost:8080>. Stop the hub with Ctrl+C.
 
 To create the first admin, use the same settings and print an invite:
 
 ```bash
 MIESE_PUBLIC_URL=http://localhost:8080 go run . create-admin <nickname>
 ```
+
+`go run . kiosk` prints the secret link for the screen that shows the address and an invite code to everyone.
 
 | Command | Purpose |
 |---|---|
@@ -48,13 +52,19 @@ Signed requests contain the public address. If it differs from what clients use,
 | `internal/nip98/`, `internal/nip49/` | Checks of signed requests and of key backups |
 | `internal/manifest/` | Checks of signed release manifests |
 | `internal/nickname/`, `internal/strictjson/` | Nickname rules and strict JSON reading |
-| `internal/api/` | HTTP API |
+| `internal/api/` | HTTP API, and the start page and kiosk screen in `pages/` |
+| `Dockerfile`, `compose.yaml`, `deploy/` | Running the hub on the LAN laptop |
 | `protocol/` | Pinned test vectors from the `spec` repository |
 
 In the data folder, `hub.db` is the database, `artifacts/` holds complete files named by their SHA-256, and
 `uploads/` holds unfinished ones. Only one running hub may use a data folder.
 
 Never change a migration that has been released; add a new one instead.
+
+## Font
+
+The pages include [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) under the SIL Open Font License. The
+license text is in `internal/api/pages/assets/`.
 
 ## Protocol
 
