@@ -2,13 +2,15 @@
 
 use std::collections::HashSet;
 use std::fs;
-use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
+use std::io::{self, BufWriter, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::pin::pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
+use flate2::Compression;
+use flate2::write::GzEncoder;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -71,6 +73,33 @@ impl System {
             System::Windows => &[("windows", "x86_64")],
             System::Linux => &[("linux", "x86_64")],
             System::MacOs => &[("macos", "aarch64"), ("macos", "x86_64")],
+        }
+    }
+}
+
+/// The usual kind of archive for each system. A tar.gz keeps programs executable.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Format {
+    Zip,
+    TarGz,
+}
+
+impl Format {
+    fn of(os: System) -> Self {
+        if os == System::Windows { Self::Zip } else { Self::TarGz }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Zip => "zip",
+            Self::TarGz => "tar.gz",
+        }
+    }
+
+    fn mime(self) -> &'static str {
+        match self {
+            Self::Zip => "application/zip",
+            Self::TarGz => "application/gzip",
         }
     }
 }
@@ -190,7 +219,7 @@ pub async fn publish(hub: &Connection, folder: &Path, new: NewRelease<'_>, progr
     let done = Arc::new(AtomicU64::new(0));
     let mut packed = Vec::new();
     for (build, program) in new.builds {
-        let archive = folder.join(format!("{}.zip", hex(&crate::keys::random::<8>())));
+        let archive = folder.join(format!("{}.tmp", hex(&crate::keys::random::<8>())));
         let counter = done.clone();
         let mut work = pin!(blocking(move || Packed::create(build, &program, archive, &counter)));
         packed.push(loop {
@@ -244,6 +273,7 @@ async fn retry<T, F: Future<Output = Result<T>>>(work: impl Fn() -> F) -> Result
 /// An archive that is ready for upload. It is deleted when it is no longer needed.
 struct Packed {
     archive: PathBuf,
+    format: Format,
     size: u64,
     sha256: String,
     pieces: Vec<String>,
@@ -266,6 +296,7 @@ impl Packed {
         // From here on, the archive is deleted even if something fails.
         let mut packed = Self {
             archive,
+            format: Format::of(build.os),
             size: 0,
             sha256: String::new(),
             pieces: Vec::new(),
@@ -274,13 +305,13 @@ impl Packed {
             targets: build.os.targets(),
         };
         let target = fs::File::create_new(&packed.archive).map_err(storage)?;
-        let mut zip = zip::ZipWriter::new(BufWriter::new(target));
+        let mut writer = Writer::new(packed.format, BufWriter::new(target));
         for file in &build.files {
-            let (size, sha256) = add(&mut zip, &build.folder, file, done)?;
             let executable = file.executable || file.path == program;
+            let (size, sha256) = writer.add(&build.folder, file, executable, done)?;
             packed.files.push(json!({ "path": file.path, "size": size, "sha256": sha256, "executable": executable }));
         }
-        let target = zip.finish().map_err(zip_failed)?.into_inner().map_err(|error| storage(error.into_error()))?;
+        let target = writer.finish()?.into_inner().map_err(|error| storage(error.into_error()))?;
         target.sync_all().map_err(storage)?;
         drop(target);
         packed.measure().map_err(storage)?;
@@ -309,8 +340,8 @@ impl Packed {
             json!({
                 "os": os,
                 "arch": arch,
-                "filename": format!("{game_id}-{version}-{os}.zip"),
-                "format": "zip",
+                "filename": format!("{game_id}-{version}-{os}.{}", self.format.name()),
+                "format": self.format.name(),
                 "size": self.size,
                 "sha256": self.sha256,
                 "piece_sha256": self.pieces,
@@ -330,29 +361,69 @@ impl Packed {
     }
 }
 
-fn add(zip: &mut zip::ZipWriter<BufWriter<fs::File>>, folder: &Path, file: &BuildFile, done: &AtomicU64) -> Result<(u64, String)> {
-    // A fixed time keeps archives of the same build identical, so that uploads can continue.
-    let options = SimpleFileOptions::default()
-        .last_modified_time(zip::DateTime::default())
-        .unix_permissions(if file.executable { 0o755 } else { 0o644 })
-        .large_file(file.size > u64::from(u32::MAX) / 2);
-    zip.start_file(file.path.as_str(), options).map_err(zip_failed)?;
-    let mut source = fs::File::open(file.path.split('/').fold(folder.to_owned(), |path, part| path.join(part))).map_err(storage)?;
-    let mut hash = Sha256::new();
-    let mut size = 0;
-    let mut buffer = vec![0; 128 << 10];
-    loop {
-        let count = source.read(&mut buffer).map_err(storage)?;
-        if count == 0 {
-            break;
+enum Writer {
+    Zip(Box<zip::ZipWriter<BufWriter<fs::File>>>),
+    TarGz(Box<tar::Builder<GzEncoder<BufWriter<fs::File>>>>),
+}
+
+impl Writer {
+    fn new(format: Format, target: BufWriter<fs::File>) -> Self {
+        match format {
+            Format::Zip => Self::Zip(Box::new(zip::ZipWriter::new(target))),
+            Format::TarGz => Self::TarGz(Box::new(tar::Builder::new(GzEncoder::new(target, Compression::default())))),
         }
-        size += count as u64;
-        done.fetch_add(count as u64, Ordering::Relaxed);
-        hash.update(&buffer[..count]);
-        zip.write_all(&buffer[..count]).map_err(storage)?;
     }
-    // Someone may still be exporting the game into this folder.
-    if size == file.size { Ok((size, hex(&hash.finalize()))) } else { fail(CHANGED) }
+
+    /// Adds a file and returns its size and hash. Archives contain no times, so that the same build
+    /// always gives the same archive and uploads can continue.
+    fn add(&mut self, folder: &Path, file: &BuildFile, executable: bool, done: &AtomicU64) -> Result<(u64, String)> {
+        let path = file.path.split('/').fold(folder.to_owned(), |path, part| path.join(part));
+        let mut source = Measured { file: fs::File::open(path).map_err(storage)?, size: 0, hash: Sha256::new(), done };
+        let mode = if executable { 0o755 } else { 0o644 };
+        match self {
+            Self::Zip(zip) => {
+                let options = SimpleFileOptions::default()
+                    .last_modified_time(zip::DateTime::default())
+                    .unix_permissions(mode)
+                    .large_file(file.size > u64::from(u32::MAX) / 2);
+                zip.start_file(file.path.as_str(), options).map_err(zip_failed)?;
+                io::copy(&mut source, zip).map_err(storage)?;
+            }
+            Self::TarGz(tar) => {
+                let mut header = tar::Header::new_gnu();
+                header.set_size(file.size);
+                header.set_mode(mode);
+                tar.append_data(&mut header, &file.path, &mut source).map_err(storage)?;
+            }
+        }
+        // Someone may still be exporting the game into this folder.
+        if source.size == file.size { Ok((source.size, hex(&source.hash.finalize()))) } else { fail(CHANGED) }
+    }
+
+    fn finish(self) -> Result<BufWriter<fs::File>> {
+        match self {
+            Self::Zip(zip) => zip.finish().map_err(zip_failed),
+            Self::TarGz(tar) => tar.into_inner().and_then(GzEncoder::finish).map_err(storage),
+        }
+    }
+}
+
+/// Measures a file while it is read.
+struct Measured<'a> {
+    file: fs::File,
+    size: u64,
+    hash: Sha256,
+    done: &'a AtomicU64,
+}
+
+impl Read for Measured<'_> {
+    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+        let count = self.file.read(buffer)?;
+        self.size += count as u64;
+        self.hash.update(&buffer[..count]);
+        self.done.fetch_add(count as u64, Ordering::Relaxed);
+        Ok(count)
+    }
 }
 
 fn zip_failed(error: zip::result::ZipError) -> Failure {
@@ -368,8 +439,8 @@ async fn upload(hub: &Connection, packed: &Packed, progress: impl Fn(u64)) -> Re
         "expected_sha256": packed.sha256,
         "expected_size": packed.size,
         // The hub compares this when an upload continues, so it must not depend on the version.
-        "filename": format!("{}.zip", &packed.sha256[..16]),
-        "mime": "application/zip",
+        "filename": format!("{}.{}", &packed.sha256[..16], packed.format.name()),
+        "mime": packed.format.mime(),
     });
     let mut upload = retry(|| hub.change(Method::POST, "/api/v1/artifact-uploads", Body::Json(&declaration))).await?;
     if upload["status"] == "complete" {

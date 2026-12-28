@@ -71,6 +71,17 @@ fn packs_the_same_build_always_the_same_way() {
     let second = Packed::create(build.clone(), "game.sh", folder.0.join("2.zip"), &AtomicU64::new(0)).unwrap();
     assert_eq!(first.sha256, second.sha256);
     assert_eq!(first.sha256, hex(&Sha256::digest(fs::read(&first.archive).unwrap())));
+    // Programs stay executable for people who unpack the archive themselves.
+    let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(fs::File::open(&first.archive).unwrap()));
+    let entries = tar.entries().unwrap().map(|entry| entry.unwrap());
+    let entries: Vec<_> = entries.map(|entry| (entry.path().unwrap().display().to_string(), entry.header().mode().unwrap())).collect();
+    assert_eq!(entries, [("data/a".into(), 0o644), ("data/b".into(), 0o644), ("game.sh".into(), 0o755)]);
+    write(&folder.0.join("windows"), &[("game.exe", b"MZ")]);
+    let windows = Build::read(folder.0.join("windows"), System::Windows).unwrap();
+    let windows = Packed::create(windows, "game.exe", folder.0.join("5.zip"), &AtomicU64::new(0)).unwrap();
+    assert_eq!(zip::ZipArchive::new(fs::File::open(&windows.archive).unwrap()).unwrap().len(), 1);
+    assert_eq!(windows.describe("game", "1.0")[0]["filename"], "game-1.0-windows.zip");
+    assert_eq!(first.describe("game", "1.0")[0]["filename"], "game-1.0-linux.tar.gz");
     let archive = first.archive.clone();
     drop(first);
     assert!(!archive.exists());
@@ -150,7 +161,7 @@ fn publishes_to_a_real_hub_and_installs_from_it() {
     fs::create_dir_all(&work).unwrap();
     let earlier = Packed::create(build.clone(), "start.sh", work.join("earlier.zip"), &AtomicU64::new(0)).unwrap();
     let declaration = json!({"expected_sha256": earlier.sha256, "expected_size": earlier.size,
-        "filename": format!("{}.zip", &earlier.sha256[..16]), "mime": "application/zip"});
+        "filename": format!("{}.tar.gz", &earlier.sha256[..16]), "mime": "application/gzip"});
     let started = run(author.change(Method::POST, "/api/v1/artifact-uploads", Body::Json(&declaration))).unwrap();
     let target = format!("/api/v1/artifact-uploads/{}", started["upload_id"].as_str().unwrap());
     let content = earlier.chunk(0).unwrap();

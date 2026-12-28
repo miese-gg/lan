@@ -5,6 +5,9 @@ export type GameList = components["schemas"]["GameList"];
 export type Release = components["schemas"]["Release"];
 export type GameQuery = NonNullable<operations["listGames"]["parameters"]["query"]>;
 
+/** The entry for this app itself. Admins publish new versions of it like a game. */
+export const CLIENT_ID = "@miese-client";
+
 /** Every call the interface makes to a hub. Screens must not reach a hub in any other way. */
 export interface Hub {
   listGames(query: GameQuery): Promise<GameList>;

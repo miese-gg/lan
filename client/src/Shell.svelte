@@ -78,7 +78,7 @@
       {:else if view.page === "downloads"}
         <DownloadsPage {library} onopen={open} />
       {:else if view.page === "publish" && publisher && publishing}
-        <PublishPage {hub} {publisher} {publishing} userId={session.user.user_id} onopen={open} onedit={edit} />
+        <PublishPage {hub} {publisher} {publishing} user={session.user} onopen={open} onedit={edit} />
       {:else if view.page === "edit" && publisher}
         {const gameId = $derived(view.gameId)}
         <EditPage {hub} {publisher} {gameId} onclose={(saved) => finishEditing(gameId, saved)} />

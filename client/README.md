@@ -21,7 +21,7 @@ Then open <http://127.0.0.1:5173>.
 | Command | Purpose |
 |---|---|
 | `npm run app` | Start the desktop app; it follows changes to the interface |
-| `npm run app:build` | Build the app and its installers |
+| `scripts/release.sh` | Build the app for everyone, see below |
 | `npm run dev` | Start only the interface, for a browser |
 | `npm run check` | Check the protocol copy, generated types, and code |
 | `npm test` | Run the tests |
@@ -55,17 +55,44 @@ second account and separate games.
 `cargo test` in `src-tauri/` runs the tests of this part. `src/account.rs` describes how to also run the one that
 joins a real hub.
 
-## Windows version on Linux
-
-For a quick test build, install the MinGW compiler (`mingw-w64-gcc` on Arch) and run:
+## Building a version for everyone
 
 ```bash
-rustup target add x86_64-pc-windows-gnu
-npm run app:build -- --debug --no-bundle --target x86_64-pc-windows-gnu
+scripts/release.sh windows
+scripts/release.sh linux
 ```
 
-The result is in `src-tauri/target/x86_64-pc-windows-gnu/debug/`. `WebView2Loader.dll` must stay next to
-`miesegg.exe`. Released versions are built on Windows.
+- The first command needs the MinGW compiler (`mingw-w64-gcc` on Arch) and `rustup target add x86_64-pc-windows-gnu`.
+- The second one needs Docker. It builds on Ubuntu 22.04, because an app built on a newer system doesn't start on
+  older ones.
+
+Then open **Publish** in the app as an admin, choose "miese.gg app", and choose the folders `release/windows` and
+`release/linux`. The hub offers them on its start page as zip and tar.gz.
+
+## Help with starting
+
+The hub's start page shows the same help.
+
+**Windows**
+
+- Unpack the whole zip first. `WebView2Loader.dll` must stay next to `miesegg.exe`.
+- Windows may warn about an unknown publisher: "More info", then "Run anyway".
+- If the window doesn't open, install the "WebView2 Runtime" from Microsoft. Windows 11 already has it.
+
+**Linux**
+
+```bash
+tar xf miesegg-*-linux.tar.gz
+./miesegg
+```
+
+If the window doesn't open, install WebKitGTK 4.1:
+
+| System | Command |
+|---|---|
+| Ubuntu, Debian, Mint | `sudo apt install libwebkit2gtk-4.1-0` |
+| Arch, CachyOS, Manjaro | `sudo pacman -S webkit2gtk-4.1` |
+| Fedora | `sudo dnf install webkit2gtk4.1` |
 
 ## Protocol
 

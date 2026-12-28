@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { describeError, type Game, type Hub } from "../api/hub";
+  import { CLIENT_ID, describeError, type Game, type Hub } from "../api/hub";
   import MarkdownPreview from "../components/MarkdownPreview.svelte";
   import PictureField from "../components/PictureField.svelte";
   import ProgressBar from "../components/ProgressBar.svelte";
   import { formatSize } from "../format";
+  import type { AuthIdentity } from "../frame";
   import { parseTags, suggestId, type Build, type Publisher, type System } from "../publisher";
   import type { Publishing } from "../publishing.svelte";
 
@@ -12,11 +13,11 @@
     hub: Hub;
     publisher: Publisher;
     publishing: Publishing;
-    userId: string;
+    user: AuthIdentity;
     onopen: (gameId: string) => void;
     onedit: (gameId: string) => void;
   }
-  let { hub, publisher, publishing, userId, onopen, onedit }: Props = $props();
+  let { hub, publisher, publishing, user, onopen, onedit }: Props = $props();
 
   const SYSTEMS: { system: System; name: string }[] = [
     { system: "linux", name: "Linux" },
@@ -53,9 +54,13 @@
       let after: string | null = null;
       do {
         const page = await hub.listGames({ limit: 100, ...(after && { after }) });
-        own.push(...page.games.filter((candidate) => candidate.owner.user_id === userId));
+        own.push(...page.games.filter((candidate) => candidate.owner.user_id === user.user_id));
         after = page.next_after;
       } while (after);
+      if (user.role === "admin") {
+        const app = await hub.getGame(CLIENT_ID).catch(() => undefined); // Missing on an older hub.
+        if (app) own.push({ ...app, title: "miese.gg app" });
+      }
       games = own;
       creating = own.length === 0;
       if (!own.some((candidate) => candidate.game_id === selected)) selected = "";
@@ -104,8 +109,12 @@
 {#if publishing.published}
   {const done = $derived(publishing.published)}
   <div class="notice done" role="status">
-    <p>{done.title} is published. Everyone on this hub can install it now.</p>
-    <button class="btn" onclick={() => onopen(done.gameId)}>Show it</button>
+    {#if done.gameId === CLIENT_ID}
+      <p>{done.title} is published. The hub's start page now offers it for download.</p>
+    {:else}
+      <p>{done.title} is published. Everyone on this hub can install it now.</p>
+      <button class="btn" onclick={() => onopen(done.gameId)}>Show it</button>
+    {/if}
   </div>
 {/if}
 {#if publishing.problem}<p class="notice error" role="alert">{publishing.problem}</p>{/if}
@@ -151,7 +160,7 @@
           {#each games as own (own.game_id)}<option value={own.game_id}>{own.title}</option>{/each}
         </select>
       </label>
-      {#if game}<button type="button" class="btn" onclick={() => onedit(game.game_id)}>Edit game</button>{/if}
+      {#if game && game.game_id !== CLIENT_ID}<button type="button" class="btn" onclick={() => onedit(game.game_id)}>Edit game</button>{/if}
       <button type="button" class="btn" onclick={() => (creating = true)}>New game</button>
     </div>
     <label>
@@ -163,7 +172,7 @@
 
     <h2 class="label">Finished game for each system</h2>
     <ul>
-      {#each SYSTEMS as { system, name } (system)}
+      {#each SYSTEMS.filter(({ system }) => game?.game_id !== CLIENT_ID || system !== "macos") as { system, name } (system)}
         {const entry = $derived(builds[system])}
         <li>
           <b>{name}</b>

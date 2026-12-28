@@ -162,6 +162,24 @@ describe("publishing", () => {
     });
   });
 
+  test("only admins publish the app itself", async () => {
+    const app = { ...sampleGames[0]!, game_id: "@miese-client", title: "miese.gg", latest_release: null, selected_release: null };
+    const hub = () => sampleHub([app, ...sampleGames], sampleReleases);
+    const publisher = publisherWith({ chooseBuild: vi.fn(async () => oneProgram), publish: vi.fn(async () => {}) });
+    start({ ...own, user: { ...user, user_id: author.user_id, role: "admin" } } as SessionState, { hub, publisher });
+    await press("Publish");
+    await chooseGame("@miese-client");
+    expect(screen.queryByRole("button", { name: "Edit game" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Choose folder for macOS" })).toBeNull();
+    await fill("Version", "1.0");
+    await press("Choose folder for Linux");
+    await screen.findByText("3 files, 12 MB");
+    await fireEvent.click(screen.getAllByRole("button", { name: "Publish" }).at(-1)!);
+    expect(await screen.findByText(/start page now offers it for download/)).toBeTruthy();
+    expect(vi.mocked(publisher.publish).mock.calls[0]![0].gameId).toBe("@miese-client");
+    expect(screen.queryByRole("button", { name: "Show it" })).toBeNull();
+  });
+
   test("starts with a new game if there is none, and explains problems", async () => {
     const createGame = vi.fn<Publisher["createGame"]>().mockRejectedValue(new HubError("game_id_conflict"));
     start(ready, { publisher: publisherWith({ createGame }) });
