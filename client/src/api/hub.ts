@@ -5,7 +5,7 @@ export type GameList = components["schemas"]["GameList"];
 export type Release = components["schemas"]["Release"];
 export type GameQuery = NonNullable<operations["listGames"]["parameters"]["query"]>;
 
-/** The entry for this app itself. Admins publish new versions of it like a game. */
+/** The entry for this client itself. Admins publish new versions of it like a game. */
 export const CLIENT_ID = "@miese-client";
 
 /** Every call the interface makes to a hub. Screens must not reach a hub in any other way. */
@@ -17,7 +17,7 @@ export interface Hub {
   getPicture(sha256: string): Promise<string>;
 }
 
-/** `code` is the hub's machine-readable error, or one of the app's own, such as "offline". */
+/** `code` is the hub's machine-readable error, or one of the client's own, such as "offline". */
 export class HubError extends Error {
   constructor(readonly code: string) {
     super(`Hub error: ${code}`);
@@ -33,7 +33,7 @@ export function describeError(error: unknown): string {
     case "invalid_address":
       return "This is not a valid hub address. It looks like lanbox.local:8080.";
     case "not_a_hub":
-      return "There is no miese.gg hub at this address, or it is too old or too new for this app.";
+      return "There is no miese.gg hub at this address, or it is too old or too new for this client.";
     case "wrong_clock":
       return "This computer's clock differs from the hub's by more than a minute. Set the time, then try again.";
     case "registration_rejected":
@@ -43,7 +43,7 @@ export function describeError(error: unknown): string {
     case "wrong_password":
       return "The password is wrong.";
     case "storage_failed":
-      return "The app couldn't read or save your account on this computer. Check the free disk space and folder permissions.";
+      return "The client couldn't read or save your account on this computer. Check the free disk space and folder permissions.";
     case "authentication_required":
       return "The hub doesn't accept your account. Perhaps your key was replaced, or the hub was set up again.";
     case "disk_full":

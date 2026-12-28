@@ -170,7 +170,6 @@ describe("publishing", () => {
     await press("Publish");
     await chooseGame("@miese-client");
     expect(screen.queryByRole("button", { name: "Edit game" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Choose folder for macOS" })).toBeNull();
     await fill("Version", "1.0");
     await press("Choose folder for Linux");
     await screen.findByText("3 files, 12 MB");

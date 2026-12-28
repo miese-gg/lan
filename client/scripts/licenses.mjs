@@ -1,17 +1,17 @@
-// Prints the licenses of everything that is part of the app for one Rust target.
+// Prints the licenses of everything that is part of the client for one or more Rust targets.
 //   node scripts/licenses.mjs x86_64-pc-windows-gnu
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
-const target = process.argv[2];
-if (!target) {
-  console.error("Usage: node scripts/licenses.mjs <Rust target>");
+const targets = process.argv.slice(2);
+if (targets.length === 0) {
+  console.error("Usage: node scripts/licenses.mjs <Rust target>...");
   process.exit(2);
 }
 const metadata = JSON.parse(
-  execFileSync("cargo", ["metadata", "--format-version", "1", "--locked", "--filter-platform", target], {
+  execFileSync("cargo", ["metadata", "--format-version", "1", "--locked", ...targets.flatMap((target) => ["--filter-platform", target])], {
     cwd: join(root, "src-tauri"),
     maxBuffer: 1 << 28,
     stdio: ["ignore", "pipe", "inherit"],
@@ -52,10 +52,10 @@ for (const name of ["svelte", "@tauri-apps/api"]) {
 const extra = (name, license, source, file) => parts.push({ name, license, authors: "", source, texts: [clean(readFileSync(file, "utf8"))] });
 extra("JetBrains Mono", "OFL-1.1", "https://github.com/JetBrains/JetBrainsMono", join(root, "public/licenses/JetBrainsMono-OFL.txt"));
 parts.push({ name: "Rust standard library", license: "MIT OR Apache-2.0", authors: "The Rust Project Contributors", source: "https://github.com/rust-lang/rust", texts: [] });
-if (target.includes("windows")) {
+if (targets.some((target) => target.includes("windows"))) {
   extra("Microsoft WebView2 loader (WebView2Loader.dll)", "BSD-3-Clause", "https://www.nuget.org/packages/Microsoft.Web.WebView2", join(root, "licenses/WebView2.txt"));
   const runtime = "/usr/share/licenses/mingw-w64-crt/COPYING.MinGW-w64-runtime.txt";
-  if (!existsSync(runtime)) throw new Error(`${runtime} is missing; the app contains parts of the MinGW runtime`);
+  if (!existsSync(runtime)) throw new Error(`${runtime} is missing; the client contains parts of the MinGW runtime`);
   extra("MinGW-w64 runtime", "see below", "https://www.mingw-w64.org", runtime);
 }
 
@@ -74,7 +74,7 @@ for (const phrase of ["Permission is hereby granted, free of charge", "Apache Li
 }
 
 const line = "=".repeat(80);
-console.log(`The miese.gg app contains the following software by others. Parts under the Mozilla Public
+console.log(`The miese.gg LAN client contains the following software by others. Parts under the Mozilla Public
 License 2.0 (MPL-2.0) are used unchanged; their source code is at the given address.\n`);
 for (const { name, license, authors, source, numbers } of parts.sort((a, b) => a.name.localeCompare(b.name))) {
   console.log(`${name}\n  License: ${license}${numbers.length ? ` (texts ${numbers.join(", ")})` : ""}`);

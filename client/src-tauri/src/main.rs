@@ -7,6 +7,8 @@ mod games;
 mod hub;
 mod keys;
 mod manifest;
+#[cfg(target_os = "linux")]
+mod menu;
 mod publish;
 
 /// Turns off a way of drawing that fails with some graphics drivers.
@@ -14,7 +16,10 @@ const WEBKIT_SETTING: &str = "WEBKIT_DISABLE_DMABUF_RENDERER";
 
 fn main() {
     #[cfg(target_os = "linux")]
-    avoid_blank_window_on_nvidia();
+    {
+        avoid_blank_window_on_nvidia();
+        menu::update();
+    }
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())

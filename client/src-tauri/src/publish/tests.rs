@@ -35,6 +35,7 @@ fn finds_the_programs_of_each_system() {
         ("empty", b""),
         (".DS_Store", b"junk"),
         ("data/Thumbs.db", b"junk"),
+        ("Game.app/Contents/._Info.plist", b"junk"),
     ];
     let linux = read(files, System::Linux).unwrap().summary();
     assert_eq!(linux.programs[..2], ["game.x86_64", "crash.x86_64"]);

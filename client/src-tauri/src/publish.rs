@@ -33,7 +33,8 @@ const NAMES: &str = "build_names";
 const NO_PROGRAM: &str = "build_no_program";
 const CHANGED: &str = "build_changed";
 
-/// Files that systems create on their own and nobody wants to publish.
+/// Files that systems create on their own and nobody wants to publish. macOS also adds files that
+/// start with "._", which would break the signature of an app.
 const JUNK: [&str; 3] = [".DS_Store", "Thumbs.db", "desktop.ini"];
 
 type Result<T> = std::result::Result<T, Failure>;
@@ -168,7 +169,7 @@ fn collect(folder: &Path, prefix: &str, files: &mut Vec<BuildFile>) -> Result<()
             collect(&entry.path(), &format!("{path}/"), files)?;
         } else if !details.is_file() {
             return fail(LINKS);
-        } else if !JUNK.contains(&name.as_str()) {
+        } else if !JUNK.contains(&name.as_str()) && !name.starts_with("._") {
             files.push(BuildFile { path, size: details.len(), executable: is_program(&entry.path())? });
         }
     }

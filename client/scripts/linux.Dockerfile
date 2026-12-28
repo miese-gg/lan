@@ -1,4 +1,4 @@
-# Builds the Linux app. Started by scripts/release.sh, which copies the result out of it.
+# Builds the Linux client. Started by scripts/release.sh, which copies the result out of it.
 FROM node:24-bookworm-slim AS interface
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-# The app runs on systems that are at least as new as this one.
+# The client runs on systems that are at least as new as this one.
 FROM ubuntu:22.04 AS app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential ca-certificates curl libwebkit2gtk-4.1-dev libdbus-1-dev pkg-config
@@ -16,7 +16,7 @@ WORKDIR /app
 COPY package.json ./
 COPY src-tauri src-tauri
 COPY --from=interface /app/dist dist
-# The feature makes the app use the interface built above instead of a development server.
+# The feature makes the client use the interface built above instead of a development server.
 RUN cd src-tauri && cargo build --release --locked --features tauri/custom-protocol
 
 FROM scratch

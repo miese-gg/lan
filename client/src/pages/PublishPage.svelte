@@ -59,7 +59,7 @@
       } while (after);
       if (user.role === "admin") {
         const app = await hub.getGame(CLIENT_ID).catch(() => undefined); // Missing on an older hub.
-        if (app) own.push({ ...app, title: "miese.gg app" });
+        if (app) own.push({ ...app, title: "miese.gg LAN client" });
       }
       games = own;
       creating = own.length === 0;
@@ -130,7 +130,7 @@
     <b>{publishing.title}</b>
     <ProgressBar label={`Publishing ${publishing.title}`} value={publishing.value} busy={publishing.step.step === "finishing"} />
     <p>{publishing.text}</p>
-    <p class="quiet">You can use the rest of the app in the meantime.</p>
+    <p class="quiet">You can use the rest of the client in the meantime.</p>
   </div>
 {:else if creating && games}
   <form class="form" onsubmit={(event) => { event.preventDefault(); void createGame(); }}>
@@ -172,7 +172,7 @@
 
     <h2 class="label">Finished game for each system</h2>
     <ul>
-      {#each SYSTEMS.filter(({ system }) => game?.game_id !== CLIENT_ID || system !== "macos") as { system, name } (system)}
+      {#each SYSTEMS as { system, name } (system)}
         {const entry = $derived(builds[system])}
         <li>
           <b>{name}</b>

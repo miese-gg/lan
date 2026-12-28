@@ -2,13 +2,13 @@
 
 Desktop client for the miese.gg LAN hub, built with Tauri (Rust), Svelte, and TypeScript.
 
-**Status:** early development. The desktop app can join a hub, and install, play, remove, publish,
+**Status:** early development. The desktop client can join a hub, and install, play, remove, publish,
 and edit games. In a browser, the interface only shows sample data; the "Sample data" menu at the bottom left switches
 to special cases such as an offline hub or a failed download.
 
 ## Getting started
 
-You need Node.js 24.15 or newer. For the desktop app you also need Rust and the
+You need Node.js 24.15 or newer. For the desktop client you also need Rust and the
 [system packages for Tauri](https://tauri.app/start/prerequisites/).
 
 ```bash
@@ -20,12 +20,14 @@ Then open <http://127.0.0.1:5173>.
 
 | Command | Purpose |
 |---|---|
-| `npm run app` | Start the desktop app; it follows changes to the interface |
-| `scripts/release.sh` | Build the app for everyone, see below |
+| `npm run app` | Start the desktop client; it follows changes to the interface |
+| `scripts/release.sh` | Build the client for everyone, see below |
 | `npm run dev` | Start only the interface, for a browser |
 | `npm run check` | Check the protocol copy, generated types, and code |
 | `npm test` | Run the tests |
 | `npm run build` | Build into `dist/` |
+
+`make` lists shorter names for these and more, such as `make run` and `make test`.
 
 ## Structure
 
@@ -36,11 +38,11 @@ Then open <http://127.0.0.1:5173>.
 | `src/theme.css` | Colours, text sizes, and shared styles |
 | `src/pages/`, `src/components/` | Screens and their parts |
 | `src/sample/` | Pretend hub, installer, and games |
-| `src-tauri/` | The desktop app around the interface |
+| `src-tauri/` | The desktop client around the interface |
 
 ## Your account
 
-The app creates your key on this computer. The key is kept in the system's password store. Without one, the app
+The client creates your key on this computer. The key is kept in the system's password store. Without one, the client
 asks for your password at every start. `account.json` holds the rest, including the password-protected backup:
 
 | System | Folder |
@@ -60,14 +62,38 @@ joins a real hub.
 ```bash
 scripts/release.sh windows
 scripts/release.sh linux
+scripts/release.sh macos
 ```
 
 - The first command needs the MinGW compiler (`mingw-w64-gcc` on Arch) and `rustup target add x86_64-pc-windows-gnu`.
-- The second one needs Docker. It builds on Ubuntu 22.04, because an app built on a newer system doesn't start on
+- The second one needs Docker; with `sudo`, run `make release-linux DOCKER="sudo docker"`. It builds on Ubuntu 22.04, because a client built on a newer system doesn't start on
   older ones.
+- The third one only works on a Mac. See below.
 
-Then open **Publish** in the app as an admin, choose "miese.gg app", and choose the folders `release/windows` and
-`release/linux`. The hub offers them on its start page as zip and tar.gz.
+Then open **Publish** in the client as an admin, choose "miese.gg LAN client", and choose the folders in `release/` for
+all systems at once: people get only what the newest version contains. The hub then offers them on its start page.
+
+### On the Mac
+
+This needs Node.js 24.15 or newer, [Rust](https://rustup.rs), and Apple's command line tools. Prepare the Mac once:
+
+```bash
+xcode-select --install
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+```
+
+Pack the committed source on your computer with `git archive -o client.tar.gz HEAD`, copy the file to the Mac, and
+unpack it there into a new folder. Then run in that folder:
+
+```bash
+npm ci
+scripts/release.sh macos
+```
+
+Copy `release/macos.tar.gz` back and unpack it in your own `release/` folder: `tar xf macos.tar.gz`.
+
+The client is not signed by a registered developer, only "ad hoc" as Apple's processors require. It therefore must not
+be downloaded with a browser; the start page shows a line for the Terminal instead.
 
 ## Help with starting
 
@@ -86,6 +112,10 @@ tar xf miesegg-*-linux.tar.gz
 ./miesegg
 ```
 
+At every start, the client puts itself into the start menu, so that your desktop also shows the right icon. After
+moving the file, start it once from its new place. To remove the entry, delete
+`~/.local/share/applications/miesegg.desktop`.
+
 If the window doesn't open, install WebKitGTK 4.1:
 
 | System | Command |
@@ -93,6 +123,14 @@ If the window doesn't open, install WebKitGTK 4.1:
 | Ubuntu, Debian, Mint | `sudo apt install libwebkit2gtk-4.1-0` |
 | Arch, CachyOS, Manjaro | `sudo pacman -S webkit2gtk-4.1` |
 | Fedora | `sudo dnf install webkit2gtk4.1` |
+
+**macOS**
+
+```bash
+curl -fsSL http://lanbox.local:8080/install.sh | sh
+```
+
+If macOS asks whether miese.gg may find devices on your local network, allow it.
 
 ## Protocol
 
@@ -109,5 +147,5 @@ npm run protocol:types
 
 ## Font
 
-The app includes [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) under the SIL Open Font
+The client includes [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) under the SIL Open Font
 License. The license text is in `public/licenses/`.
