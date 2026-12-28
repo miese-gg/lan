@@ -10,8 +10,8 @@ const ICON: &[u8] = include_bytes!("../icons/128x128@2x.png");
 pub fn update() {
     let home = env::var_os("HOME").map(|home| Path::new(&home).join(".local/share"));
     let data = env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|path| path.is_absolute()).or(home);
-    let (Some(data), Ok(program)) = (data, env::current_exe()) else { return };
-    if let Err(error) = write(&data, &program) {
+    let (Some(data), Some(program)) = (data, crate::update::program()) else { return };
+    if let Err(error) = write(&data, program) {
         eprintln!("the start menu entry was not written: {error}");
     }
 }

@@ -3,7 +3,7 @@
 Desktop client for the miese.gg LAN hub, built with Tauri (Rust), Svelte, and TypeScript.
 
 **Status:** early development. The desktop client can join a hub, and install, play, remove, publish,
-and edit games. In a browser, the interface only shows sample data; the "Sample data" menu at the bottom left switches
+and edit games, and it updates itself. In a browser, the interface only shows sample data; the "Sample data" menu at the bottom left switches
 to special cases such as an offline hub or a failed download.
 
 ## Getting started
@@ -72,6 +72,11 @@ scripts/release.sh macos
 
 Then open **Publish** in the client as an admin, choose "miese.gg LAN client", and choose the folders in `release/` for
 all systems at once: people get only what the newest version contains. The hub then offers them on its start page.
+
+Clients that are already installed look for a new version at the start and every five minutes. They download it in the
+background and then show "Update ready" with a button to restart. If the new version doesn't open its window within a
+minute, the old one comes back. The client needs write access to its own folder, and its files must keep their names.
+Builds for development don't update themselves unless `MIESE_SELF_UPDATE` is set.
 
 ### On the Mac
 

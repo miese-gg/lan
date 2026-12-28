@@ -4,6 +4,7 @@ import { HubError, type Hub } from "./api/hub";
 import type { AuthIdentity } from "./frame";
 import { offeredRelease, type InstalledGame, type Installer, type Platform } from "./library.svelte";
 import type { Publisher, PublishStep } from "./publisher";
+import type { Updater } from "./updating.svelte";
 
 export type SessionState =
   | { status: "none" }
@@ -24,6 +25,7 @@ export interface Desktop {
   games(): Promise<{ platform: Platform; installed: InstalledGame[] }>;
   installer: Installer;
   publisher: Publisher;
+  updater: Updater;
   /** `ononline` hears after every request whether the hub could be reached. */
   hub(ononline: (online: boolean) => void): Hub;
 }
@@ -61,6 +63,10 @@ export const desktop: Desktop = {
       onProgress.onmessage = onstep;
       await call("publish", { ...release, onProgress });
     },
+  },
+  updater: {
+    check: () => call("check_update"),
+    restart: () => call("restart_update"),
   },
   hub(ononline) {
     async function ask<T>(command: string, args: Record<string, unknown>): Promise<T> {

@@ -4,6 +4,7 @@
   import ActivityStrip from "./components/ActivityStrip.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import TitleBar from "./components/TitleBar.svelte";
+  import UpdateStrip from "./components/UpdateStrip.svelte";
   import type { Session, View } from "./frame";
   import type { InstalledGame, Library } from "./library.svelte";
   import DownloadsPage from "./pages/DownloadsPage.svelte";
@@ -14,6 +15,10 @@
   import type { Publisher } from "./publisher";
   import { Publishing } from "./publishing.svelte";
   import type { Scenario } from "./sample";
+  import { Updating, type Updater } from "./updating.svelte";
+
+  /** The spec allows asking the hub this often. */
+  const UPDATE_INTERVAL = 5 * 60_000;
 
   interface Props {
     session: Session;
@@ -21,13 +26,15 @@
     library: Library;
     /** Only in the desktop app. */
     publisher?: Publisher;
+    updater?: Updater;
     scenario?: Scenario;
     onscenario?: (scenario: Scenario) => void;
   }
-  let { session, hub, library, publisher, scenario, onscenario }: Props = $props();
+  let { session, hub, library, publisher, updater, scenario, onscenario }: Props = $props();
 
-  // A Shell belongs to one account, so its publisher never changes.
+  // A Shell belongs to one account, so its publisher and updater never change.
   const publishing = untrack(() => publisher && new Publishing(publisher));
+  const updating = untrack(() => updater && new Updating(updater));
 
   let view = $state.raw<View>({ page: "library" });
   let filter = $state({ q: "", tag: "" });
@@ -36,7 +43,12 @@
 
   onMount(() => {
     void library.checkForUpdates(hub);
-    return () => clearTimeout(messageTimer);
+    void updating?.check();
+    const updateTimer = setInterval(() => void updating?.check(), UPDATE_INTERVAL);
+    return () => {
+      clearTimeout(messageTimer);
+      clearInterval(updateTimer);
+    };
   });
 
   const open = (gameId: string) => (view = { page: "game", gameId });
@@ -90,6 +102,7 @@
       {/if}
     </main>
   </div>
+  {#if updating}<UpdateStrip {updating} publishing={publishing?.step !== undefined} />{/if}
   <ActivityStrip {library} {publishing} ondownloads={() => (view = { page: "downloads" })} onpublishing={() => (view = { page: "publish" })} />
 </div>
 <div class="message" role="status">{message}</div>

@@ -110,7 +110,7 @@
   {const done = $derived(publishing.published)}
   <div class="notice done" role="status">
     {#if done.gameId === CLIENT_ID}
-      <p>{done.title} is published. The hub's start page now offers it for download.</p>
+      <p>{done.title} is published. The hub's start page now offers it for download, and installed clients offer the update.</p>
     {:else}
       <p>{done.title} is published. Everyone on this hub can install it now.</p>
       <button class="btn" onclick={() => onopen(done.gameId)}>Show it</button>

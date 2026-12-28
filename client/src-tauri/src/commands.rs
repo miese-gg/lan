@@ -19,6 +19,7 @@ use crate::account::{Account, Session, SystemStore, blocking};
 use crate::games::{Games, InstalledGame, PLATFORM, Platform};
 use crate::hub::{Body, Failure};
 use crate::publish::{Build, BuildSummary, NewRelease, Progress, System};
+use crate::update::{self, Ready};
 
 /// Both are opened on first use, because disks and password stores can be slow.
 #[derive(Default)]
@@ -27,6 +28,8 @@ pub struct App {
     games: OnceCell<Games>,
     /// Folders the author chose for publishing.
     builds: Mutex<HashMap<u64, Build>>,
+    /// A newer version of the client itself.
+    update: Mutex<Option<Ready>>,
 }
 
 type Result<T> = std::result::Result<T, Failure>;
@@ -56,6 +59,8 @@ async fn opened<'a>(app: &AppHandle, account: &'a mut Option<Account>) -> Result
 
 #[tauri::command]
 pub async fn session(app: AppHandle, state: State<'_, App>) -> Result<Session> {
+    // The interface asks this first, so its window works.
+    update::confirm();
     let mut account = state.account.lock().await;
     Ok(opened(&app, &mut account).await?.session().await)
 }
@@ -258,6 +263,36 @@ pub async fn publish(
     let folder = folder(&app)?.join("state").join("uploads");
     // A closed window no longer listens, which is fine.
     crate::publish::publish(&connection, &folder, new, move |progress| drop(on_progress.send(progress))).await
+}
+
+fn client(app: &AppHandle) -> Result<update::Client> {
+    let program = update::program().ok_or_else(|| Failure::new("storage_failed"))?;
+    Ok(update::Client::new(program, folder(app)?.join("state")))
+}
+
+/// Looks for a newer client, prepares it, and returns its version.
+#[tauri::command]
+pub async fn check_update(app: AppHandle, state: State<'_, App>) -> Result<Option<String>> {
+    if !update::enabled() {
+        return Ok(None);
+    }
+    let connection = opened(&app, &mut *state.account.lock().await).await?.connection()?;
+    let mut ready = state.update.lock().await;
+    *ready = client(&app)?.prepare(&connection, ready.clone()).await?;
+    Ok(ready.as_ref().map(|ready| ready.version.clone()))
+}
+
+/// Switches to the prepared version. If that works, this client quits.
+#[tauri::command]
+pub async fn restart_update(app: AppHandle, state: State<'_, App>) -> Result<()> {
+    if opened_games(&app, &state).await?.is_busy() {
+        return Err(Failure::new("update_busy"));
+    }
+    let mut ready = state.update.lock().await;
+    let (client, next) = (client(&app)?, ready.take().ok_or_else(|| Failure::new("invalid_request"))?);
+    blocking(move || client.restart(&next)).await?;
+    app.exit(0);
+    Ok(())
 }
 
 /// IDs become part of an address, so they must not contain anything with a meaning there.

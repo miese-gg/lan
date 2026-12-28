@@ -37,7 +37,7 @@ const NOT_STARTED: &str = "game_not_started";
 
 type Result<T> = std::result::Result<T, Failure>;
 
-fn fail<T>(code: &str) -> Result<T> {
+pub fn fail<T>(code: &str) -> Result<T> {
     Err(Failure::new(code))
 }
 
@@ -137,6 +137,11 @@ impl Games {
         lock(&self.0.installed).iter().map(|(id, game)| view(id, game)).collect()
     }
 
+    /// Tells whether any game is running or being changed.
+    pub fn is_busy(&self) -> bool {
+        !lock(&self.0.busy).is_empty()
+    }
+
     fn occupy(&self, id: &str) -> Result<Busy> {
         if lock(&self.0.busy).insert(id.to_owned()) { Ok(Busy(self.clone(), id.to_owned())) } else { fail(BUSY) }
     }
@@ -201,20 +206,7 @@ impl Games {
 
     /// Trusts nothing the hub says about a release unless the right author signed it.
     fn check_release(&self, id: &str, game: &Value, release: &Value) -> Result<Manifest> {
-        if !game["yanked_at"].is_null() || !release["yanked_at"].is_null() {
-            return fail(WITHDRAWN);
-        }
-        let (Some(text), Some(signature)) = (release["manifest_json"].as_str(), release["manifest_sig"].as_str()) else {
-            return fail(INVALID_RELEASE);
-        };
-        let manifest = Manifest::verify(text, signature).map_err(|problem| {
-            eprintln!("release of {id} rejected: {problem:?}");
-            let (Problem::Invalid | Problem::WrongSignature) = problem;
-            Failure::new(INVALID_RELEASE)
-        })?;
-        if manifest.game_id != id || release["version_seq"] != manifest.version_seq || release["version"] != manifest.version.as_str() {
-            return fail(INVALID_RELEASE);
-        }
+        let manifest = verify_release(id, game, release)?;
         let Some(author) = game["owner"]["user_id"].as_str() else { return fail(INVALID_RELEASE) };
         let mut authors = lock(&self.0.authors);
         match authors.get(author) {
@@ -333,11 +325,11 @@ fn folder_name(id: &str) -> String {
 }
 
 /// Appends a path from a verified manifest, which always uses forward slashes.
-fn join(folder: &Path, path: &str) -> PathBuf {
+pub fn join(folder: &Path, path: &str) -> PathBuf {
     path.split('/').fold(folder.to_owned(), |folder, part| folder.join(part))
 }
 
-fn read_json<T: Default + serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
+pub fn read_json<T: Default + serde::de::DeserializeOwned>(path: &Path) -> Result<T> {
     match fs::read(path) {
         Ok(content) => serde_json::from_slice(&content).map_err(|_| Failure::new(STORAGE_FAILED)),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(T::default()),
@@ -345,12 +337,32 @@ fn read_json<T: Default + serde::de::DeserializeOwned>(path: &Path) -> Result<T>
     }
 }
 
-fn write_json(path: &Path, value: &impl Serialize) -> Result<()> {
+pub fn write_json(path: &Path, value: &impl Serialize) -> Result<()> {
     write_private(path, &serde_json::to_vec_pretty(value).expect("the value is plain data")).map_err(storage)
 }
 
+/// Checks a release's signature and that it is the one the hub claims. Whether the signer may
+/// publish this game is for the caller to decide.
+pub fn verify_release(id: &str, game: &Value, release: &Value) -> Result<Manifest> {
+    if !game["yanked_at"].is_null() || !release["yanked_at"].is_null() {
+        return fail(WITHDRAWN);
+    }
+    let (Some(text), Some(signature)) = (release["manifest_json"].as_str(), release["manifest_sig"].as_str()) else {
+        return fail(INVALID_RELEASE);
+    };
+    let manifest = Manifest::verify(text, signature).map_err(|problem| {
+        eprintln!("release of {id} rejected: {problem:?}");
+        let (Problem::Invalid | Problem::WrongSignature) = problem;
+        Failure::new(INVALID_RELEASE)
+    })?;
+    if manifest.game_id != id || release["version_seq"] != manifest.version_seq || release["version"] != manifest.version.as_str() {
+        return fail(INVALID_RELEASE);
+    }
+    Ok(manifest)
+}
+
 /// Downloads all missing pieces. Pieces from an earlier attempt are kept if they are right.
-async fn download(hub: &Connection, artifact: &Artifact, path: &Path, progress: impl Fn(u64) + Send + Sync) -> Result<()> {
+pub async fn download(hub: &Connection, artifact: &Artifact, path: &Path, progress: impl Fn(u64) + Send + Sync) -> Result<()> {
     let (file, missing) = {
         let (path, artifact) = (path.to_owned(), artifact.clone());
         blocking(move || prepare(&path, &artifact)).await?
@@ -436,7 +448,7 @@ async fn fetch(hub: &Connection, target: &str, start: u64, length: u64, expected
 
 /// Unpacks an archive into a new folder. Only files from the signed list are ever written, each
 /// exactly once and with exactly the signed content.
-fn unpack(archive: &Path, artifact: &Artifact, folder: &Path) -> Result<()> {
+pub fn unpack(archive: &Path, artifact: &Artifact, folder: &Path) -> Result<()> {
     fs::create_dir_all(folder).map_err(storage)?;
     let mut unpacker = Unpacker { folder, missing: artifact.files.iter().map(|file| (file.path.as_str(), file)).collect() };
     let source = io::BufReader::new(fs::File::open(archive).map_err(storage)?);

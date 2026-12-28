@@ -31,6 +31,7 @@ function start(session: SessionState, changes: Partial<Desktop> = {}) {
     games: async () => ({ platform: { os: "linux", arch: "x86_64" }, installed: [] }),
     installer: { install: async (_game, size, onprogress) => onprogress(size), play: async () => {}, uninstall: async () => true },
     publisher: publisherWith({}),
+    updater: { check: async () => null, restart: async () => {} },
     hub: () => sampleHub(sampleGames, sampleReleases),
     ...changes,
   };
@@ -130,6 +131,51 @@ test("explains why a release was not installed or a game did not start", async (
   expect(await screen.findByText(/couldn't be started/)).toBeTruthy();
 });
 
+describe("updating the client", () => {
+  const restartButton = async () => (await screen.findByRole("button", { name: "Restart" })) as HTMLButtonElement;
+
+  test("offers a restart when a new version is ready", async () => {
+    const restart = vi.fn(() => new Promise<void>(() => {}));
+    start(ready, { updater: { check: async () => "0.0.3", restart } });
+    expect(await screen.findByText(/Update ready: miese\.gg LAN client 0\.0\.3/)).toBeTruthy();
+    await fireEvent.click(await restartButton());
+    expect(await screen.findByText(/Starting version 0\.0\.3/)).toBeTruthy();
+    expect((await restartButton()).disabled).toBe(true);
+    expect(restart).toHaveBeenCalledOnce();
+  });
+
+  test("can be tried again after closing a game, but not if the new version is broken", async () => {
+    const restart = vi.fn().mockRejectedValueOnce(new HubError("update_busy")).mockRejectedValueOnce(new HubError("update_failed"));
+    start(ready, { updater: { check: async () => "0.0.3", restart } });
+    await fireEvent.click(await restartButton());
+    expect(await screen.findByText(/Close it first, then restart/)).toBeTruthy();
+    await fireEvent.click(await restartButton());
+    expect(await screen.findByText(/the previous one is back/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Restart" })).toBeNull();
+    await press("Close");
+    expect(screen.queryByText(/the previous one is back/)).toBeNull();
+  });
+
+  test("looks again every five minutes and reports a problem only once", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      const check = vi.fn().mockRejectedValueOnce(new HubError("offline")).mockRejectedValue(new HubError("update_renamed"));
+      start(ready, { updater: { check, restart: async () => {} } });
+      await expect.poll(() => check.mock.calls.length).toBe(1);
+      expect(screen.queryByRole("alert")).toBeNull();
+      vi.advanceTimersByTime(5 * 60_000);
+      expect(await screen.findByText(/file or folder was renamed/)).toBeTruthy();
+      await press("Close");
+      vi.advanceTimersByTime(5 * 60_000);
+      await expect.poll(() => check.mock.calls.length).toBe(3);
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(screen.queryByText(/file or folder was renamed/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("publishing", () => {
   const author = sampleGames.find((game) => game.owner.nickname === "flo")!.owner;
   const own: SessionState = { status: "ready", hub: "http://lanbox.local:8080", user: { ...user, user_id: author.user_id } };
@@ -194,7 +240,7 @@ describe("publishing", () => {
     let report: (step: PublishStep) => void = () => {};
     let finish: () => void = () => {};
     const publish: Publisher["publish"] = (_release, onstep) => new Promise((resolve) => ([report, finish] = [onstep, resolve]));
-    start(own, { publisher: publisherWith({ chooseBuild: async () => oneProgram, publish }) });
+    start(own, { publisher: publisherWith({ chooseBuild: async () => oneProgram, publish }), updater: { check: async () => "0.0.3", restart: async () => {} } });
     await press("Publish");
     await chooseGame("lan-bingo");
     await fill("Version", "0.9");
@@ -205,6 +251,7 @@ describe("publishing", () => {
     await screen.findAllByText("Packing 12 MB, 50%");
     expect((await bars()).map((bar) => bar.getAttribute("aria-valuenow"))).toEqual(["50", "50"]);
 
+    expect((await screen.findByRole("button", { name: "Restart" }) as HTMLButtonElement).disabled).toBe(true);
     await press("Library");
     report({ step: "uploading", sent: 3e6, size: 4e6 });
     expect(await screen.findByText("Uploading 3 MB of 4 MB")).toBeTruthy();

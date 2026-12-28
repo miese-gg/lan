@@ -60,6 +60,14 @@ export function describeError(error: unknown): string {
       return "This version is not available for your system.";
     case "game_busy":
       return "The game is running or being changed. Close it first, then try again.";
+    case "update_busy":
+      return "A game is running or being changed. Close it first, then restart.";
+    case "update_failed":
+      return "The new version of the client didn't start, so the previous one is back. Tell an admin.";
+    case "update_not_writable":
+      return "There is a new version of the client, but it can't change its own folder. Move the client to a folder of your own, then start it again.";
+    case "update_renamed":
+      return "There is a new version of the client, but this one can't update itself because its file or folder was renamed. Download the new version from the hub's start page.";
     case "not_installed":
       return "The game is not installed.";
     case "game_not_started":

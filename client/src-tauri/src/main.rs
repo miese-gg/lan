@@ -10,11 +10,13 @@ mod manifest;
 #[cfg(target_os = "linux")]
 mod menu;
 mod publish;
+mod update;
 
 /// Turns off a way of drawing that fails with some graphics drivers.
 const WEBKIT_SETTING: &str = "WEBKIT_DISABLE_DMABUF_RENDERER";
 
 fn main() {
+    update::program(); // Remembers the path before anything can move.
     #[cfg(target_os = "linux")]
     {
         avoid_blank_window_on_nvidia();
@@ -41,6 +43,8 @@ fn main() {
             commands::get_picture,
             commands::choose_build,
             commands::publish,
+            commands::check_update,
+            commands::restart_update,
         ])
         .run(tauri::generate_context!())
         .expect("the app window could not be opened");
