@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+src-tauri/target/
+src-tauri/gen/
+coverage/
+*.local
+*.log
+.DS_Store
+*~
