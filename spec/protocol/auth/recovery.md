@@ -56,7 +56,7 @@ Flow:
 
 A transport failure after redemption can require a newly issued code; the hub must not reuse or
 "unredeem" a code to simplify retries. Plain HTTP is acceptable only under the documented
-trusted-LAN threat model. TLS is mandatory off-LAN.
+trusted-LAN threat model.
 
 ## Replacing a lost key
 

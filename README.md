@@ -3,8 +3,15 @@
 A platform for the games at a LAN party: one computer runs the **hub**, and everyone else uses the **client** to
 install, play, and publish games. It needs no internet during the party.
 
+![The library in the client: installed games with Play and Update buttons, and more games on the hub](docs/screenshots/library.png)
+
+| A game in the client | The hub's screen for the room |
+|---|---|
+| ![A game page with picture, description, release notes, and details](docs/screenshots/game.png) | ![The kiosk screen with the hub's address, an invite code, and the newest games](docs/screenshots/kiosk.png) |
+
 **Status:** early development. Accounts, games, publishing, client updates, and managing the hub work. Recovering a
-lost password, voice, chat, and a knowledge base will follow; see the [concept](spec/design/concept.md).
+lost password, voice, chat, and a knowledge base will follow; see the [concept](spec/design/concept.md). The client
+is used on Linux; Windows and macOS still have to be tried on real computers.
 
 ## Where to start
 
@@ -24,6 +31,7 @@ lost password, voice, chat, and a knowledge base will follow; see the [concept](
 | [`hub/`](hub/README.md) | The server, written in Go, with its start page and kiosk screen |
 | [`client/`](client/README.md) | The desktop client for Windows, Linux, and macOS, built with Tauri, Rust, and Svelte |
 | [`spec/`](spec/README.md) | The concept, and the binding rules and shared test cases for hub and client |
+| `docs/` | The pictures on this page |
 
 Hub and client share one version number, so a hub and a client with the same version always fit together.
 
@@ -40,9 +48,11 @@ make setup      # install the packages for tests and interface
 make test       # run all tests
 make run-hub    # start a hub on this computer
 make run-client # start the client, in a second terminal
+make -C hub admin NAME=<nickname> # print the code to join as the first admin
 ```
 
-`make` lists all targets. Each folder has its own `Makefile` with more.
+`make` lists all targets, such as `make test-together`, which tests the client with a real hub. Each folder has its own
+`Makefile` with more.
 
 ## License
 

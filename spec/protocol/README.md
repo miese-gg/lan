@@ -38,13 +38,25 @@ protocol/
 └── tools/                   # Vector generation and validation
 ```
 
-Current contracts cover public hub discovery, invite registration and current identity, backup
-recovery and lost-key replacement, key rotation and key history, admin users and codes, the audit log, resumable artifact uploads and ranged
-downloads, LAN sharing between clients, game creation, editing, and catalogue reads, signed release
-publication, withdrawal and version rules, distribution of the client, live messages, strict NIP-98 authentication,
-release-manifest structure, cross-field release semantics, and release-manifest signing. Other
-directories are introduced with their corresponding contracts and tests rather than as empty
-placeholders.
+## Contracts
+
+A contract can exist before the hub and client follow it.
+
+| Contract | Document | Hub and client |
+|---|---|---|
+| Signed requests (NIP-98) | [nip98.md](./auth/nip98.md) | Work |
+| Registration with an invite | [registration.md](./auth/registration.md) | Work |
+| Users and invites for admins | [admin-codes.md](./auth/admin-codes.md) | Work, except recovery codes |
+| Recovering a lost password or key | [recovery.md](./auth/recovery.md) | Planned |
+| Key rotation and history | [key-rotation.md](./auth/key-rotation.md) | Planned |
+| Audit log | [audit-log.md](./auth/audit-log.md) | The hub writes it; reading it is planned |
+| Uploads and downloads | [artifact-uploads.md](./distribution/artifact-uploads.md), [artifact-downloads.md](./distribution/artifact-downloads.md) | Work |
+| Games: creating, listing, editing | [game-catalogue.md](./distribution/game-catalogue.md), [game-editing.md](./distribution/game-editing.md) | Work |
+| Signed releases | [release-manifest.md](./signing/release-manifest.md), [its rules](./validation/release-manifest.md), [release-publication.md](./distribution/release-publication.md) | Work |
+| Withdrawing and choosing versions | [release-control.md](./distribution/release-control.md) | Work |
+| Distributing the client | [client.md](./distribution/client.md) | Work |
+| Live messages | [live-messages.md](./live/live-messages.md) | Planned |
+| Sharing downloads between clients | [lan-sharing.md](./distribution/lan-sharing.md) | Planned |
 
 ## Contract rules
 
@@ -59,80 +71,16 @@ placeholders.
 
 ## Tooling
 
-The Python environment is managed entirely by [uv](https://docs.astral.sh/uv/). `.venv/` and local uv caches are untracked;
-`.python-version`, `pyproject.toml`, and `uv.lock` are tracked so another host can recreate the
-same environment:
+In the folder `spec/`:
 
-```bash
-uv sync --frozen
-uv run python tools/validate_release_manifest_vectors.py
-uv run python tools/validate_nip98_vectors.py
-uv run python tools/validate_registration_vectors.py
-uv run python tools/validate_recovery_vectors.py
-uv run python tools/validate_recovery_state.py
-uv run python tools/validate_key_rotation.py
-uv run python tools/validate_admin_codes_vectors.py
-uv run python tools/validate_admin_codes_state.py
-uv run python tools/validate_audit_log.py
-uv run python tools/validate_upload_vectors.py
-uv run python tools/validate_artifact_upload_state.py
-uv run python tools/validate_artifact_download_state.py
-uv run python tools/validate_game_vectors.py
-uv run python tools/validate_game_state.py
-uv run python tools/validate_game_editing.py
-uv run python tools/validate_client.py
-uv run python tools/validate_release_publication_vectors.py
-uv run python tools/validate_release_publication_state.py
-uv run python tools/validate_release_control.py
-uv run python tools/validate_live_messages.py
-uv run python tools/validate_lan_sharing.py
-```
+| Command | Purpose |
+|---|---|
+| `make setup` | Create the Python environment with [uv](https://docs.astral.sh/uv/) |
+| `make test` | Check all contracts and test vectors |
+| `make vectors` | Write the test vectors again after an intentional change of a contract |
 
-To regenerate deterministic vectors after an intentional contract change:
-
-```bash
-uv run python tools/generate_release_manifest_vectors.py
-uv run python tools/generate_nip98_vectors.py
-uv run python tools/generate_registration_vectors.py
-uv run python tools/generate_recovery_vectors.py
-uv run python tools/generate_recovery_state_vectors.py
-uv run python tools/generate_key_rotation_vectors.py
-uv run python tools/generate_admin_codes_vectors.py
-uv run python tools/generate_admin_codes_state_vectors.py
-uv run python tools/generate_audit_log_vectors.py
-uv run python tools/generate_upload_vectors.py
-uv run python tools/generate_artifact_upload_state_vectors.py
-uv run python tools/generate_artifact_download_state_vectors.py
-uv run python tools/generate_game_vectors.py
-uv run python tools/generate_game_state_vectors.py
-uv run python tools/generate_game_editing_vectors.py
-uv run python tools/generate_release_publication_vectors.py
-uv run python tools/generate_release_publication_state_vectors.py
-uv run python tools/generate_release_control_vectors.py
-uv run python tools/generate_live_messages_vectors.py
-uv run python tools/generate_lan_sharing_vectors.py
-uv run python tools/validate_release_manifest_vectors.py
-uv run python tools/validate_nip98_vectors.py
-uv run python tools/validate_registration_vectors.py
-uv run python tools/validate_recovery_vectors.py
-uv run python tools/validate_recovery_state.py
-uv run python tools/validate_key_rotation.py
-uv run python tools/validate_admin_codes_vectors.py
-uv run python tools/validate_admin_codes_state.py
-uv run python tools/validate_audit_log.py
-uv run python tools/validate_upload_vectors.py
-uv run python tools/validate_artifact_upload_state.py
-uv run python tools/validate_artifact_download_state.py
-uv run python tools/validate_game_vectors.py
-uv run python tools/validate_game_state.py
-uv run python tools/validate_game_editing.py
-uv run python tools/validate_client.py
-uv run python tools/validate_release_publication_vectors.py
-uv run python tools/validate_release_publication_state.py
-uv run python tools/validate_release_control.py
-uv run python tools/validate_live_messages.py
-uv run python tools/validate_lan_sharing.py
-```
+`tools/` contains one `generate_*.py` and one `validate_*.py` for each family of vectors. They can also be run alone, for
+example with `uv run python tools/validate_client.py` in this folder.
 
 ## Consumer workflow
 

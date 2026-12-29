@@ -18,4 +18,5 @@ make setup
 make test
 ```
 
-[`protocol/README.md`](./protocol/README.md#tooling) lists the single commands.
+After changing a rule, change its generator in `protocol/tools/` too, run `make vectors`, and look at what changed in
+`protocol/test-vectors/`.

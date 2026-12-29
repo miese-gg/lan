@@ -270,7 +270,7 @@ fn parse_origin(text: &str) -> Result<String, Failure> {
     let url = Url::parse(&text).map_err(|_| invalid())?;
     let plain =
         url.username().is_empty() && url.password().is_none() && url.path() == "/" && url.query().is_none() && url.fragment().is_none();
-    // Encrypted connections will come together with hubs outside the LAN.
+    // Hubs are only on the LAN, where nobody can issue certificates.
     if url.scheme() != "http" || url.host_str().is_none_or(str::is_empty) || !plain {
         return Err(invalid());
     }

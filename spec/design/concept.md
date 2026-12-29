@@ -5,9 +5,7 @@ self-hosted hub that hands out self-made games, hosts voice and text chat, and k
 shared knowledge base.
 
 Status: **v1 scope frozen; technical contracts open to targeted correction in [`spec/protocol`](../protocol/README.md)**.
-Online play / hosted VPS deployment is explicitly out of scope for v1, but the design keeps
-deployment-specific URLs and secrets in configuration so a later VPS move does not require
-redesigning the client or hub.
+The hub is made for a LAN. Online play and running it on the internet are out of scope.
 
 Concept v2 keeps the original architecture and feature scope. It clarifies repository and
 protocol ownership, key rotation, recovery, release signing,
@@ -28,13 +26,12 @@ backup behaviour.
 | Shared notes for *all* games, not just miese games | Knowledge base with collections, structured fields, full-text search |
 | Zero-config on the LAN | `lanbox.local`, invite links and codes |
 | Hub and client that always fit together | One repository and one version for both, versioned contracts, and shared golden test vectors |
-| Survive the move to a VPS | Canonical public URL from env, HTTPS in front, nothing machine-specific |
 
 ## 2. Scope decisions
 
 | Decision | Choice | Rationale |
 |---|---|---|
-| Platform of hub | Linux laptop, **Docker Compose** | Reproducible; the same deployment model runs on a VPS later |
+| Platform of hub | Linux laptop, **Docker Compose** | Reproducible, and the laptop needs nothing but Docker |
 | Hub language | **Go**, single static hub binary, one hub container | One build, no cgo, fits the Tauri/Rust-adjacent skillset |
 | Client framework | **Tauri 2 + Svelte + TypeScript** | Small shell, straightforward UI |
 | Client targets | Windows (zip), Linux (tar.gz), macOS (install script) | Unpack once; after that the client updates itself |
@@ -51,7 +48,7 @@ backup behaviour.
 | Chat | Hub WebSocket + SQLite + FTS5 | Simple CRUD; moderation is a column update |
 | Knowledge base | Wiki-write, login-only | Revisions make vandalism reversible |
 | Secrets in KB | **Hash only** (argon2id) | Plaintext secret-field values are never stored, indexed, exported, or logged |
-| Registration | Invite codes only; registration can also be disabled | Works on LAN and VPS |
+| Registration | Invite codes only; registration can also be disabled | Only people at the party get an account |
 | Web pages | Only a public start page and the kiosk screen; everything else is in the desktop client | The client already proves who someone is, so nobody needs a second login |
 | Admin surface | Admin page in the desktop client | One place to manage the hub |
 | Specification source of truth | [`spec/`](../README.md) in the same repository | Go and Rust implementations verify identical contracts and test vectors |
@@ -126,8 +123,7 @@ non-voice features continue when murmur or voicebridge is unavailable.
 
 The hub's canonical address comes from `MIESE_PUBLIC_URL`, never a hardcoded client URL.
 The client uses this exact origin in NIP-98 URL tags. The hub redirects or rejects requests
-using an unexpected public origin; reverse-proxy deployments preserve the externally
-visible scheme, host, port, path, and query.
+using an unexpected public origin.
 
 ### Protocol compatibility
 
@@ -155,7 +151,7 @@ visible scheme, host, port, path, and query.
 - A malicious hub can deny service and alter unsigned chat/KB/catalogue responses. It cannot
   forge a new release signature without an authorized private key, but it can withhold or
   reorder unsigned metadata. Clients retain monotonic release state and key history.
-- HTTPS is mandatory before exposing the hub on an untrusted network or VPS.
+- The hub uses plain HTTP and must not be reachable from the internet or another untrusted network.
 
 ## 4. Identity, authentication & recovery
 
@@ -377,7 +373,7 @@ release, chat message, or KB attachment are retained.
 | Downgrade / replay | Monotonic `version_seq`; no automatic downgrade, only explicit old-version install |
 | Normal key rotation | Old-key authorization + new-key proof + persistent client key history |
 | Lost-key recovery | Admin-gated replacement, old-key revocation, prominent client confirmation |
-| First-use catalogue manipulation | Trusted-LAN assumption and trust-on-first-use key storage; HTTPS required off-LAN |
+| First-use catalogue manipulation | Trusted-LAN assumption and trust-on-first-use key storage |
 | Tampered client update | Signed with [the hub's own key](#the-hubs-key), which clients remember when they join. Whoever controls the hub can update every client; accepted for a LAN |
 
 ### Key history and old releases
@@ -881,25 +877,7 @@ expectations, not guarantees that unsigned/ad-hoc binaries bypass every OS secur
   arbitrary post-processing step.
 - Mumble client installation is documented separately for supported macOS releases.
 
-## 16. Moving to a VPS later
-
-| Concern | Change |
-|---|---|
-| Public URL | Set canonical `MIESE_PUBLIC_URL`; clients are re-invited/repointed if the origin changes |
-| TLS | HTTPS reverse proxy in front is mandatory |
-| NIP-98 URLs | Proxy preserves the canonical external origin used in signed URL tags |
-| Discovery | DNS + invite links replace `.local` |
-| Registration | `MIESE_ALLOW_REGISTRATION=disabled` by default; enable invite-only only as needed |
-| Recovery | Keep one-time recovery codes, generic responses, and strict per-IP/user rate limits |
-| Rate limiting | Apply to register, all recovery routes, and KB verify |
-| Firewall | Reachable HTTPS and UDP 64738 for Mumble |
-| Data | Restore the verified backup procedure, including required secrets and Mumble state |
-| Trust | HTTPS protects transport; signed releases remain necessary |
-
-A VPS move is configuration plus a tested migration/restore, not a claim that an unsafe public
-HTTP deployment becomes safe merely by changing one environment variable.
-
-## 17. Build order
+## 16. Build order
 
 0. **Protocol skeleton** — repository boundaries, stable users/keys, `/api/v1`,
    canonical signing bytes, recovery decisions, schemas, and golden vectors.
@@ -928,11 +906,11 @@ HTTP deployment becomes safe merely by changing one environment variable.
 Steps 0–4 are load-bearing; everything after leans on them. Security and compatibility tests
 start with the first vertical slice rather than being deferred to step 10.
 
-## 18. Risks & non-goals
+## 17. Risks & non-goals
 
 | Item | Note |
 |---|---|
-| Plain HTTP LAN | Trusted wired LAN only; no confidentiality, HTTPS mandatory off-LAN |
+| Plain HTTP LAN | Trusted wired LAN only; no confidentiality |
 | Anonymous/offline password attacks | Backup fetch requires a one-time code; weak passwords remain a risk after ciphertext theft |
 | Malicious author | Policy plus signatures, yank, visible changelogs, offered updates |
 | Malicious hub/host admin | Can alter unsigned state/availability; signed artifacts limit silent changes |
@@ -944,9 +922,9 @@ start with the first vertical slice rather than being deferred to step 10.
 | Save preservation | Best-effort for arbitrary games; no universal guarantee |
 | No sandbox for games | Accepted clan trust model; safe extraction and verified hashes are not sandboxing |
 | Private rooms / DMs | Out of scope for v1 |
-| Online play | Out of scope for v1 |
+| Online play, hub on the internet | Out of scope |
 
-## 19. Open items for later
+## 18. Open items for later
 
 - Sharing pieces while still downloading
 - Delta patches
@@ -961,7 +939,7 @@ start with the first vertical slice rather than being deferred to step 10.
 - File drop between users (same artifact pipeline)
 - Public hosted MkDocs site when the clan chooses to publish documentation
 
-## 20. Normative references
+## 19. Normative references
 
 [`spec/protocol`](../protocol/README.md) defines exact profiles and test vectors for these external contracts:
 

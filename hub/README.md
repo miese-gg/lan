@@ -3,8 +3,8 @@
 The server of the miese.gg LAN platform, written in Go. It is one program with a SQLite database.
 
 **Status:** early development. Accounts and games work, from uploading and publishing to editing and withdrawing.
-Admins manage invites and games, and see all users, in the desktop client. Recovery, live messages, LAN sharing, and reading
-the audit log will follow.
+Admins manage invites and games, and see all users, in the [client](../client/README.md). Recovery, live messages, LAN
+sharing, reading the audit log, and voice will follow.
 
 **Setting up a LAN party?** Follow [deploy/README.md](deploy/README.md), which uses Docker.
 
@@ -13,33 +13,36 @@ the audit log will follow.
 You need [Go](https://go.dev/dl/) 1.27 or newer.
 
 ```bash
-MIESE_PUBLIC_URL=http://localhost:8080 go run . serve
+make run
 ```
 
-Then open <http://localhost:8080>. Stop the hub with Ctrl+C.
+Then open <http://localhost:8080>. Stop the hub with Ctrl+C. If you have
+[built the client](../client/README.md#building-a-version-for-everyone), the hub offers it there.
 
-To create the first admin, use the same settings and print an invite:
+While the hub is running, these commands in a second terminal print an invite for the first admin, and the secret link
+for the screen that shows everyone the address and an invite code:
 
 ```bash
-MIESE_PUBLIC_URL=http://localhost:8080 go run . create-admin <nickname>
+make admin NAME=<nickname>
+make kiosk
 ```
 
-`go run . kiosk` prints the secret link for the screen that shows the address and an invite code to everyone.
+Both must use the same data folder as the running hub. If you start it with `MIESE_DATA_DIR=/tmp/hub make run`, also
+use `MIESE_DATA_DIR=/tmp/hub make kiosk`. The commands print the folder they used.
 
 | Command | Purpose |
 |---|---|
-| `go test ./...` | Run the tests |
-| `go vet ./...` | Check the code |
-| `CGO_ENABLED=0 go build -o hub .` | Build the single `hub` file |
+| `make test` | Check the code and licenses, and run the tests |
+| `make build` | Build the single `hub` file |
 
-`make` lists shorter names for these and more, such as `make run` and `make test`.
+`make` lists all commands.
 
 ## Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `MIESE_PUBLIC_URL` | required | Exact address that clients use, such as `http://lanbox.local:8080` |
-| `MIESE_MUMBLE_URL` | public host, port 64738 | Host and port of the voice server |
+| `MIESE_MUMBLE_URL` | public host, port 64738 | Host and port of the voice server, which clients don't use yet |
 | `MIESE_LISTEN` | `:8080` | Local address and port |
 | `MIESE_DATA_DIR` | `data/hub` | Folder for the database and game files |
 | `MIESE_CLIENT_DIR` | none | Folder with the client that the hub signs and offers: a file `VERSION`, and `windows.zip`, `linux.tar.gz`, `macos.tar.gz`, or some of them |

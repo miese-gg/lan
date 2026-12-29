@@ -67,48 +67,5 @@ consumer tests.
 Consumers may use their own JSON Schema validator. When checking the timestamp `format` as
 well as the explicit UTC pattern, enable the validator's format checker.
 
-Generated vector files are deterministic. Regenerate them and run every outcome with:
-
-```bash
-uv sync --frozen
-uv run python tools/generate_release_manifest_vectors.py
-uv run python tools/generate_nip98_vectors.py
-uv run python tools/generate_registration_vectors.py
-uv run python tools/generate_recovery_vectors.py
-uv run python tools/generate_recovery_state_vectors.py
-uv run python tools/generate_key_rotation_vectors.py
-uv run python tools/generate_admin_codes_vectors.py
-uv run python tools/generate_admin_codes_state_vectors.py
-uv run python tools/generate_audit_log_vectors.py
-uv run python tools/generate_upload_vectors.py
-uv run python tools/generate_artifact_upload_state_vectors.py
-uv run python tools/generate_artifact_download_state_vectors.py
-uv run python tools/generate_game_vectors.py
-uv run python tools/generate_game_state_vectors.py
-uv run python tools/generate_game_editing_vectors.py
-uv run python tools/generate_release_publication_vectors.py
-uv run python tools/generate_release_publication_state_vectors.py
-uv run python tools/generate_release_control_vectors.py
-uv run python tools/generate_live_messages_vectors.py
-uv run python tools/generate_lan_sharing_vectors.py
-uv run python tools/validate_release_manifest_vectors.py
-uv run python tools/validate_nip98_vectors.py
-uv run python tools/validate_registration_vectors.py
-uv run python tools/validate_recovery_vectors.py
-uv run python tools/validate_recovery_state.py
-uv run python tools/validate_key_rotation.py
-uv run python tools/validate_admin_codes_vectors.py
-uv run python tools/validate_admin_codes_state.py
-uv run python tools/validate_audit_log.py
-uv run python tools/validate_upload_vectors.py
-uv run python tools/validate_artifact_upload_state.py
-uv run python tools/validate_artifact_download_state.py
-uv run python tools/validate_game_vectors.py
-uv run python tools/validate_game_state.py
-uv run python tools/validate_game_editing.py
-uv run python tools/validate_release_publication_vectors.py
-uv run python tools/validate_release_publication_state.py
-uv run python tools/validate_release_control.py
-uv run python tools/validate_live_messages.py
-uv run python tools/validate_lan_sharing.py
-```
+Generated vector files are deterministic. After changing a contract, run `make vectors` and `make test` in the folder
+`spec/`.

@@ -37,8 +37,8 @@ conforming previous consumer to reject valid new data, including:
   semantics, or replay rules.
 - Changing an existing error's meaning or required authentication behaviour.
 
-New REST and WebSocket majors use new paths such as `/api/v2` and `/ws/v2`. Manifest and
-updater schemas use their explicit `manifest_version` and `schema_version` fields.
+New REST and WebSocket majors use new paths such as `/api/v2` and `/ws/v2`. Manifests
+carry their own `manifest_version`.
 
 ## Consumer requirements
 

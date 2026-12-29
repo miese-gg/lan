@@ -15,6 +15,7 @@ sudo reboot
 - Members of the `docker` group can do everything on this computer, like root.
 - The name makes the laptop reachable as `lanbox.local`. Ubuntu Desktop announces it by itself.
 - Use a network cable. Wi-Fi often keeps computers from seeing each other.
+- The hub is only made for the local network and doesn't encrypt anything. Don't make it reachable from the internet.
 
 Keep the laptop awake while it is plugged in:
 
@@ -35,8 +36,12 @@ docker compose up -d --build
 docker compose exec hub hub create-admin <your nickname>
 ```
 
-Enter the printed code in the [client](../../client/README.md#building-a-version-for-everyone), with `lanbox.local:8080` as the hub. The hub starts again by itself after a
+Enter the printed code in the client, with `lanbox.local:8080` as the hub. The hub starts again by itself after a
 reboot.
+
+This hub doesn't contain the client yet, so its start page can't offer it. Until the
+[finished releases](../../spec/design/concept.md#releases-planned) exist,
+[build the client](../../client/README.md#building-a-version-for-everyone) and hand it to the players yourself.
 
 Run all commands below in the folder `lan/hub`.
 
