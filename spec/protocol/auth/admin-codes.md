@@ -15,29 +15,8 @@ Redeeming codes is defined in [registration.md](./registration.md) and
 
 ## Who may do what
 
-Every request requires a user whose **current** role is `admin`, checked on each request. There
-are two ways to authenticate:
-
-- **Desktop:** strict NIP-98 with the admin's active key.
-- **Panel:** an admin browser session, as defined in [browser-sessions.md](./browser-sessions.md).
-  Mutations also require CSRF and Origin checks.
-
-The admin panel can run on an unattended kiosk screen. A person who walks up to it must not be able
-to take over an account or become an admin. The panel therefore has fewer rights:
-
-| Operation | Desktop | Panel |
-|---|---|---|
-| List users | Yes | Yes |
-| Create, list, and revoke member invites | Yes | Yes |
-| List and revoke admin invites | Yes, without the code | Yes, without the code |
-| Create an admin invite | Yes | No |
-| Create a recovery code of either kind | Yes | No |
-| Revoke a recovery code | Yes | Yes |
-
-The hub enforces this table. Hiding a button in the panel is not sufficient. A forbidden panel
-request receives `403 admin_desktop_required` and changes nothing.
-
-Loopback or kiosk origin never grants any rights. The kiosk must not offer a way to a terminal.
+Every request requires strict NIP-98 with the active key of a user whose **current** role is `admin`. The hub checks
+the role on each request. The kiosk screen gives nobody any rights and must not offer a way to a terminal.
 
 ## Host commands
 
@@ -147,10 +126,8 @@ entry on the previous page. `next_after` is `null` on the last page.
 | Status | Error | Meaning |
 |---|---|---|
 | `400` | `invalid_request` | Invalid body, path, or query |
-| `401` | `authentication_required` | Missing or invalid NIP-98 key or browser session |
-| `403` | `browser_request_rejected` | Panel request failed the CSRF or Origin check |
+| `401` | `authentication_required` | Missing or invalid NIP-98 key |
 | `403` | `admin_required` | Authenticated user is not currently an admin |
-| `403` | `admin_desktop_required` | Operation is not allowed from the panel |
 | `404` | `user_not_found`, `invite_not_found`, `recovery_code_not_found` | Unknown ID |
 | `409` | `code_already_used` | Code was redeemed and cannot be revoked |
 | `429` | `rate_limited` | Request rate limit |

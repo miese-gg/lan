@@ -6,7 +6,7 @@ This document supplements [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml) for:
 - `POST /api/v1/auth/recovery/replace-key`
 
 Rotation by a user who still has their key is defined in [key-rotation.md](./key-rotation.md), together
-with the key history that shows recoveries to other members. Browser sessions are a separate contract.
+with the key history that shows recoveries to other members.
 
 ## Recovery codes
 
@@ -76,7 +76,6 @@ Flow:
    - Activate the new key as the user's single active v1 publishing key, with origin `recovery` in the
      key history.
    - Replace the stored `ncryptsec` backup.
-   - Revoke all of the user's browser sessions and unused browser login codes, for both purposes.
    - Preserve the stable `user_id`, nickname, role, and game ownership.
    - Write the `recovery_redeem` [audit entry](./audit-log.md).
 5. Attempt Mumble credential rotation with the new independent secret. Return the current
@@ -124,5 +123,5 @@ uv run python tools/validate_recovery_state.py
 `recovery-v1.json` covers structural rejection. `recovery-state-v1.json` additionally covers
 well-formed wrong codes, unknown nicknames, wrong user/kind, expiry boundaries, used/revoked
 codes, sequential replay, concurrent redemption, NIP-98 failure, duplicate keys, voice-pending
-success, browser session and login-code revocation, and final account/code mutations. Hub
+success, and final account/code mutations. Hub
 integration tests must later prove the same state transitions against a real database and audit log.

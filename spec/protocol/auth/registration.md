@@ -5,7 +5,7 @@ This document supplements the normative operations and schemas in [`openapi/hub-
 - `POST /api/v1/auth/register`
 - `GET /api/v1/auth/me`
 
-Recovery and browser sessions are separate contracts. Creating and revoking invites is defined in
+Recovery is a separate contract. Creating and revoking invites is defined in
 [admin-codes.md](./admin-codes.md).
 
 ## Registration request
@@ -108,8 +108,7 @@ not `503`.
 - Current `role` (`member` or `admin`)
 
 Revoked, historical, unknown, or otherwise inactive keys receive generic
-`authentication_required`. The response contains no backup, invite, recovery, browser-session,
-or Mumble secret material.
+`authentication_required`. The response contains no backup, invite, recovery, or Mumble secret material.
 
 ## Validation
 

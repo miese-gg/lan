@@ -13,7 +13,6 @@
       "action": "invite_create",
       "actor_type": "host",
       "actor_user_id": null,
-      "via": null,
       "details": {
         "invite_id": "invite_test_0001",
         "role": "admin"
@@ -25,7 +24,6 @@
       "action": "invite_redeem",
       "actor_type": "code",
       "actor_user_id": null,
-      "via": null,
       "details": {
         "invite_id": "invite_test_0001",
         "user_id": "user_anni_1234",
@@ -38,7 +36,6 @@
       "action": "invite_create",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "panel",
       "details": {
         "invite_id": "invite_test_0001",
         "role": "member"
@@ -50,7 +47,6 @@
       "action": "invite_redeem",
       "actor_type": "code",
       "actor_user_id": null,
-      "via": null,
       "details": {
         "invite_id": "invite_test_0001",
         "user_id": "user_flo_1234",
@@ -63,7 +59,6 @@
       "action": "game_create",
       "actor_type": "user",
       "actor_user_id": "user_flo_1234",
-      "via": "desktop",
       "details": {
         "game_id": "quake-iii"
       }
@@ -74,7 +69,6 @@
       "action": "artifact_create",
       "actor_type": "user",
       "actor_user_id": "user_flo_1234",
-      "via": "desktop",
       "details": {
         "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
@@ -85,7 +79,6 @@
       "action": "release_publish",
       "actor_type": "user",
       "actor_user_id": "user_flo_1234",
-      "via": "desktop",
       "details": {
         "game_id": "quake-iii",
         "release_id": "release_test_0001",
@@ -98,7 +91,6 @@
       "action": "version_choose",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "desktop",
       "details": {
         "game_id": "quake-iii",
         "version_rule": "required",
@@ -111,7 +103,6 @@
       "action": "version_choose",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "desktop",
       "details": {
         "game_id": "quake-iii",
         "version_rule": "newest",
@@ -124,7 +115,6 @@
       "action": "release_yank",
       "actor_type": "user",
       "actor_user_id": "user_flo_1234",
-      "via": "desktop",
       "details": {
         "game_id": "quake-iii",
         "release_id": "release_test_0001",
@@ -137,7 +127,6 @@
       "action": "release_unyank",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "desktop",
       "details": {
         "game_id": "quake-iii",
         "release_id": "release_test_0001"
@@ -149,7 +138,6 @@
       "action": "game_yank",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "panel",
       "details": {
         "game_id": "quake-iii",
         "reason": "Wrong license."
@@ -161,7 +149,6 @@
       "action": "game_unyank",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "desktop",
       "details": {
         "game_id": "quake-iii"
       }
@@ -172,7 +159,6 @@
       "action": "recovery_create",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "desktop",
       "details": {
         "recovery_id": "recovery_test_0001",
         "user_id": "user_flo_1234",
@@ -185,7 +171,6 @@
       "action": "recovery_redeem",
       "actor_type": "code",
       "actor_user_id": null,
-      "via": null,
       "details": {
         "recovery_id": "recovery_test_0001",
         "user_id": "user_flo_1234",
@@ -198,7 +183,6 @@
       "action": "recovery_create",
       "actor_type": "host",
       "actor_user_id": null,
-      "via": null,
       "details": {
         "recovery_id": "recovery_test_0001",
         "user_id": "user_anni_1234",
@@ -211,7 +195,6 @@
       "action": "recovery_revoke",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "panel",
       "details": {
         "recovery_id": "recovery_test_0001",
         "user_id": "user_anni_1234"
@@ -223,7 +206,6 @@
       "action": "invite_revoke",
       "actor_type": "user",
       "actor_user_id": "user_anni_1234",
-      "via": "panel",
       "details": {
         "invite_id": "invite_test_0001"
       }
@@ -234,7 +216,6 @@
       "action": "key_rotate",
       "actor_type": "user",
       "actor_user_id": "user_flo_1234",
-      "via": "desktop",
       "details": {
         "user_id": "user_flo_1234"
       }
@@ -242,34 +223,30 @@
     {
       "seq": 20,
       "at": "2026-12-27T12:00:00Z",
-      "action": "browser_code_create",
+      "action": "game_edit",
       "actor_type": "user",
       "actor_user_id": "user_flo_1234",
-      "via": "desktop",
       "details": {
-        "user_id": "user_flo_1234",
-        "purpose": "member"
+        "game_id": "quake-iii"
       }
     },
     {
       "seq": 25,
       "at": "2026-12-27T12:00:00Z",
-      "action": "browser_login",
-      "actor_type": "code",
-      "actor_user_id": null,
-      "via": null,
+      "action": "picture_set",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
       "details": {
-        "user_id": "user_flo_1234",
-        "purpose": "member"
+        "game_id": "quake-iii",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       }
     },
     {
       "seq": 26,
       "at": "2026-12-27T12:00:00Z",
-      "action": "game_edit",
+      "action": "picture_remove",
       "actor_type": "user",
-      "actor_user_id": "user_flo_1234",
-      "via": "desktop",
+      "actor_user_id": "user_anni_1234",
       "details": {
         "game_id": "quake-iii"
       }
@@ -277,33 +254,9 @@
     {
       "seq": 27,
       "at": "2026-12-27T12:00:00Z",
-      "action": "picture_set",
-      "actor_type": "user",
-      "actor_user_id": "user_flo_1234",
-      "via": "desktop",
-      "details": {
-        "game_id": "quake-iii",
-        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-      }
-    },
-    {
-      "seq": 28,
-      "at": "2026-12-27T12:00:00Z",
-      "action": "picture_remove",
-      "actor_type": "user",
-      "actor_user_id": "user_anni_1234",
-      "via": "panel",
-      "details": {
-        "game_id": "quake-iii"
-      }
-    },
-    {
-      "seq": 29,
-      "at": "2026-12-27T12:00:00Z",
       "action": "release_publish",
       "actor_type": "host",
       "actor_user_id": null,
-      "via": null,
       "details": {
         "game_id": "@miese-client",
         "release_id": "release_test_0001",
@@ -320,7 +273,6 @@
         "action": "invite_steal",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "invite_id": "invite_test_0001"
         }
@@ -334,7 +286,6 @@
         "action": "invite_create",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "invite_id": "invite_test_0001",
           "role": "member",
@@ -350,7 +301,6 @@
         "action": "key_rotate",
         "actor_type": "user",
         "actor_user_id": "user_flo_1234",
-        "via": "desktop",
         "details": {
           "user_id": "user_flo_1234",
           "ncryptsec": "ncryptsec1test"
@@ -362,13 +312,11 @@
       "entry": {
         "seq": 1,
         "at": "2026-12-27T12:00:00Z",
-        "action": "browser_login",
-        "actor_type": "code",
-        "actor_user_id": null,
-        "via": null,
+        "action": "key_rotate",
+        "actor_type": "user",
+        "actor_user_id": "user_flo_1234",
         "details": {
           "user_id": "user_flo_1234",
-          "purpose": "member",
           "ip": "192.168.1.23"
         }
       }
@@ -381,7 +329,6 @@
         "action": "release_yank",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "game_id": "quake-iii",
           "release_id": "release_test_0001"
@@ -396,7 +343,6 @@
         "action": "release_unyank",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "game_id": "quake-iii",
           "release_id": null
@@ -411,7 +357,6 @@
         "action": "release_publish",
         "actor_type": "host",
         "actor_user_id": null,
-        "via": null,
         "details": {
           "game_id": "quake-iii",
           "release_id": "release_test_0001",
@@ -427,7 +372,6 @@
         "action": "release_publish",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "game_id": "@miese-client",
           "release_id": "release_test_0001",
@@ -443,7 +387,6 @@
         "action": "invite_redeem",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "user_id": "user_flo_1234",
           "invite_id": "invite_test_0001",
@@ -459,21 +402,6 @@
         "action": "invite_revoke",
         "actor_type": "user",
         "actor_user_id": null,
-        "via": "desktop",
-        "details": {
-          "invite_id": "invite_test_0001"
-        }
-      }
-    },
-    {
-      "name": "user-without-client",
-      "entry": {
-        "seq": 1,
-        "at": "2026-12-27T12:00:00Z",
-        "action": "invite_revoke",
-        "actor_type": "user",
-        "actor_user_id": "user_anni_1234",
-        "via": null,
         "details": {
           "invite_id": "invite_test_0001"
         }
@@ -487,7 +415,6 @@
         "action": "invite_create",
         "actor_type": "host",
         "actor_user_id": "user_anni_1234",
-        "via": null,
         "details": {
           "invite_id": "invite_test_0001",
           "role": "member"
@@ -502,7 +429,6 @@
         "action": "version_choose",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "game_id": "quake-iii",
           "version_rule": "newest",
@@ -518,7 +444,6 @@
         "action": "version_choose",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "game_id": "quake-iii",
           "version_rule": "required",
@@ -534,7 +459,6 @@
         "action": "invite_revoke",
         "actor_type": "user",
         "actor_user_id": "user_anni_1234",
-        "via": "desktop",
         "details": {
           "invite_id": "invite_test_0001"
         }
@@ -551,8 +475,6 @@
       "expected": {
         "status": 200,
         "seqs": [
-          29,
-          28,
           27,
           26,
           25,
@@ -591,11 +513,11 @@
       "expected": {
         "status": 200,
         "seqs": [
-          29,
-          28,
-          27
+          27,
+          26,
+          25
         ],
-        "next_before": 27
+        "next_before": 25
       }
     },
     {
@@ -696,7 +618,7 @@
       "expected": {
         "status": 200,
         "seqs": [
-          29,
+          27,
           7
         ],
         "next_before": null
@@ -727,8 +649,6 @@
       "expected": {
         "status": 200,
         "seqs": [
-          27,
-          26,
           25,
           20,
           19,

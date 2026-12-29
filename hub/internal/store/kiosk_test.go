@@ -48,7 +48,7 @@ func TestKioskInvite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.CreateInvite(ctx, Desktop(admin.ID), NewInvite{"invite_own", "OWN-CODE", "member", 48 * time.Hour}, start.Add(2*time.Hour)); err != nil {
+	if _, err := store.CreateInvite(ctx, ByUser(admin.ID), NewInvite{"invite_own", "OWN-CODE", "member", 48 * time.Hour}, start.Add(2*time.Hour)); err != nil {
 		t.Fatal(err)
 	}
 	show(start.Add(3*time.Hour), "d")

@@ -14,8 +14,6 @@ ACTIONS: dict[str, tuple[set[str], set[str]]] = {
     "recovery_revoke": ({USER, HOST}, {"recovery_id", "user_id"}),
     "recovery_redeem": ({CODE}, {"recovery_id", "user_id", "kind"}),
     "key_rotate": ({USER}, {"user_id"}),
-    "browser_code_create": ({USER, HOST}, {"user_id", "purpose"}),
-    "browser_login": ({CODE}, {"user_id", "purpose"}),
     "artifact_create": ({USER}, {"sha256"}),
     "game_create": ({USER}, {"game_id"}),
     "game_edit": ({USER}, {"game_id"}),

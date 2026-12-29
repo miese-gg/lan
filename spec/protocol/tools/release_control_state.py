@@ -39,12 +39,6 @@ def find_release(state: dict[str, Any], release_id: str) -> tuple[str, dict[str,
 def authorize(state: dict[str, Any], operation: dict[str, Any], owner: str | None) -> dict[str, Any] | None:
     """Return a rejection, or None if the actor may continue. `owner` is set only for release withdrawal."""
     is_admin = state["roles"][operation["user_id"]] == "admin"
-    if operation["client"] == "panel":
-        if not is_admin:
-            return rejection(403, "admin_required")
-        if operation["action"].startswith("undo_"):
-            return rejection(403, "admin_desktop_required")
-        return None
     if is_admin or operation["user_id"] == owner:
         return None
     return rejection(403, "release_ownership_rejected" if owner else "admin_required")

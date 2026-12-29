@@ -36,13 +36,13 @@ func (s *Store) mustExec(t *testing.T, query string, args ...any) {
 }
 
 type auditRow struct {
-	Action, ActorType, ActorUserID, Via string
-	Details                             map[string]any
+	Action, ActorType, ActorUserID string
+	Details                        map[string]any
 }
 
 func auditRows(t *testing.T, s *Store) []auditRow {
 	t.Helper()
-	rows, err := s.db.Query("SELECT action, actor_type, coalesce(actor_user_id, ''), coalesce(via, ''), details_json FROM audit_log ORDER BY seq")
+	rows, err := s.db.Query("SELECT action, actor_type, coalesce(actor_user_id, ''), details_json FROM audit_log ORDER BY seq")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func auditRows(t *testing.T, s *Store) []auditRow {
 	for rows.Next() {
 		var row auditRow
 		var text string
-		if err := rows.Scan(&row.Action, &row.ActorType, &row.ActorUserID, &row.Via, &text); err != nil {
+		if err := rows.Scan(&row.Action, &row.ActorType, &row.ActorUserID, &text); err != nil {
 			t.Fatal(err)
 		}
 		if err := json.Unmarshal([]byte(text), &row.Details); err != nil {
@@ -65,17 +65,16 @@ func auditRows(t *testing.T, s *Store) []auditRow {
 	return result
 }
 
-// TestSharedInviteVectors runs the cases that need neither the panel nor recovery codes,
-// which do not exist yet. Vector times are in seconds.
+// TestSharedInviteVectors runs the cases without recovery codes, which do not exist yet. Vector times are in seconds.
 func TestSharedInviteVectors(t *testing.T) {
 	type operation struct {
-		Action, Via, Role, ID, Code, Status, After string
-		UserID                                     string `json:"user_id"`
-		ExpiresIn                                  *int64 `json:"expires_in_seconds"`
-		Limit                                      *int
-		Now                                        int64
-		Authenticated                              *bool
-		CommitOK                                   *bool `json:"commit_ok"`
+		Action, Role, ID, Code, Status, After string
+		UserID                                string `json:"user_id"`
+		ExpiresIn                             *int64 `json:"expires_in_seconds"`
+		Limit                                 *int
+		Now                                   int64
+		Authenticated                         *bool
+		CommitOK                              *bool `json:"commit_ok"`
 	}
 	var file struct {
 		Fixtures struct {
@@ -121,7 +120,8 @@ func TestSharedInviteVectors(t *testing.T) {
 		if o.CommitOK != nil && !*o.CommitOK || o.Authenticated != nil && !*o.Authenticated {
 			return false
 		}
-		if o.Via != "" && (o.Via != "desktop" || file.Fixtures.Users[o.UserID].Role != "admin") {
+		// The API checks the role before it calls the store.
+		if user, exists := file.Fixtures.Users[o.UserID]; exists && user.Role != "admin" {
 			return false
 		}
 		return slices.Contains([]string{"create_invite", "list_invites", "revoke_invite", "redeem_invite", "host_create_admin"}, o.Action)
@@ -162,7 +162,7 @@ func TestSharedInviteVectors(t *testing.T) {
 				var err error
 				switch o.Action {
 				case "create_invite", "host_create_admin":
-					actor, role, lifetime := Desktop(o.UserID), o.Role, 24*time.Hour
+					actor, role, lifetime := ByUser(o.UserID), o.Role, 24*time.Hour
 					if o.Action == "host_create_admin" {
 						actor, role = Host, "admin"
 					}
@@ -196,7 +196,7 @@ func TestSharedInviteVectors(t *testing.T) {
 					}
 				case "revoke_invite":
 					var revoked Invite
-					revoked, err = store.RevokeInvite(ctx, Desktop(o.UserID), o.ID, now)
+					revoked, err = store.RevokeInvite(ctx, ByUser(o.UserID), o.ID, now)
 					if err == nil && *revoked.RevokedAt != *want.RevokedAt*1000 {
 						t.Errorf("revoked at %d", *revoked.RevokedAt)
 					}
@@ -344,7 +344,7 @@ func TestFailedAuditUndoesChange(t *testing.T) {
 	if _, err := store.CreateInvite(ctx, Host, NewInvite{"invite_2", "OTHER-CODE", "member", time.Hour}, start); err == nil {
 		t.Error("created without audit entry")
 	}
-	if _, err := store.RevokeInvite(ctx, Desktop("user_1"), "invite_1", start); err == nil {
+	if _, err := store.RevokeInvite(ctx, ByUser("user_1"), "invite_1", start); err == nil {
 		t.Error("revoked without audit entry")
 	}
 	store.mustExec(t, "DROP TRIGGER broken")
@@ -400,10 +400,10 @@ func TestAuditEntriesMatchSpec(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.CreateInvite(ctx, Desktop(admin.ID), NewInvite{"invite_2", "OTHER-CODE", "member", time.Hour}, start); err != nil {
+	if _, err := store.CreateInvite(ctx, ByUser(admin.ID), NewInvite{"invite_2", "OTHER-CODE", "member", time.Hour}, start); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.RevokeInvite(ctx, Desktop(admin.ID), "invite_2", start); err != nil {
+	if _, err := store.RevokeInvite(ctx, ByUser(admin.ID), "invite_2", start); err != nil {
 		t.Fatal(err)
 	}
 	rows := auditRows(t, store)

@@ -39,19 +39,11 @@ def audit(state: dict[str, Any], action: str, subject: str, actor: str | None) -
 
 
 def authorize(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any] | None:
-    """Authentication, panel request checks, current role, then desktop-only operations."""
+    """Authentication, then the current role."""
     if not operation["authenticated"]:
         return rejection(401, "authentication_required", "auth_rejected")
-    mutation = not operation["action"].startswith("list_")
-    if mutation and operation["via"] == "panel" and not operation["csrf_origin_ok"]:
-        return rejection(403, "browser_request_rejected", "csrf_origin_rejected")
     if state["users"][operation["user_id"]]["role"] != "admin":
         return rejection(403, "admin_required", "not_admin")
-    desktop_only = operation["action"] == "create_recovery" or (
-        operation["action"] == "create_invite" and operation["role"] == "admin"
-    )
-    if desktop_only and operation["via"] != "desktop":
-        return rejection(403, "admin_desktop_required", "panel_forbidden")
     return None
 
 

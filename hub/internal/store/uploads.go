@@ -341,7 +341,7 @@ func (s *Store) saveArtifact(ctx context.Context, owner string, upload Upload, p
 	if added == 0 {
 		err = renewArtifact(ctx, tx, upload.SHA256, now)
 	} else {
-		err = audit(ctx, tx, now, Desktop(owner), "artifact_create", details{"sha256": upload.SHA256})
+		err = audit(ctx, tx, now, ByUser(owner), "artifact_create", details{"sha256": upload.SHA256})
 	}
 	if err != nil {
 		return Artifact{}, err

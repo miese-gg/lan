@@ -13,7 +13,6 @@ from game_editing_state import evaluate, picture_problem
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
-PANEL = [{"NIP98": []}, {"AdminSessionCookie": [], "CsrfToken": []}]
 
 
 def main() -> None:
@@ -27,7 +26,7 @@ def main() -> None:
 
     edit, picture = paths["/api/v1/games/{game_id}"]["put"], paths["/api/v1/games/{game_id}/picture"]
     for operation in (edit, picture["put"], picture["delete"]):
-        assert operation["security"] == PANEL, operation["operationId"]
+        assert operation["security"] == [{"NIP98": []}], operation["operationId"]
         assert not errors_for("Game", operation["responses"]["200"]["content"]["application/json"]["example"])
     assert paths["/api/v1/pictures/{sha256}"]["get"]["security"] == [{"NIP98": []}]
     assert set(picture["put"]["requestBody"]["content"]) == set(components["schemas"]["GamePicture"]["properties"]["mime"]["enum"])

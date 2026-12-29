@@ -86,7 +86,7 @@ func (s *Store) CreateGame(ctx context.Context, owner string, game NewGame, now 
 		return Game{}, false, err
 	}
 	if added == 1 {
-		if err := audit(ctx, tx, now, Desktop(owner), "game_create", details{"game_id": game.ID}); err != nil {
+		if err := audit(ctx, tx, now, ByUser(owner), "game_create", details{"game_id": game.ID}); err != nil {
 			return Game{}, false, err
 		}
 	}

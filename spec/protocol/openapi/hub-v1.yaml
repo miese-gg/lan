@@ -4,9 +4,9 @@ info:
   title: miese.gg Hub API
   version: 0.1.0-dev.0
   description: >-
-    Initial development contract covering public discovery, identity, browser sessions, admin codes,
-    artifact transfer, the game catalogue, and release publication. Desktop member endpoints use the miese strict NIP-98
-    profile; browser endpoints use the session contract documented in later revisions.
+    Initial development contract covering public discovery, identity, admin codes, artifact transfer,
+    the game catalogue, and release publication. All endpoints that need an account use the miese
+    strict NIP-98 profile.
 servers:
   - url: http://lanbox.local:8080
     description: Default LAN development hub
@@ -154,8 +154,7 @@ paths:
       description: >-
         Requires both a replace-key recovery code and NIP-98 signed by the new key
         using the key_replacement policy. The hub atomically revokes the old key,
-        activates the new key, replaces the ncryptsec backup, revokes the user's browser
-        sessions and unused browser login codes, and records the recovery.
+        activates the new key, replaces the ncryptsec backup, and records the recovery.
         Stable user/game ownership is preserved; historical releases are not re-signed.
         Mumble rotation is best-effort and voice_status=pending means it remains pending.
         See auth/recovery.md for code binding, secrecy, and non-enumerating error rules.
@@ -201,8 +200,8 @@ paths:
       summary: Replace the current key with a new one while the old key is still available
       description: >-
         Requires NIP-98 with the old, active key and signatures by both keys over the same
-        digest. Atomically activates the new key, revokes the old key, replaces the backup,
-        and revokes the user's browser sessions and unused login codes. The account, role,
+        digest. Atomically activates the new key, revokes the old key, and replaces the
+        backup. The account, role,
         and games are unchanged. See auth/key-rotation.md.
       security:
         - NIP98: []
@@ -284,143 +283,15 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/KeyRotationUnavailable"
-  /api/v1/auth/browser-codes:
-    post:
-      operationId: issueBrowserLoginCode
-      summary: Issue a short-lived browser login code for the current user
-      description: >-
-        Desktop-only NIP-98 operation. Members may issue member codes; admins may
-        issue member or admin codes, subject to their current role. Codes are bound
-        to user and purpose, expire after five minutes, are single-use, and are shown
-        once. The hub stores only their hash. Omitting the body defaults to member.
-      security:
-        - NIP98: []
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BrowserCodeRequest"
-            example:
-              purpose: member
-      responses:
-        "201":
-          description: Browser login code issued
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BrowserCodeIssue"
-              example:
-                code: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-                purpose: member
-                expires_at: "2026-12-23T12:05:00Z"
-        "400":
-          $ref: "#/components/responses/InvalidRequest"
-        "401":
-          $ref: "#/components/responses/AuthenticationRequired"
-        "403":
-          $ref: "#/components/responses/BrowserRequestRejected"
-        "429":
-          $ref: "#/components/responses/RateLimited"
-        "503":
-          $ref: "#/components/responses/BrowserAuthUnavailable"
-  /api/v1/auth/browser/exchange:
-    post:
-      operationId: exchangeBrowserLoginCode
-      summary: Exchange a one-time browser code for an opaque session cookie
-      description: >-
-        Public browser bootstrap. The code determines user and purpose; no purpose is
-        accepted in the request. Requires an exact canonical Origin header, rate
-        limiting, and an atomic code/session transaction. The session token and CSRF
-        token are independent 32-byte secrets. Only their hashes are stored.
-      security: []
-      parameters:
-        - $ref: "#/components/parameters/Origin"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BrowserExchangeRequest"
-            example:
-              code: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      responses:
-        "200":
-          description: Browser session established
-          headers:
-            Set-Cookie:
-              description: >-
-                HTTP example. HTTPS uses __Host-miese_member_session and adds Secure;
-                admin purposes use the separate admin cookie name.
-              schema:
-                type: string
-              example: miese_member_session=<opaque>; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BrowserSession"
-              example:
-                user_id: user_01J3MIESE7K2Q9F4
-                active_pubkey: 672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3
-                nickname: flo
-                role: member
-                purpose: member
-                session_expires_at: "2026-12-23T20:00:00Z"
-                csrf_token: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
-        "400":
-          $ref: "#/components/responses/InvalidRequest"
-        "401":
-          $ref: "#/components/responses/BrowserAuthRejected"
-        "403":
-          $ref: "#/components/responses/BrowserRequestRejected"
-        "409":
-          $ref: "#/components/responses/BrowserAuthRejected"
-        "429":
-          $ref: "#/components/responses/RateLimited"
-        "503":
-          $ref: "#/components/responses/BrowserAuthUnavailable"
-  /api/v1/auth/browser/logout:
-    post:
-      operationId: logoutBrowserSession
-      summary: Revoke the current browser session and expire its cookie
-      description: >-
-        Requires a valid member or admin browser session, matching CSRF token, and
-        exact canonical Origin. The session is revoked atomically and only the cookie
-        matching its purpose is expired. NIP-98 is not used for this browser operation.
-      security:
-        - MemberSessionCookie: []
-          CsrfToken: []
-        - AdminSessionCookie: []
-          CsrfToken: []
-      parameters:
-        - $ref: "#/components/parameters/Origin"
-      responses:
-        "204":
-          description: Session revoked and purpose-matched cookie expired
-          headers:
-            Set-Cookie:
-              description: HTTP member example; HTTPS uses the __Host- prefix and Secure
-              schema:
-                type: string
-              example: miese_member_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0
-        "401":
-          $ref: "#/components/responses/BrowserAuthRejected"
-        "403":
-          $ref: "#/components/responses/BrowserRequestRejected"
-        "429":
-          $ref: "#/components/responses/RateLimited"
-        "503":
-          $ref: "#/components/responses/BrowserAuthUnavailable"
   /api/v1/admin/users:
     get:
       operationId: listUsers
       summary: List users for administration
       description: >-
-        Requires a current admin through desktop NIP-98 or an admin browser session.
+        Requires a current admin.
         Never returns key backups or other credentials. See auth/admin-codes.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
       parameters:
         - $ref: "#/components/parameters/UserQuery"
         - $ref: "#/components/parameters/UserAfter"
@@ -460,7 +331,6 @@ paths:
         invites are never listed.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
       parameters:
         - $ref: "#/components/parameters/InviteStatusFilter"
         - $ref: "#/components/parameters/InviteAfter"
@@ -509,15 +379,9 @@ paths:
       operationId: createInvite
       summary: Create a single-use invite
       description: >-
-        Member invites can be created from the desktop or the panel. An admin invite
-        requires desktop NIP-98; a panel request for one receives admin_desktop_required.
-        Creation is not idempotent.
+        Creation is not idempotent. See auth/admin-codes.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
-      parameters:
-        - $ref: "#/components/parameters/PanelOrigin"
       requestBody:
         required: true
         content:
@@ -562,11 +426,8 @@ paths:
       description: Takes no request body. Repeating a revocation returns the same result.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
       parameters:
         - $ref: "#/components/parameters/InviteId"
-        - $ref: "#/components/parameters/PanelOrigin"
       responses:
         "200":
           description: Invite is revoked
@@ -604,8 +465,7 @@ paths:
       operationId: createRecoveryCode
       summary: Create a recovery code for a user
       description: >-
-        Requires desktop NIP-98. A panel session receives admin_desktop_required. Revokes
-        every earlier unused recovery code of either kind for the same user in the same
+        Revokes every earlier unused recovery code of either kind for the same user in the same
         transaction. The code is returned once and expires after 15 minutes.
       security:
         - NIP98: []
@@ -652,11 +512,8 @@ paths:
       description: Takes no request body. Repeating a revocation returns the same result.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
       parameters:
         - $ref: "#/components/parameters/RecoveryId"
-        - $ref: "#/components/parameters/PanelOrigin"
       responses:
         "200":
           description: Recovery code is revoked
@@ -688,11 +545,10 @@ paths:
       operationId: listAuditEntries
       summary: Read the audit log, newest first
       description: >-
-        Requires a current admin through desktop NIP-98 or an admin browser session.
+        Requires a current admin.
         Entries are append-only and never contain secrets. See auth/audit-log.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
       parameters:
         - $ref: "#/components/parameters/AuditBefore"
         - $ref: "#/components/parameters/AuditAction"
@@ -712,7 +568,6 @@ paths:
                     action: release_yank
                     actor_type: user
                     actor_user_id: user_01J3ADMIN7K2Q9F4
-                    via: panel
                     details:
                       game_id: quake-iii
                       release_id: release_01J3RELEASE7K2Q
@@ -722,7 +577,6 @@ paths:
                     action: invite_redeem
                     actor_type: code
                     actor_user_id: null
-                    via: null
                     details:
                       invite_id: invite_01J3INVITE7K2Q
                       user_id: user_01J3MIESE7K2Q9F4
@@ -747,11 +601,8 @@ paths:
         release_id. See distribution/release-control.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
       parameters:
         - $ref: "#/components/parameters/GameSlug"
-        - $ref: "#/components/parameters/PanelOrigin"
       requestBody:
         required: true
         content:
@@ -1330,11 +1181,8 @@ paths:
       description: Allowed for the owner by NIP-98 and for admins. See distribution/game-editing.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
       parameters:
         - $ref: "#/components/parameters/GameSlug"
-        - $ref: "#/components/parameters/PanelOrigin"
       requestBody:
         required: true
         content:
@@ -1394,11 +1242,8 @@ paths:
         the owner by NIP-98 and for admins. See distribution/game-editing.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
       parameters:
         - $ref: "#/components/parameters/GameSlug"
-        - $ref: "#/components/parameters/PanelOrigin"
       requestBody:
         required: true
         content:
@@ -1460,11 +1305,8 @@ paths:
       description: Repeating this returns the same result. See distribution/game-editing.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
       parameters:
         - $ref: "#/components/parameters/GameSlug"
-        - $ref: "#/components/parameters/PanelOrigin"
       responses:
         "200":
           description: Resulting game
@@ -1544,11 +1386,8 @@ paths:
         working. See distribution/release-control.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
       parameters:
         - $ref: "#/components/parameters/GameSlug"
-        - $ref: "#/components/parameters/PanelOrigin"
       requestBody:
         required: true
         content:
@@ -1606,7 +1445,7 @@ paths:
       operationId: undoGameYank
       summary: Undo the withdrawal of a game
       description: >-
-        Admins only, by NIP-98 from the desktop client. See distribution/release-
+        Admins only. See distribution/release-
         control.md.
       security:
         - NIP98: []
@@ -1764,11 +1603,8 @@ paths:
         the newest version. See distribution/release-control.md.
       security:
         - NIP98: []
-        - AdminSessionCookie: []
-          CsrfToken: []
       parameters:
         - $ref: "#/components/parameters/ReleaseId"
-        - $ref: "#/components/parameters/PanelOrigin"
       requestBody:
         required: true
         content:
@@ -1831,7 +1667,7 @@ paths:
       operationId: undoReleaseYank
       summary: Undo the withdrawal of a release
       description: >-
-        Admins only, by NIP-98 from the desktop client. See distribution/release-
+        Admins only. See distribution/release-
         control.md.
       security:
         - NIP98: []
@@ -1887,15 +1723,10 @@ paths:
       operationId: openLiveConnection
       summary: Open the WebSocket for live messages
       description: >-
-        WebSocket upgrade with desktop NIP-98 or a browser session cookie plus Origin. The
-        hub then sends LiveMessage objects as text frames. The NIP-98 u tag uses the http or
+        WebSocket upgrade with NIP-98. The hub then sends LiveMessage objects as text frames. The NIP-98 u tag uses the http or
         https form of this URL. See live/live-messages.md.
       security:
         - NIP98: []
-        - MemberSessionCookie: []
-        - AdminSessionCookie: []
-      parameters:
-        - $ref: "#/components/parameters/PanelOrigin"
       responses:
         "101":
           description: Connection open; the hub sends LiveMessage objects
@@ -1903,22 +1734,12 @@ paths:
           $ref: "#/components/responses/InvalidRequest"
         "401":
           $ref: "#/components/responses/AuthenticationRequired"
-        "403":
-          $ref: "#/components/responses/BrowserRequestRejected"
         "429":
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/LiveUnavailable"
 components:
   parameters:
-    Origin:
-      name: Origin
-      in: header
-      required: true
-      description: Exact browser Origin matching MIESE_PUBLIC_URL scheme, host, and port; null is rejected
-      schema:
-        type: string
-      example: http://lanbox.local:8080
     UserId:
       name: user_id
       in: path
@@ -1943,16 +1764,6 @@ components:
       schema:
         $ref: "#/components/schemas/AdminObjectId"
       example: recovery_01J3RECOVER7K
-    PanelOrigin:
-      name: Origin
-      in: header
-      required: false
-      description: >-
-        Required for browser-session requests and must equal the canonical hub origin;
-        not used for desktop NIP-98 requests.
-      schema:
-        type: string
-      example: http://lanbox.local:8080
     UserQuery:
       name: q
       in: query
@@ -2115,21 +1926,6 @@ components:
         type: string
       example: bytes=3-5
   securitySchemes:
-    MemberSessionCookie:
-      type: apiKey
-      in: cookie
-      name: miese_member_session
-      description: HTTP member cookie; under HTTPS the name is __Host-miese_member_session and Secure is required
-    AdminSessionCookie:
-      type: apiKey
-      in: cookie
-      name: miese_admin_session
-      description: HTTP admin cookie; under HTTPS the name is __Host-miese_admin_session and Secure is required
-    CsrfToken:
-      type: apiKey
-      in: header
-      name: X-Miese-CSRF
-      description: Per-session CSRF secret required for every cookie-authenticated mutation
     NIP98:
       type: apiKey
       in: header
@@ -2170,7 +1966,7 @@ components:
           example:
             error: registration_unavailable
     AdminRejected:
-      description: Not a current admin, not allowed from the panel, or a failed panel CSRF/Origin check
+      description: Not a current admin
       content:
         application/json:
           schema:
@@ -2179,12 +1975,6 @@ components:
             role:
               value:
                 error: admin_required
-            desktop:
-              value:
-                error: admin_desktop_required
-            browser:
-              value:
-                error: browser_request_rejected
     UserNotFound:
       description: No user has this ID
       content:
@@ -2244,7 +2034,7 @@ components:
           example:
             error: game_unavailable
     GameEditRejected:
-      description: Neither the game's owner nor an admin, or a failed panel CSRF/Origin check
+      description: Neither the game's owner nor an admin
       content:
         application/json:
           schema:
@@ -2256,9 +2046,6 @@ components:
             role:
               value:
                 error: admin_required
-            browser:
-              value:
-                error: browser_request_rejected
     PictureTooLarge:
       description: The picture has more than 2 MiB
       content:
@@ -2313,7 +2100,7 @@ components:
               value:
                 error: release_not_found
     ReleaseYankRejected:
-      description: Neither the game's owner nor an admin, or a failed panel CSRF/Origin check
+      description: Neither the game's owner nor an admin
       content:
         application/json:
           schema:
@@ -2325,9 +2112,6 @@ components:
             role:
               value:
                 error: admin_required
-            browser:
-              value:
-                error: browser_request_rejected
     ReleaseOwnershipRejected:
       description: NIP-98 signer does not match the manifest signer or is not authorized for the game owner
       content:
@@ -2504,32 +2288,6 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: upload_unavailable
-    BrowserAuthRejected:
-      description: >-
-        Generic browser-code/session rejection. Does not identify wrong, expired,
-        used, revoked, or wrong-purpose codes, session state, or redemption races.
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ApiError"
-          example:
-            error: browser_auth_rejected
-    BrowserRequestRejected:
-      description: Generic Origin, CSRF, or browser-purpose authorization rejection
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ApiError"
-          example:
-            error: browser_request_rejected
-    BrowserAuthUnavailable:
-      description: Browser authentication state cannot be committed or read
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/ApiError"
-          example:
-            error: browser_auth_unavailable
     KeyRotationConflict:
       description: New key was already used, or the account's key changed meanwhile
       content:
@@ -2862,67 +2620,6 @@ components:
       type: string
       format: date-time
       pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$'
-    BrowserPurpose:
-      type: string
-      enum: [member, admin]
-    BrowserCodeValue:
-      type: string
-      pattern: '^[A-Za-z0-9_-]{43}$'
-      description: Base64url-encoded 32-byte secret without padding
-    BrowserCode:
-      allOf:
-        - $ref: "#/components/schemas/BrowserCodeValue"
-      writeOnly: true
-      description: One-time browser login code bound to a user and purpose
-    BrowserCodeRequest:
-      type: object
-      additionalProperties: false
-      properties:
-        purpose:
-          $ref: "#/components/schemas/BrowserPurpose"
-          default: member
-    BrowserCodeIssue:
-      type: object
-      required:
-        - code
-        - purpose
-        - expires_at
-      properties:
-        code:
-          allOf:
-            - $ref: "#/components/schemas/BrowserCodeValue"
-          readOnly: true
-          description: Plaintext code returned once and never stored by the hub
-        purpose:
-          $ref: "#/components/schemas/BrowserPurpose"
-        expires_at:
-          $ref: "#/components/schemas/UtcTimestamp"
-    BrowserExchangeRequest:
-      type: object
-      additionalProperties: false
-      required:
-        - code
-      properties:
-        code:
-          $ref: "#/components/schemas/BrowserCode"
-    BrowserSession:
-      allOf:
-        - $ref: "#/components/schemas/AuthIdentity"
-        - type: object
-          required:
-            - purpose
-            - session_expires_at
-            - csrf_token
-          properties:
-            purpose:
-              $ref: "#/components/schemas/BrowserPurpose"
-            session_expires_at:
-              $ref: "#/components/schemas/UtcTimestamp"
-            csrf_token:
-              type: string
-              pattern: '^[A-Za-z0-9_-]{43}$'
-              readOnly: true
-              description: Independent CSRF secret; not the session token and never stored as plaintext
     Sha256:
       type: string
       pattern: '^[0-9a-f]{64}$'
@@ -3085,7 +2782,6 @@ components:
         - action
         - actor_type
         - actor_user_id
-        - via
         - details
       properties:
         seq:
@@ -3103,8 +2799,6 @@ components:
           oneOf:
             - $ref: "#/components/schemas/UserId"
             - type: 'null'
-        via:
-          enum: [desktop, panel, null]
         details:
           type: object
           description: Exactly the fields listed for the action in auth/audit-log.md
@@ -3119,8 +2813,6 @@ components:
               $ref: "#/components/schemas/UserRole"
             kind:
               $ref: "#/components/schemas/RecoveryKind"
-            purpose:
-              $ref: "#/components/schemas/BrowserPurpose"
             sha256:
               $ref: "#/components/schemas/Sha256"
             game_id:
@@ -3144,13 +2836,9 @@ components:
         properties:
           actor_user_id:
             type: string
-          via:
-            type: string
       else:
         properties:
           actor_user_id:
-            type: 'null'
-          via:
             type: 'null'
     AuditPage:
       type: object

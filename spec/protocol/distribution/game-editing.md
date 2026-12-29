@@ -11,9 +11,8 @@ another game. The `game_id`, the owner, and published releases cannot be edited.
 
 ## Who may do what
 
-The game's current owner may edit it by strict NIP-98. Admins may edit every game, by NIP-98 or from the panel
-with an admin session, CSRF, and Origin. Every active member may load pictures. `@miese-client` cannot be
-edited here. Withdrawn games can be edited, for example to explain what happened.
+The game's current owner may edit it, and admins may edit every game. Requests use strict NIP-98. Every active
+member may load pictures. `@miese-client` cannot be edited. Withdrawn games can be edited, for example to explain what happened.
 
 ## Title, description, and tags
 
@@ -51,10 +50,8 @@ Every change commits with its [audit entry](../auth/audit-log.md) in one transac
 | Status | Error | Meaning |
 |---|---|---|
 | `400` | `invalid_request` | Invalid fields or path |
-| `401` | `authentication_required` | Missing or invalid NIP-98 key or browser session |
+| `401` | `authentication_required` | Missing or invalid NIP-98 key |
 | `403` | `game_ownership_rejected` | Neither the owner nor an admin |
-| `403` | `admin_required` | Panel user is not currently an admin |
-| `403` | `browser_request_rejected` | Panel request failed the CSRF or Origin check |
 | `404` | `game_not_found`, `picture_not_found` | Unknown ID or hash |
 | `413` | `picture_too_large` | More than 2 MiB |
 | `422` | `picture_invalid` | Not a complete JPEG or PNG image, wrong type, or too many pixels |

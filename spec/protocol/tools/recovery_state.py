@@ -109,10 +109,6 @@ def success(
         account["revoked_pubkeys"].append(account["active_pubkey"])
     account["active_pubkey"] = new_pubkey
     account["backup_id"] = request["ncryptsec"]
-    for item in state["browser_sessions"] + state["browser_codes"]:
-        unused = item.get("redeemed_at") is None
-        if item["user_id"] == context["user_id"] and unused and item["revoked_at"] is None:
-            item["revoked_at"] = now
     return {
         "status": 200,
         "error": None,

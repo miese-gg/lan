@@ -57,11 +57,9 @@ def rejected(status: int, error: str) -> dict[str, Any]:
 
 
 def final(active: str = "flo1", rotations: int = 0) -> dict[str, Any]:
-    changed = active != "flo1"
     return {
         "active_pubkey": PUB[active],
         "backup": f"backup-{active}",
-        "open_browser_access": [] if changed else ["login-code-admin", "login-code-member", "session-admin", "session-member"],
         "audit": [{"action": "key_rotate", "user_id": FLO}] * rotations,
     }
 
@@ -139,8 +137,8 @@ def main() -> None:
         "digest": {"user_id": FLO, "old_pubkey": PUB["flo1"], "new_pubkey": PUB["flo2"], "digest_hex": rotation_digest(FLO, PUB["flo1"], PUB["flo2"]).hex()},
         "fixtures": {
             "accounts": {
-                FLO: {"backup": "backup-flo1", "keys": [key("flo1", 1000)], "open_browser_access": final()["open_browser_access"]},
-                ANNI: {"backup": "backup-anni1", "keys": [key("anni1", 1000)], "open_browser_access": ["session-admin"]},
+                FLO: {"backup": "backup-flo1", "keys": [key("flo1", 1000)]},
+                ANNI: {"backup": "backup-anni1", "keys": [key("anni1", 1000)]},
             },
             "audit": [],
         },

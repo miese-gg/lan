@@ -59,7 +59,7 @@ def main() -> None:
             results = [copy.deepcopy(evaluate(state, operation)) for operation in case["operations"]]
         assert results == case["expected"], f"{case['name']}:\nexpected={case['expected']}\nactual={results}"
         flo = state["accounts"]["user_flo_1234"]
-        final = {"active_pubkey": flo["keys"][-1]["pubkey"], "backup": flo["backup"], "open_browser_access": flo["open_browser_access"], "audit": state["audit"]}
+        final = {"active_pubkey": flo["keys"][-1]["pubkey"], "backup": flo["backup"], "audit": state["audit"]}
         assert final == case["final"], f"{case['name']}: final state\nexpected={case['final']}\nactual={final}"
         assert sum(key["revoked_at"] is None for key in flo["keys"]) == 1, case["name"]
         assert state["accounts"]["user_anni_1234"] == vectors["fixtures"]["accounts"]["user_anni_1234"], case["name"]

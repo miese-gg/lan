@@ -77,9 +77,6 @@ def final(
         "backup_id": backup,
         "redeemed_codes": sorted(redeemed_codes),
         "revoked_pubkeys": sorted(revoked or []),
-        # Only a successful key replacement revokes browser access, and only for that user.
-        "revoked_browser_sessions": ["session-flo-admin", "session-flo-member"] if revoked else [],
-        "revoked_browser_codes": ["login-flo-admin", "login-flo-member"] if revoked else [],
     }
 
 
@@ -128,17 +125,6 @@ def main() -> None:
             {"id": "replace-flo-valid", "secret": REPLACE_CODE, "kind": "replace-key", "user_id": "user_flo_1234", "expires_at": 2000, "redeemed_at": None, "revoked_at": None},
             {"id": "replace-flo-expired", "secret": "replace_flo_expired_01", "kind": "replace-key", "user_id": "user_flo_1234", "expires_at": 1400, "redeemed_at": None, "revoked_at": None},
             {"id": "replace-flo-used", "secret": "replace_flo_used_01", "kind": "replace-key", "user_id": "user_flo_1234", "expires_at": 2000, "redeemed_at": 1200, "revoked_at": None},
-        ],
-        "browser_sessions": [
-            {"id": "session-flo-member", "user_id": "user_flo_1234", "purpose": "member", "revoked_at": None},
-            {"id": "session-flo-admin", "user_id": "user_flo_1234", "purpose": "admin", "revoked_at": None},
-            {"id": "session-anni-admin", "user_id": "user_anni_1234", "purpose": "admin", "revoked_at": None},
-        ],
-        "browser_codes": [
-            {"id": "login-flo-member", "user_id": "user_flo_1234", "purpose": "member", "redeemed_at": None, "revoked_at": None},
-            {"id": "login-flo-admin", "user_id": "user_flo_1234", "purpose": "admin", "redeemed_at": None, "revoked_at": None},
-            {"id": "login-flo-used", "user_id": "user_flo_1234", "purpose": "member", "redeemed_at": 1200, "revoked_at": None},
-            {"id": "login-anni-member", "user_id": "user_anni_1234", "purpose": "member", "redeemed_at": None, "revoked_at": None},
         ],
     }
 

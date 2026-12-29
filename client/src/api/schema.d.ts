@@ -95,7 +95,7 @@ export interface paths {
         put?: never;
         /**
          * Replace a lost key with an admin-issued recovery code
-         * @description Requires both a replace-key recovery code and NIP-98 signed by the new key using the key_replacement policy. The hub atomically revokes the old key, activates the new key, replaces the ncryptsec backup, revokes the user's browser sessions and unused browser login codes, and records the recovery. Stable user/game ownership is preserved; historical releases are not re-signed. Mumble rotation is best-effort and voice_status=pending means it remains pending. See auth/recovery.md for code binding, secrecy, and non-enumerating error rules.
+         * @description Requires both a replace-key recovery code and NIP-98 signed by the new key using the key_replacement policy. The hub atomically revokes the old key, activates the new key, replaces the ncryptsec backup, and records the recovery. Stable user/game ownership is preserved; historical releases are not re-signed. Mumble rotation is best-effort and voice_status=pending means it remains pending. See auth/recovery.md for code binding, secrecy, and non-enumerating error rules.
          */
         post: operations["replaceLostKey"];
         delete?: never;
@@ -115,7 +115,7 @@ export interface paths {
         put?: never;
         /**
          * Replace the current key with a new one while the old key is still available
-         * @description Requires NIP-98 with the old, active key and signatures by both keys over the same digest. Atomically activates the new key, revokes the old key, replaces the backup, and revokes the user's browser sessions and unused login codes. The account, role, and games are unchanged. See auth/key-rotation.md.
+         * @description Requires NIP-98 with the old, active key and signatures by both keys over the same digest. Atomically activates the new key, revokes the old key, and replaces the backup. The account, role, and games are unchanged. See auth/key-rotation.md.
          */
         post: operations["rotateKey"];
         delete?: never;
@@ -144,66 +144,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/browser-codes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Issue a short-lived browser login code for the current user
-         * @description Desktop-only NIP-98 operation. Members may issue member codes; admins may issue member or admin codes, subject to their current role. Codes are bound to user and purpose, expire after five minutes, are single-use, and are shown once. The hub stores only their hash. Omitting the body defaults to member.
-         */
-        post: operations["issueBrowserLoginCode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/browser/exchange": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Exchange a one-time browser code for an opaque session cookie
-         * @description Public browser bootstrap. The code determines user and purpose; no purpose is accepted in the request. Requires an exact canonical Origin header, rate limiting, and an atomic code/session transaction. The session token and CSRF token are independent 32-byte secrets. Only their hashes are stored.
-         */
-        post: operations["exchangeBrowserLoginCode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/browser/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Revoke the current browser session and expire its cookie
-         * @description Requires a valid member or admin browser session, matching CSRF token, and exact canonical Origin. The session is revoked atomically and only the cookie matching its purpose is expired. NIP-98 is not used for this browser operation.
-         */
-        post: operations["logoutBrowserSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -213,7 +153,7 @@ export interface paths {
         };
         /**
          * List users for administration
-         * @description Requires a current admin through desktop NIP-98 or an admin browser session. Never returns key backups or other credentials. See auth/admin-codes.md.
+         * @description Requires a current admin. Never returns key backups or other credentials. See auth/admin-codes.md.
          */
         get: operations["listUsers"];
         put?: never;
@@ -239,7 +179,7 @@ export interface paths {
         put?: never;
         /**
          * Create a single-use invite
-         * @description Member invites can be created from the desktop or the panel. An admin invite requires desktop NIP-98; a panel request for one receives admin_desktop_required. Creation is not idempotent.
+         * @description Creation is not idempotent. See auth/admin-codes.md.
          */
         post: operations["createInvite"];
         delete?: never;
@@ -279,7 +219,7 @@ export interface paths {
         put?: never;
         /**
          * Create a recovery code for a user
-         * @description Requires desktop NIP-98. A panel session receives admin_desktop_required. Revokes every earlier unused recovery code of either kind for the same user in the same transaction. The code is returned once and expires after 15 minutes.
+         * @description Revokes every earlier unused recovery code of either kind for the same user in the same transaction. The code is returned once and expires after 15 minutes.
          */
         post: operations["createRecoveryCode"];
         delete?: never;
@@ -317,7 +257,7 @@ export interface paths {
         };
         /**
          * Read the audit log, newest first
-         * @description Requires a current admin through desktop NIP-98 or an admin browser session. Entries are append-only and never contain secrets. See auth/audit-log.md.
+         * @description Requires a current admin. Entries are append-only and never contain secrets. See auth/audit-log.md.
          */
         get: operations["listAuditEntries"];
         put?: never;
@@ -571,7 +511,7 @@ export interface paths {
         post: operations["yankGame"];
         /**
          * Undo the withdrawal of a game
-         * @description Admins only, by NIP-98 from the desktop client. See distribution/release- control.md.
+         * @description Admins only. See distribution/release- control.md.
          */
         delete: operations["undoGameYank"];
         options?: never;
@@ -632,7 +572,7 @@ export interface paths {
         post: operations["yankRelease"];
         /**
          * Undo the withdrawal of a release
-         * @description Admins only, by NIP-98 from the desktop client. See distribution/release- control.md.
+         * @description Admins only. See distribution/release- control.md.
          */
         delete: operations["undoReleaseYank"];
         options?: never;
@@ -649,7 +589,7 @@ export interface paths {
         };
         /**
          * Open the WebSocket for live messages
-         * @description WebSocket upgrade with desktop NIP-98 or a browser session cookie plus Origin. The hub then sends LiveMessage objects as text frames. The NIP-98 u tag uses the http or https form of this URL. See live/live-messages.md.
+         * @description WebSocket upgrade with NIP-98. The hub then sends LiveMessage objects as text frames. The NIP-98 u tag uses the http or https form of this URL. See live/live-messages.md.
          */
         get: operations["openLiveConnection"];
         put?: never;
@@ -773,31 +713,6 @@ export interface components {
         };
         /** Format: date-time */
         UtcTimestamp: string;
-        /** @enum {string} */
-        BrowserPurpose: "member" | "admin";
-        /** @description Base64url-encoded 32-byte secret without padding */
-        BrowserCodeValue: string;
-        /** @description One-time browser login code bound to a user and purpose */
-        BrowserCode: components["schemas"]["BrowserCodeValue"];
-        BrowserCodeRequest: {
-            /** @default member */
-            purpose: components["schemas"]["BrowserPurpose"];
-        };
-        BrowserCodeIssue: {
-            /** @description Plaintext code returned once and never stored by the hub */
-            readonly code: components["schemas"]["BrowserCodeValue"];
-            purpose: components["schemas"]["BrowserPurpose"];
-            expires_at: components["schemas"]["UtcTimestamp"];
-        };
-        BrowserExchangeRequest: {
-            code: components["schemas"]["BrowserCode"];
-        };
-        BrowserSession: components["schemas"]["AuthIdentity"] & {
-            purpose: components["schemas"]["BrowserPurpose"];
-            session_expires_at: components["schemas"]["UtcTimestamp"];
-            /** @description Independent CSRF secret; not the session token and never stored as plaintext */
-            readonly csrf_token: string;
-        };
         /** @description 32-byte SHA-256 digest as lowercase hex */
         Sha256: string;
         ArtifactSize: number;
@@ -856,8 +771,6 @@ export interface components {
             /** @enum {string} */
             actor_type: "user" | "code" | "host";
             actor_user_id: components["schemas"]["UserId"] | null;
-            /** @enum {unknown} */
-            via: "desktop" | "panel" | null;
             /** @description Exactly the fields listed for the action in auth/audit-log.md */
             details: {
                 user_id?: components["schemas"]["UserId"];
@@ -865,7 +778,6 @@ export interface components {
                 recovery_id?: components["schemas"]["AdminObjectId"];
                 role?: components["schemas"]["UserRole"];
                 kind?: components["schemas"]["RecoveryKind"];
-                purpose?: components["schemas"]["BrowserPurpose"];
                 sha256?: components["schemas"]["Sha256"];
                 game_id?: components["schemas"]["GameId"];
                 release_id?: string | null;
@@ -1134,7 +1046,7 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Not a current admin, not allowed from the panel, or a failed panel CSRF/Origin check */
+        /** @description Not a current admin */
         AdminRejected: {
             headers: {
                 [name: string]: unknown;
@@ -1241,7 +1153,7 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Neither the game's owner nor an admin, or a failed panel CSRF/Origin check */
+        /** @description Neither the game's owner nor an admin */
         GameEditRejected: {
             headers: {
                 [name: string]: unknown;
@@ -1329,7 +1241,7 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Neither the game's owner nor an admin, or a failed panel CSRF/Origin check */
+        /** @description Neither the game's owner nor an admin */
         ReleaseYankRejected: {
             headers: {
                 [name: string]: unknown;
@@ -1577,48 +1489,6 @@ export interface components {
                 "application/json": components["schemas"]["ApiError"];
             };
         };
-        /** @description Generic browser-code/session rejection. Does not identify wrong, expired, used, revoked, or wrong-purpose codes, session state, or redemption races. */
-        BrowserAuthRejected: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "error": "browser_auth_rejected"
-                 *     }
-                 */
-                "application/json": components["schemas"]["ApiError"];
-            };
-        };
-        /** @description Generic Origin, CSRF, or browser-purpose authorization rejection */
-        BrowserRequestRejected: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "error": "browser_request_rejected"
-                 *     }
-                 */
-                "application/json": components["schemas"]["ApiError"];
-            };
-        };
-        /** @description Browser authentication state cannot be committed or read */
-        BrowserAuthUnavailable: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "error": "browser_auth_unavailable"
-                 *     }
-                 */
-                "application/json": components["schemas"]["ApiError"];
-            };
-        };
         /** @description New key was already used, or the account's key changed meanwhile */
         KeyRotationConflict: {
             headers: {
@@ -1739,11 +1609,6 @@ export interface components {
     };
     parameters: {
         /**
-         * @description Exact browser Origin matching MIESE_PUBLIC_URL scheme, host, and port; null is rejected
-         * @example http://lanbox.local:8080
-         */
-        Origin: string;
-        /**
          * @description Stable opaque user identifier
          * @example user_01J3MIESE7K2Q9F4
          */
@@ -1758,11 +1623,6 @@ export interface components {
          * @example recovery_01J3RECOVER7K
          */
         RecoveryId: components["schemas"]["AdminObjectId"];
-        /**
-         * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-         * @example http://lanbox.local:8080
-         */
-        PanelOrigin: string;
         /** @description Literal nickname substring compared after NFC and case folding */
         UserQuery: string;
         /** @description Return only user IDs strictly greater than this value */
@@ -2127,137 +1987,6 @@ export interface operations {
             503: components["responses"]["KeyRotationUnavailable"];
         };
     };
-    issueBrowserLoginCode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                /**
-                 * @example {
-                 *       "purpose": "member"
-                 *     }
-                 */
-                "application/json": components["schemas"]["BrowserCodeRequest"];
-            };
-        };
-        responses: {
-            /** @description Browser login code issued */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "code": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-                     *       "purpose": "member",
-                     *       "expires_at": "2026-12-23T12:05:00Z"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["BrowserCodeIssue"];
-                };
-            };
-            400: components["responses"]["InvalidRequest"];
-            401: components["responses"]["AuthenticationRequired"];
-            403: components["responses"]["BrowserRequestRejected"];
-            429: components["responses"]["RateLimited"];
-            503: components["responses"]["BrowserAuthUnavailable"];
-        };
-    };
-    exchangeBrowserLoginCode: {
-        parameters: {
-            query?: never;
-            header: {
-                /**
-                 * @description Exact browser Origin matching MIESE_PUBLIC_URL scheme, host, and port; null is rejected
-                 * @example http://lanbox.local:8080
-                 */
-                Origin: components["parameters"]["Origin"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "code": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-                 *     }
-                 */
-                "application/json": components["schemas"]["BrowserExchangeRequest"];
-            };
-        };
-        responses: {
-            /** @description Browser session established */
-            200: {
-                headers: {
-                    /**
-                     * @description HTTP example. HTTPS uses __Host-miese_member_session and adds Secure; admin purposes use the separate admin cookie name.
-                     * @example miese_member_session=<opaque>; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800
-                     */
-                    "Set-Cookie"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "user_id": "user_01J3MIESE7K2Q9F4",
-                     *       "active_pubkey": "672a31bfc59d3f04548ec9b7daeeba2f61814e8ccc40448045007f5479f693a3",
-                     *       "nickname": "flo",
-                     *       "role": "member",
-                     *       "purpose": "member",
-                     *       "session_expires_at": "2026-12-23T20:00:00Z",
-                     *       "csrf_token": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["BrowserSession"];
-                };
-            };
-            400: components["responses"]["InvalidRequest"];
-            401: components["responses"]["BrowserAuthRejected"];
-            403: components["responses"]["BrowserRequestRejected"];
-            409: components["responses"]["BrowserAuthRejected"];
-            429: components["responses"]["RateLimited"];
-            503: components["responses"]["BrowserAuthUnavailable"];
-        };
-    };
-    logoutBrowserSession: {
-        parameters: {
-            query?: never;
-            header: {
-                /**
-                 * @description Exact browser Origin matching MIESE_PUBLIC_URL scheme, host, and port; null is rejected
-                 * @example http://lanbox.local:8080
-                 */
-                Origin: components["parameters"]["Origin"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Session revoked and purpose-matched cookie expired */
-            204: {
-                headers: {
-                    /**
-                     * @description HTTP member example; HTTPS uses the __Host- prefix and Secure
-                     * @example miese_member_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0
-                     */
-                    "Set-Cookie"?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["BrowserAuthRejected"];
-            403: components["responses"]["BrowserRequestRejected"];
-            429: components["responses"]["RateLimited"];
-            503: components["responses"]["BrowserAuthUnavailable"];
-        };
-    };
     listUsers: {
         parameters: {
             query?: {
@@ -2368,13 +2097,7 @@ export interface operations {
     createInvite: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -2423,13 +2146,7 @@ export interface operations {
     revokeInvite: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path: {
                 /**
                  * @description Opaque invite identifier; not the invite code
@@ -2523,13 +2240,7 @@ export interface operations {
     revokeRecoveryCode: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path: {
                 /**
                  * @description Opaque recovery-code identifier; not the code
@@ -2598,7 +2309,6 @@ export interface operations {
                      *           "action": "release_yank",
                      *           "actor_type": "user",
                      *           "actor_user_id": "user_01J3ADMIN7K2Q9F4",
-                     *           "via": "panel",
                      *           "details": {
                      *             "game_id": "quake-iii",
                      *             "release_id": "release_01J3RELEASE7K2Q",
@@ -2611,7 +2321,6 @@ export interface operations {
                      *           "action": "invite_redeem",
                      *           "actor_type": "code",
                      *           "actor_user_id": null,
-                     *           "via": null,
                      *           "details": {
                      *             "invite_id": "invite_01J3INVITE7K2Q",
                      *             "user_id": "user_01J3MIESE7K2Q9F4",
@@ -2635,13 +2344,7 @@ export interface operations {
     chooseGameVersion: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path: {
                 /**
                  * @description Game slug; the reserved @miese-client identifier is not accepted
@@ -3308,13 +3011,7 @@ export interface operations {
     editGame: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path: {
                 /**
                  * @description Game slug; the reserved @miese-client identifier is not accepted
@@ -3389,13 +3086,7 @@ export interface operations {
     setGamePicture: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path: {
                 /**
                  * @description Game slug; the reserved @miese-client identifier is not accepted
@@ -3463,13 +3154,7 @@ export interface operations {
     removeGamePicture: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path: {
                 /**
                  * @description Game slug; the reserved @miese-client identifier is not accepted
@@ -3562,13 +3247,7 @@ export interface operations {
     yankGame: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path: {
                 /**
                  * @description Game slug; the reserved @miese-client identifier is not accepted
@@ -3826,13 +3505,7 @@ export interface operations {
     yankRelease: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path: {
                 /**
                  * @description Opaque immutable release identifier
@@ -3987,13 +3660,7 @@ export interface operations {
     openLiveConnection: {
         parameters: {
             query?: never;
-            header?: {
-                /**
-                 * @description Required for browser-session requests and must equal the canonical hub origin; not used for desktop NIP-98 requests.
-                 * @example http://lanbox.local:8080
-                 */
-                Origin?: components["parameters"]["PanelOrigin"];
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -4008,7 +3675,6 @@ export interface operations {
             };
             400: components["responses"]["InvalidRequest"];
             401: components["responses"]["AuthenticationRequired"];
-            403: components["responses"]["BrowserRequestRejected"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["LiveUnavailable"];
         };

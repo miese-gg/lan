@@ -24,8 +24,8 @@ def main() -> None:
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
 
     operation = document["paths"]["/ws/v1"]["get"]
-    assert operation["security"] == [{"NIP98": []}, {"MemberSessionCookie": []}, {"AdminSessionCookie": []}]
-    assert set(operation["responses"]) == {"101", "400", "401", "403", "429", "503"}
+    assert operation["security"] == [{"NIP98": []}]
+    assert set(operation["responses"]) == {"101", "400", "401", "429", "503"}
     assert validator.is_valid(components["schemas"]["LiveMessage"]["example"])
     # Every audited change to a game must also be announced.
     assert CHANGES == {action for action, (_, fields) in ACTIONS.items() if "game_id" in fields}

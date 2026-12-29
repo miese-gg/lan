@@ -142,7 +142,6 @@
         {
           "action": "yank_release",
           "user_id": "user_flo_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -178,43 +177,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
-          "commit_ok": true,
-          "release_id": "release-quake-3",
-          "reason": "Crashes when joining a server."
-        }
-      ],
-      "expected": [
-        {
-          "status": 200,
-          "game": {
-            "yank_reason": null,
-            "version_rule": "newest",
-            "latest_seq": 2,
-            "selected_seq": null,
-            "yanked_seqs": [
-              3
-            ]
-          }
-        }
-      ],
-      "audit": [
-        {
-          "action": "release_yank",
-          "actor": "user_anni_1234",
-          "game_id": "quake-iii",
-          "release_id": "release-quake-3",
-          "detail": "Crashes when joining a server."
-        }
-      ]
-    },
-    {
-      "name": "panel-withdraws-release",
-      "operations": [
-        {
-          "action": "yank_release",
-          "user_id": "user_anni_1234",
-          "client": "panel",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -250,7 +212,6 @@
         {
           "action": "yank_release",
           "user_id": "user_ben_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -265,32 +226,11 @@
       "audit": []
     },
     {
-      "name": "owner-has-no-panel-rights",
-      "operations": [
-        {
-          "action": "yank_release",
-          "user_id": "user_flo_1234",
-          "client": "panel",
-          "commit_ok": true,
-          "release_id": "release-quake-3",
-          "reason": "Crashes when joining a server."
-        }
-      ],
-      "expected": [
-        {
-          "status": 403,
-          "error": "admin_required"
-        }
-      ],
-      "audit": []
-    },
-    {
       "name": "repeated-withdrawal-keeps-first-reason",
       "operations": [
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -298,7 +238,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Other"
@@ -346,7 +285,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-1",
           "reason": "Crashes when joining a server."
@@ -354,7 +292,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-2",
           "reason": "Crashes when joining a server."
@@ -362,7 +299,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -439,7 +375,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -447,7 +382,6 @@
         {
           "action": "undo_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3"
         }
@@ -499,7 +433,6 @@
         {
           "action": "yank_release",
           "user_id": "user_flo_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -507,7 +440,6 @@
         {
           "action": "undo_release",
           "user_id": "user_flo_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3"
         }
@@ -541,104 +473,17 @@
       ]
     },
     {
-      "name": "panel-cannot-undo",
-      "operations": [
-        {
-          "action": "yank_release",
-          "user_id": "user_anni_1234",
-          "client": "desktop",
-          "commit_ok": true,
-          "release_id": "release-quake-3",
-          "reason": "Crashes when joining a server."
-        },
-        {
-          "action": "undo_release",
-          "user_id": "user_anni_1234",
-          "client": "panel",
-          "commit_ok": true,
-          "release_id": "release-quake-3"
-        },
-        {
-          "action": "yank_game",
-          "user_id": "user_anni_1234",
-          "client": "desktop",
-          "commit_ok": true,
-          "game_id": "quake-iii",
-          "reason": "Crashes when joining a server."
-        },
-        {
-          "action": "undo_game",
-          "user_id": "user_anni_1234",
-          "client": "panel",
-          "commit_ok": true,
-          "game_id": "quake-iii"
-        }
-      ],
-      "expected": [
-        {
-          "status": 200,
-          "game": {
-            "yank_reason": null,
-            "version_rule": "newest",
-            "latest_seq": 2,
-            "selected_seq": null,
-            "yanked_seqs": [
-              3
-            ]
-          }
-        },
-        {
-          "status": 403,
-          "error": "admin_desktop_required"
-        },
-        {
-          "status": 200,
-          "game": {
-            "yank_reason": "Crashes when joining a server.",
-            "version_rule": "newest",
-            "latest_seq": 2,
-            "selected_seq": null,
-            "yanked_seqs": [
-              3
-            ]
-          }
-        },
-        {
-          "status": 403,
-          "error": "admin_desktop_required"
-        }
-      ],
-      "audit": [
-        {
-          "action": "release_yank",
-          "actor": "user_anni_1234",
-          "game_id": "quake-iii",
-          "release_id": "release-quake-3",
-          "detail": "Crashes when joining a server."
-        },
-        {
-          "action": "game_yank",
-          "actor": "user_anni_1234",
-          "game_id": "quake-iii",
-          "release_id": null,
-          "detail": "Crashes when joining a server."
-        }
-      ]
-    },
-    {
       "name": "undo-without-withdrawal",
       "operations": [
         {
           "action": "undo_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3"
         },
         {
           "action": "undo_game",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii"
         }
@@ -673,7 +518,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-unknown",
           "reason": "Crashes when joining a server."
@@ -681,7 +525,6 @@
         {
           "action": "yank_release",
           "user_id": "user_ben_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-unknown",
           "reason": "Crashes when joining a server."
@@ -689,7 +532,6 @@
         {
           "action": "undo_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-unknown"
         }
@@ -716,7 +558,6 @@
         {
           "action": "yank_game",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "reason": "Crashes when joining a server."
@@ -724,7 +565,6 @@
         {
           "action": "undo_game",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii"
         }
@@ -774,7 +614,6 @@
         {
           "action": "yank_game",
           "user_id": "user_flo_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "reason": "Crashes when joining a server."
@@ -794,7 +633,6 @@
         {
           "action": "yank_game",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "missing",
           "reason": "Crashes when joining a server."
@@ -802,7 +640,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "missing",
           "release_id": "release-quake-2",
@@ -827,7 +664,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -836,7 +672,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -845,7 +680,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": null,
@@ -909,47 +743,11 @@
       ]
     },
     {
-      "name": "panel-chooses-version",
-      "operations": [
-        {
-          "action": "choose",
-          "user_id": "user_anni_1234",
-          "client": "panel",
-          "commit_ok": true,
-          "game_id": "quake-iii",
-          "release_id": "release-quake-2",
-          "required": true
-        }
-      ],
-      "expected": [
-        {
-          "status": 200,
-          "game": {
-            "yank_reason": null,
-            "version_rule": "required",
-            "latest_seq": 3,
-            "selected_seq": 2,
-            "yanked_seqs": []
-          }
-        }
-      ],
-      "audit": [
-        {
-          "action": "version_choose",
-          "actor": "user_anni_1234",
-          "game_id": "quake-iii",
-          "release_id": "release-quake-2",
-          "detail": "required"
-        }
-      ]
-    },
-    {
       "name": "repeated-choice",
       "operations": [
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -958,7 +756,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1003,7 +800,6 @@
         {
           "action": "choose",
           "user_id": "user_flo_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1012,7 +808,6 @@
         {
           "action": "choose",
           "user_id": "user_ben_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1037,7 +832,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-unknown",
@@ -1058,7 +852,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-other-1",
@@ -1079,7 +872,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -1087,7 +879,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-3",
@@ -1128,7 +919,6 @@
         {
           "action": "yank_game",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "reason": "Crashes when joining a server."
@@ -1136,7 +926,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1175,7 +964,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1184,7 +972,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-2",
           "reason": "Crashes when joining a server."
@@ -1192,7 +979,6 @@
         {
           "action": "undo_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-2"
         }
@@ -1261,7 +1047,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1270,7 +1055,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "release_id": "release-quake-3",
           "reason": "Crashes when joining a server."
@@ -1323,7 +1107,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1332,7 +1115,6 @@
         {
           "action": "yank_game",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "reason": "Crashes when joining a server."
@@ -1340,7 +1122,6 @@
         {
           "action": "undo_game",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii"
         }
@@ -1407,7 +1188,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",
@@ -1416,7 +1196,6 @@
         {
           "action": "yank_release",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": false,
           "release_id": "release-quake-2",
           "reason": "Crashes when joining a server."
@@ -1424,7 +1203,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": false,
           "game_id": "quake-iii",
           "release_id": null,
@@ -1433,7 +1211,6 @@
         {
           "action": "choose",
           "user_id": "user_anni_1234",
-          "client": "desktop",
           "commit_ok": true,
           "game_id": "quake-iii",
           "release_id": "release-quake-2",

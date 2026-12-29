@@ -12,16 +12,14 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
-DESKTOP = {"NIP98": []}
-PANEL_READ = {"AdminSessionCookie": []}
-PANEL_WRITE = {"AdminSessionCookie": [], "CsrfToken": []}
+SIGNED = {"NIP98": []}
 SECURITY = {
-    ("/api/v1/admin/users", "get"): [DESKTOP, PANEL_READ],
-    ("/api/v1/admin/invites", "get"): [DESKTOP, PANEL_READ],
-    ("/api/v1/admin/invites", "post"): [DESKTOP, PANEL_WRITE],
-    ("/api/v1/admin/invites/{invite_id}/revoke", "post"): [DESKTOP, PANEL_WRITE],
-    ("/api/v1/admin/recovery-codes", "post"): [DESKTOP],
-    ("/api/v1/admin/recovery-codes/{recovery_id}/revoke", "post"): [DESKTOP, PANEL_WRITE],
+    ("/api/v1/admin/users", "get"): [SIGNED],
+    ("/api/v1/admin/invites", "get"): [SIGNED],
+    ("/api/v1/admin/invites", "post"): [SIGNED],
+    ("/api/v1/admin/invites/{invite_id}/revoke", "post"): [SIGNED],
+    ("/api/v1/admin/recovery-codes", "post"): [SIGNED],
+    ("/api/v1/admin/recovery-codes/{recovery_id}/revoke", "post"): [SIGNED],
 }
 
 
@@ -64,7 +62,7 @@ def main() -> None:
         assert actual == case["valid"], f"{case['name']}: expected valid={case['valid']}"
         print(f"PASS {case['name']}: {'accepted' if actual else 'rejected as required'}")
     print(f"PASS {len(vectors['cases'])}/{len(vectors['cases'])} admin-code structural cases")
-    print("PASS admin OpenAPI security modes, examples, and invite-code secrecy")
+    print("PASS admin OpenAPI security, examples, and invite-code secrecy")
 
 
 if __name__ == "__main__":

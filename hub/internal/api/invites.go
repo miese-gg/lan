@@ -71,7 +71,7 @@ func (s *server) createInvite(w http.ResponseWriter, r *http.Request, user store
 		s.writeError(w, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	created, err := s.store.CreateInvite(r.Context(), store.Desktop(user.ID),
+	created, err := s.store.CreateInvite(r.Context(), store.ByUser(user.ID),
 		store.NewInvite{ID: NewID("invite"), Code: NewInviteCode(), Role: role, Lifetime: lifetime}, s.now())
 	if err != nil {
 		s.unavailable(w, r, "admin_unavailable", err)
@@ -139,7 +139,7 @@ func (s *server) revokeInvite(w http.ResponseWriter, r *http.Request, user store
 		s.writeError(w, http.StatusBadRequest, "invalid_request")
 		return
 	}
-	revoked, err := s.store.RevokeInvite(r.Context(), store.Desktop(user.ID), id, s.now())
+	revoked, err := s.store.RevokeInvite(r.Context(), store.ByUser(user.ID), id, s.now())
 	switch {
 	case errors.Is(err, store.ErrInviteNotFound):
 		s.writeError(w, http.StatusNotFound, "invite_not_found")

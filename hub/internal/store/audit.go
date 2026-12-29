@@ -11,7 +11,6 @@ import (
 type Actor struct {
 	kind   string
 	userID string
-	via    string
 }
 
 var (
@@ -21,8 +20,8 @@ var (
 	codeHolder = Actor{kind: "code"}
 )
 
-// Desktop is a user signed in with their key.
-func Desktop(userID string) Actor { return Actor{"user", userID, "desktop"} }
+// ByUser is a user signed in with their key.
+func ByUser(userID string) Actor { return Actor{"user", userID} }
 
 // details holds exactly the fields that auth/audit-log.md lists for an action.
 type details map[string]any
@@ -34,8 +33,8 @@ func audit(ctx context.Context, tx *sql.Tx, now time.Time, actor Actor, action s
 		return err
 	}
 	_, err = tx.ExecContext(ctx,
-		"INSERT INTO audit_log (at, action, actor_type, actor_user_id, via, details_json) VALUES (?, ?, ?, ?, ?, ?)",
-		now.UnixMilli(), action, actor.kind, nullable(actor.userID), nullable(actor.via), string(text))
+		"INSERT INTO audit_log (at, action, actor_type, actor_user_id, details_json) VALUES (?, ?, ?, ?, ?)",
+		now.UnixMilli(), action, actor.kind, nullable(actor.userID), string(text))
 	return err
 }
 

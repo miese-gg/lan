@@ -9,17 +9,17 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "test-vectors" / "live-messages-v1.json"
-ORIGIN, HTTP_URL = "http://lanbox.local:8080", "http://lanbox.local:8080/ws/v1"
+HTTP_URL = "http://lanbox.local:8080/ws/v1"
 FLO, ANNI = "user_flo_1234", "user_anni_1234"
-DESKTOP, PHONE, ADMIN = "flo-desktop", "flo-phone", "anni-panel"
+DESKTOP, LAPTOP, OTHER = "flo-desktop", "flo-laptop", "anni-desktop"
 
 
-def desktop(name: str = DESKTOP, key: str = "key-flo-1", url: str = HTTP_URL, valid: bool = True, cookie: str | None = None, upgrade: bool = True) -> dict[str, Any]:
-    return {"action": "connect", "id": name, "now": 1000, "is_upgrade": upgrade, "nip98": {"key": key, "url": url, "valid": valid}, "cookie": cookie, "origin": None}
+def client(name: str = DESKTOP, key: str = "key-flo-1", url: str = HTTP_URL, valid: bool = True, upgrade: bool = True) -> dict[str, Any]:
+    return {"action": "connect", "id": name, "is_upgrade": upgrade, "nip98": {"key": key, "url": url, "valid": valid}}
 
 
-def browser(name: str = PHONE, cookie: str | None = "session-flo", origin: str | None = ORIGIN, now: int = 1000) -> dict[str, Any]:
-    return {"action": "connect", "id": name, "now": now, "is_upgrade": True, "nip98": None, "cookie": cookie, "origin": origin}
+def unsigned() -> dict[str, Any]:
+    return {"action": "connect", "id": DESKTOP, "is_upgrade": True, "nip98": None}
 
 
 def change(kind: str = "release_publish", game_id: str = "quake-iii", committed: bool = True, changed: bool = True) -> dict[str, Any]:
@@ -42,33 +42,25 @@ def case(name: str, operations: list[Any], statuses: list[Any], **final: Any) ->
 def main() -> None:
     opened = {"status": 101}
     unauthenticated = {"status": 401, "error": "authentication_required"}
-    wrong_origin = {"status": 403, "error": "browser_request_rejected"}
     kinds = ["game_create", "game_edit", "picture_set", "picture_remove", "release_publish", "release_yank", "release_unyank", "game_yank", "game_unyank", "version_choose"]
     new_key = {"action": "replace_key", "user_id": FLO, "new_key": "key-flo-2"}
     cases = [
-        case("everyone-gets-game-changes", [desktop(), browser(), browser(ADMIN, "session-anni"), change()], [opened] * 3, flo_desktop=end([message()]), flo_phone=end([message()]), anni_panel=end([message()])),
-        case("every-kind-of-change", [desktop(), *(change(kind) for kind in kinds)], [opened], flo_desktop=end([message()] * len(kinds))),
-        case("client-updates-are-announced", [desktop(), change(game_id="@miese-client")], [opened], flo_desktop=end([message("@miese-client")])),
-        case("only-changes-after-connecting", [change(), desktop(), change(game_id="uber-racer")], [opened], flo_desktop=end([message("uber-racer")])),
-        case("failed-commit-sends-nothing", [desktop(), change(committed=False)], [opened], flo_desktop=end()),
-        case("unchanged-state-sends-nothing", [desktop(), change("release_yank", changed=False)], [opened], flo_desktop=end()),
-        case("nip98-with-websocket-url", [desktop(url="ws://lanbox.local:8080/ws/v1")], [unauthenticated]),
-        case("nip98-invalid", [desktop(valid=False)], [unauthenticated]),
-        case("nip98-unknown-key", [desktop(key="key-unknown")], [unauthenticated]),
-        case("invalid-nip98-does-not-fall-back-to-cookie", [desktop(valid=False, cookie="session-flo")], [unauthenticated]),
-        case("browser-without-session", [browser(cookie=None)], [unauthenticated]),
-        case("browser-with-expired-session", [browser(now=2000)], [unauthenticated]),
-        case("browser-with-wrong-origin", [browser(origin="http://evil.example")], [wrong_origin]),
-        case("browser-without-origin", [browser(origin=None)], [wrong_origin]),
-        case("not-an-upgrade", [desktop(upgrade=False)], [{"status": 400, "error": "invalid_request"}]),
-        case("sixth-connection-refused", [desktop(f"flo-{number}") for number in range(1, 7)], [opened] * 5 + [{"status": 429, "error": "rate_limited"}], **{f"flo_{number}": end() for number in range(1, 6)}),
-        case("key-replacement-closes-all-of-that-user", [desktop(), browser(), browser(ADMIN, "session-anni"), new_key, change()], [opened] * 3, flo_desktop=end(closed=4401), flo_phone=end(closed=4401), anni_panel=end([message()])),
-        case("reconnect-needs-new-key", [desktop(), new_key, desktop("flo-old"), desktop("flo-new", key="key-flo-2")], [opened, unauthenticated, opened], flo_desktop=end(closed=4401), flo_new=end()),
-        case("logout-closes-only-that-session", [desktop(), browser(), {"action": "logout", "cookie": "session-flo"}], [opened] * 2, flo_desktop=end(), flo_phone=end(closed=4401)),
-        case("session-open-just-before-expiry", [browser(), {"action": "time", "now": 1999}], [opened], flo_phone=end()),
-        case("session-expiry-closes-connection", [desktop(), browser(), {"action": "time", "now": 2000}], [opened] * 2, flo_desktop=end(), flo_phone=end(closed=4401)),
-        case("client-message-closes-connection", [desktop(), browser(), {"action": "client_message", "id": DESKTOP}, change()], [opened] * 2, flo_desktop=end(closed=1008), flo_phone=end([message()])),
-        case("hub-stop-closes-everything", [desktop(), browser(), {"action": "stop_hub"}], [opened] * 2, flo_desktop=end(closed=1001), flo_phone=end(closed=1001)),
+        case("everyone-gets-game-changes", [client(), client(LAPTOP), client(OTHER, "key-anni-1"), change()], [opened] * 3, flo_desktop=end([message()]), flo_laptop=end([message()]), anni_desktop=end([message()])),
+        case("every-kind-of-change", [client(), *(change(kind) for kind in kinds)], [opened], flo_desktop=end([message()] * len(kinds))),
+        case("client-updates-are-announced", [client(), change(game_id="@miese-client")], [opened], flo_desktop=end([message("@miese-client")])),
+        case("only-changes-after-connecting", [change(), client(), change(game_id="uber-racer")], [opened], flo_desktop=end([message("uber-racer")])),
+        case("failed-commit-sends-nothing", [client(), change(committed=False)], [opened], flo_desktop=end()),
+        case("unchanged-state-sends-nothing", [client(), change("release_yank", changed=False)], [opened], flo_desktop=end()),
+        case("nip98-with-websocket-url", [client(url="ws://lanbox.local:8080/ws/v1")], [unauthenticated]),
+        case("nip98-invalid", [client(valid=False)], [unauthenticated]),
+        case("nip98-unknown-key", [client(key="key-unknown")], [unauthenticated]),
+        case("without-signature", [unsigned()], [unauthenticated]),
+        case("not-an-upgrade", [client(upgrade=False)], [{"status": 400, "error": "invalid_request"}]),
+        case("sixth-connection-refused", [client(f"flo-{number}") for number in range(1, 7)], [opened] * 5 + [{"status": 429, "error": "rate_limited"}], **{f"flo_{number}": end() for number in range(1, 6)}),
+        case("key-replacement-closes-all-of-that-user", [client(), client(LAPTOP), client(OTHER, "key-anni-1"), new_key, change()], [opened] * 3, flo_desktop=end(closed=4401), flo_laptop=end(closed=4401), anni_desktop=end([message()])),
+        case("reconnect-needs-new-key", [client(), new_key, client("flo-old"), client("flo-new", key="key-flo-2")], [opened, unauthenticated, opened], flo_desktop=end(closed=4401), flo_new=end()),
+        case("client-message-closes-connection", [client(), client(LAPTOP), {"action": "client_message", "id": DESKTOP}, change()], [opened] * 2, flo_desktop=end(closed=1008), flo_laptop=end([message()])),
+        case("hub-stop-closes-everything", [client(), client(LAPTOP), {"action": "stop_hub"}], [opened] * 2, flo_desktop=end(closed=1001), flo_laptop=end(closed=1001)),
     ]
     messages = [
         ("valid-game", True, message()),
@@ -85,13 +77,11 @@ def main() -> None:
 
     output = {
         "vector_version": 1,
-        "description": "Live connections, messages, closing, and client reactions. Keys and sessions are symbolic; NIP-98 itself is tested separately.",
+        "description": "Live connections, messages, closing, and client reactions. Keys are symbolic; NIP-98 itself is tested separately.",
         "messages": [{"name": name, "valid": valid, "message": value} for name, valid, value in messages],
         "fixtures": {
-            "origin": ORIGIN,
             "http_url": HTTP_URL,
             "keys": {"key-flo-1": FLO, "key-anni-1": ANNI},
-            "sessions": {"session-flo": {"user_id": FLO, "expires_at": 2000}, "session-anni": {"user_id": ANNI, "expires_at": 3000}},
             "connections": {},
         },
         "cases": cases,

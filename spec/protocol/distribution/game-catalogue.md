@@ -6,7 +6,7 @@ This document supplements `POST /api/v1/games`, `GET /api/v1/games`, and
 
 All three endpoints require strict NIP-98 with an active key. Withdrawing (yanking) and choosing versions
 are defined in [release-control.md](./release-control.md), editing and pictures in
-[game-editing.md](./game-editing.md). Transferring ownership and browser-session access are separate contracts.
+[game-editing.md](./game-editing.md). Transferring ownership is a separate contract.
 
 ## Creation
 

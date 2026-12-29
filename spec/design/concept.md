@@ -10,7 +10,7 @@ deployment-specific URLs and secrets in configuration so a later VPS move does n
 redesigning the client or hub.
 
 Concept v2 keeps the original architecture and feature scope. It clarifies repository and
-protocol ownership, key rotation, recovery, browser authentication, release signing,
+protocol ownership, key rotation, recovery, release signing,
 resumable uploads, installation safety, Mumble credentials, client updates, deployment, and
 backup behaviour.
 
@@ -41,8 +41,7 @@ backup behaviour.
 | Hub address on LAN | `lanbox.local` (`<hostname>.local` via Avahi on the host) | No mDNS code needed inside a container; Windows 10+ resolves `.local` |
 | Identity | Stable user ID plus **Nostr-compatible secp256k1 keys** | Keys are credentials and can rotate without rewriting account/game history |
 | Nostr relay | **None** | Authentication and signatures need no relay |
-| Auth transport | **NIP-98 HTTP auth** for desktop API calls | Stateless, per-request proof of key possession |
-| Browser auth | One-time login code exchanged for a short-lived session cookie | No private key enters the browser; phones and kiosk can use the web UI |
+| Auth transport | **NIP-98 HTTP auth** for all API calls that need an account | Stateless, per-request proof of key possession |
 | Key backup | **NIP-49 `ncryptsec`**, hub stores the ciphertext | Password-protected at rest; hub never sees the private key |
 | New-device recovery | Exported `ncryptsec` or a one-time recovery code | Prevents unrestricted anonymous download of every encrypted private key |
 | Publishing rights | Authorized-key-only, server-enforced + client-verified | Game owner check, active-key check, and valid manifest signature |
@@ -53,7 +52,8 @@ backup behaviour.
 | Knowledge base | Wiki-write, login-only | Revisions make vandalism reversible |
 | Secrets in KB | **Hash only** (argon2id) | Plaintext secret-field values are never stored, indexed, exported, or logged |
 | Registration | Invite codes only; registration can also be disabled | Works on LAN and VPS |
-| Admin surface | Admin page in the desktop client, separate kiosk screen for the laptop; a web panel may follow | The client already proves who the admin is, so no second login is needed |
+| Web pages | Only a public start page and the kiosk screen; everything else is in the desktop client | The client already proves who someone is, so nobody needs a second login |
+| Admin surface | Admin page in the desktop client | One place to manage the hub |
 | Specification source of truth | [`spec/`](../README.md) in the same repository | Go and Rust implementations verify identical contracts and test vectors |
 
 ### Repository
@@ -90,10 +90,10 @@ the party.
 ┌─────────────────────── lanbox (Linux laptop, docker compose) ───────────────────────┐
 │                                                                                     │
 │  hub  (Go, one container, published :8080)                                          │
-│    /api/v1/*   NIP-98 or browser-session authenticated JSON API                     │
+│    /api/v1/*   NIP-98 authenticated JSON API                                        │
 │                  identity · catalogue · uploads · releases · rooms · KB · admin      │
 │    /ws/v1      WebSocket: notifications · presence · chat push · KB edit pings       │
-│    /*          HTML (htmx, embedded): landing · browser login · KB · chat · admin    │
+│    /*          HTML (embedded): start page · kiosk screen · client downloads         │
 │    ./data/hub : hub.db (SQLite + FTS5) · artifacts/<sha256> · upload temp files      │
 │                                                                                     │
 │  murmur  (pinned mumble-server image)  published 64738/tcp + 64738/udp              │
@@ -175,7 +175,7 @@ visible scheme, host, port, path, and query.
 - The client keeps its local private-key material in the OS keychain (Windows Credential
   Manager, Secret Service / libsecret, macOS Keychain) and keeps plaintext key material in
   memory only while needed.
-- Private keys, passwords, NIP-49 plaintext inputs, Mumble secrets, session tokens, invite
+- Private keys, passwords, NIP-49 plaintext inputs, Mumble secrets, invite
   codes, and credential-bearing deep links are never written to application logs.
 
 ### Registration (invite only)
@@ -259,31 +259,8 @@ Hub verification steps:
    the replay window; the in-memory LRU is only an optimization.
 8. Resolve the pubkey to an active `user_keys` row and current user. Revoked keys fail.
 
-No bearer tokens or cookies are used for desktop `/api/v1/*` calls. Registration and key
+No bearer tokens, cookies, or browser logins are used. Registration and key
 replacement use their documented new-key exceptions; backup recovery uses its one-time code.
-
-### Browser login and sessions
-
-Private keys and `ncryptsec` decryption never enter the browser.
-
-1. An authenticated desktop client calls `POST /api/v1/auth/browser-codes` to create a
-   short-lived, single-use code for the same user. The UI can display it as text or a QR code.
-2. The browser submits the code to `/login` (or `/admin/login` for an admin session).
-3. The hub redeems the code and creates an opaque session token; only its hash is stored.
-4. For bootstrap/recovery, the host CLI `hub browser-login <nickname>` can issue the same
-   kind of code for an existing user. Admin users still require the admin role.
-
-Browser API calls use the session cookie instead of NIP-98:
-
-- Member and admin sessions use separate cookie names and session tables/purposes.
-- Cookies are `HttpOnly`, `SameSite=Strict`, host-only, `Path=/`, short-lived, revocable, and
-  rotated after login.
-- Under plain LAN HTTP, the cookie has no `Secure` attribute and no `__Host-` prefix.
-- Under HTTPS, the admin/member cookie names use `__Host-` and set `Secure`; `__Host-` is not
-  valid on the plain HTTP LAN endpoint.
-- Every cookie-authenticated mutation requires a CSRF token. Browser WebSockets use the
-  same-origin session cookie and strict `Origin` validation.
-- Desktop WebSockets authenticate the HTTP upgrade with NIP-98.
 
 ### Recovery summary
 
@@ -394,14 +371,14 @@ release, chat message, or KB attachment are retained.
 |---|---|
 | Another user publishes to a game | Server-side owner/active-key check + manifest signature |
 | Hub or network swaps a binary | Client verifies archive SHA-256, extracted-file hashes, and manifest signature |
-| Stolen session/token but no private key | Desktop NIP-98 signatures cannot be forged; browser sessions are short-lived and revocable |
+| Someone copies a signed request | It names one URL, method, and body, expires after a minute, and works only once |
 | Author account/machine compromised | Revoke key, admin **yank** (tombstone), audit log, visible changelog |
 | Silent replacement of a release | Releases and artifacts are immutable; changed bytes require a new `version_seq` |
 | Downgrade / replay | Monotonic `version_seq`; no automatic downgrade, only explicit old-version install |
 | Normal key rotation | Old-key authorization + new-key proof + persistent client key history |
 | Lost-key recovery | Admin-gated replacement, old-key revocation, prominent client confirmation |
 | First-use catalogue manipulation | Trusted-LAN assumption and trust-on-first-use key storage; HTTPS required off-LAN |
-| Tampered client update | Signed release by an admin, checked like a game. Whoever controls an admin account or the hub can update every client; accepted for a LAN |
+| Tampered client update | Signed with [the hub's own key](#the-hubs-key), which clients remember when they join. Whoever controls the hub can update every client; accepted for a LAN |
 
 ### Key history and old releases
 
@@ -415,11 +392,11 @@ release, chat message, or KB attachment are retained.
 ### Audit log
 
 The `audit_log` table is a simple append-only record of who did what and when. Registrations, invites,
-recoveries, key changes, browser logins, uploads, new games, releases, yanks, and version choices each
+recoveries, key changes, uploads, new games, releases, yanks, and version choices each
 write one entry in the same transaction as the change. Entries never contain codes, key backups, passwords,
 or IP addresses.
 
-Admins read the log in the desktop client or the panel; nobody can edit it there. It does not protect against
+Admins read the log in the desktop client; nobody can edit it there. It does not protect against
 someone who controls the hub computer, who is trusted. Releases are protected by their authors' signatures.
 
 ### Explicit non-goal
@@ -599,8 +576,6 @@ chat_messages_fts  -- FTS5 over body_md
   Non-game attachment limits and allowed MIME types are enforced by the hub.
 - **Moderation**: soft delete by author or admin; nothing is hard-deleted through normal UI.
 - **Search**: FTS5 over message bodies.
-- **Phone access**: browser chat after one-time browser-code login; no private key enters the
-  browser and no third-party Nostr client is required.
 
 The KB UI directs users to an existing chat room or an external channel for communicating a
 password; it does not refer to an unimplemented DM feature.
@@ -675,18 +650,13 @@ inputs, save.
 
 ## 11. Landing page & administration
 
-The web pages are served by the hub as server-rendered HTML + htmx; no Node toolchain in the hub image.
+The hub serves only a few HTML pages of its own; no Node toolchain in the hub image.
 
 | Route | Purpose |
 |---|---|
 | `/` | Landing page: what this is, hub address, client downloads, three-step join, help with starting |
 | `/download/windows`, `/download/linux`, `/download/macos` | Newest client as zip or tar.gz, for the first install |
 | `/install.sh` | Script that installs the macOS client |
-| `/login` | Exchange a one-time browser code for a member session |
-| `/kb`, `/kb/<collection>` | Login-only knowledge base |
-| `/chat` | Login-only browser chat |
-| `/admin/login` | Later: exchange an admin browser code for an admin session |
-| `/admin` | Later: web panel, admin role only |
 | `/kiosk` | Screen for everyone in the room, opened with a secret link |
 
 ### Kiosk screen
@@ -709,40 +679,19 @@ signed with the admin's key, and the hub checks the role each time.
   everyone. Single versions of the client itself can be withdrawn too.
 - Users: nickname, role, and when they joined and were last seen; later also recovery codes
 - Audit log
-
-### Web panel (later)
-
-At `/admin`, with a login that ends after eight hours. It uses the same hub functions and is only
-needed to manage the hub without the desktop client, for example from a phone.
-
-- Online users, presence, voice-channel membership
-- Downloads currently served by the hub (not transfers between players)
-- Disk usage and Mumble/bridge status
-- Restart Hub button, implemented by supervised hub process exit/restart; no Docker socket is
-  mounted. Host operators restart other services with Compose.
-- Event countdown and announcements
-- Release list with **Yank**, version pinning, and explicit force-update
-- Member invite issue/revoke, user list, and revocation of admin invites and recovery codes.
-  Creating admin invites or recovery codes and changing roles is **not** possible in the panel;
-  these require the admin's desktop client (see Admin security)
-- Client update channel/pin controls
-- Audit log, shown only after an admin opens it
+- Later: who is online, voice and disk status, running downloads, announcements with a countdown, and
+  restarting the hub by ending its process, which Docker starts again
 
 ### Admin security
 
-- Same browser-session rules as §4, with a distinct admin cookie and role check on every request.
-- Never loopback-trusted.
-- Someone may leave the panel open on the laptop, so it cannot create admin invites, create
-  recovery codes, or change roles. Otherwise anyone at the laptop could take over an account or
-  become an admin. The hub enforces this; these actions need NIP-98 from the desktop client.
+- Every admin request is signed with the admin's key. Requests from the hub's own computer get no extra
+  rights; only its command line does.
 - Admin invite codes are shown once at creation and never listed. The kiosk must not offer a way
   to a terminal.
 - `hub create-admin <nickname>` prints a one-time admin invite, so no seeded passwords exist. It
   creates the first admin and can be run again later to add another.
 - `hub recover-admin <nickname>` prints a `replace-key` code for an existing admin account. It
   refuses unknown nicknames and non-admin accounts.
-- `hub browser-login <admin-nickname>` can bootstrap an admin browser session after that
-  account exists; subsequent codes can be issued from the authenticated desktop client.
 
 ## 12. Data model (hub.db)
 
@@ -763,11 +712,6 @@ invites(id, code_hash TEXT UNIQUE, code, role, created_by, created_at,
 recovery_codes(id, code_hash TEXT UNIQUE, user_id, kind, created_by,
                created_at, used_at, expires_at, revoked_at)
   -- kind: fetch-backup | replace-key
-browser_login_codes(code_hash TEXT UNIQUE, user_id, purpose,
-                    created_at, used_at, expires_at)
-browser_sessions(token_hash TEXT UNIQUE, user_id, purpose, csrf_token_hash,
-                 created_at, expires_at, last_seen_at, revoked_at)
-
 games(id, slug TEXT UNIQUE, title, description_md, owner_user_id, tags,
       created_at, yanked_at, pinned_release_id, forced_release_id)
 releases(id, game_id, version, version_seq, signer_pubkey,
@@ -780,21 +724,16 @@ artifact_uploads(id, uploader_user_id, expected_sha256, expected_size,
                  created_at, expires_at, completed_at)
 release_artifacts(release_id, os, arch, sha256, filename, format, size)
 
-client_channels(channel, target, arch, current_release_id,
-                previous_release_id, pinned_release_id)
-
-audit_log(seq INTEGER PRIMARY KEY, at, action, actor_type, actor_user_id, via, details_json)
+audit_log(seq INTEGER PRIMARY KEY, at, action, actor_type, actor_user_id, details_json)
 ```
 
 Plus the `chat_*` and `kb_*` tables from §9 and §10. Mumble plaintext credentials are not
 stored in hub.db. Member invite codes remain retrievable for the kiosk's current-code display;
-admin invite, recovery, browser-login, session, and CSRF tokens are stored only as hashes.
+admin invite and recovery codes are stored only as hashes.
 
 ## 13. API surface
 
-Except for the explicitly public/auth routes and browser-session mode, desktop member calls
-use NIP-98. Browser calls use the appropriate session plus CSRF for mutations. Admin role is
-checked independently of transport.
+Except for the explicitly public routes, all calls use NIP-98. The hub checks the admin role on each request.
 
 ```
 # public metadata & auth
@@ -802,7 +741,6 @@ GET    /api/meta                         → versions, canonical URL, server tim
 POST   /api/v1/auth/register             {invite_code, pubkey, nickname, ncryptsec, mumble_secret}
 POST   /api/v1/auth/recovery/fetch       {nickname, recovery_code} → {ncryptsec}
 POST   /api/v1/auth/recovery/replace-key {recovery_code, pubkey, ncryptsec, mumble_secret}
-POST   /api/v1/auth/browser-codes        → one-time code for current user
 POST   /api/v1/auth/keys/rotate          {new_pubkey, ncryptsec, old_key_sig, new_key_sig}
 GET    /api/v1/users/{user_id}/keys      → key history with rotation proofs
 POST   /api/v1/auth/mumble/rotate        {mumble_secret}
@@ -820,9 +758,9 @@ GET    /api/v1/games/{slug}
 POST   /api/v1/games/{slug}/releases     canonical manifest + detached sig
 GET    /api/v1/releases/{id}
 POST   /api/v1/releases/{id}/yank        {reason}; owner or admin
-DELETE /api/v1/releases/{id}/yank        undo; admin desktop only
+DELETE /api/v1/releases/{id}/yank        undo; admin
 POST   /api/v1/games/{game_id}/yank      {reason}; admin
-DELETE /api/v1/games/{game_id}/yank      undo; admin desktop only
+DELETE /api/v1/games/{game_id}/yank      undo; admin
 GET    /api/v1/artifacts/{sha256}/peers  → LAN clients offering it, with grants
 PUT    /api/v1/peers/{device_id}         {address, port, artifacts[]}
 
@@ -852,18 +790,17 @@ GET    /api/v1/kb/export
 # admin
 GET    /api/v1/admin/users               ?q=
 GET    /api/v1/admin/invites             ?status=
-POST   /api/v1/admin/invites             {role, expires_in_seconds}; role=admin desktop only
+POST   /api/v1/admin/invites             {role, expires_in_seconds}
 POST   /api/v1/admin/invites/{id}/revoke
-POST   /api/v1/admin/recovery-codes      {user_id, kind}; desktop only
+POST   /api/v1/admin/recovery-codes      {user_id, kind}
 POST   /api/v1/admin/recovery-codes/{id}/revoke
 PUT    /api/v1/admin/games/{game_id}/version {release_id|null, required}
-POST   /api/v1/admin/client-channels/{channel}/pin {target, arch, release_id|null}
 POST   /api/v1/admin/announcements       {text}
 GET    /api/v1/admin/audit               ?before=&action=&user_id=&limit=
 GET    /api/v1/admin/status              disk, Mumble, bridge, downloads
 
 # websocket
-WS     /ws/v1                            NIP-98 upgrade or same-origin browser session
+WS     /ws/v1                            NIP-98 upgrade
 ```
 
 Request/response bodies, errors, rate limits, and WebSocket events are defined normatively
@@ -949,14 +886,13 @@ expectations, not guarantees that unsigned/ad-hoc binaries bypass every OS secur
 | Concern | Change |
 |---|---|
 | Public URL | Set canonical `MIESE_PUBLIC_URL`; clients are re-invited/repointed if the origin changes |
-| TLS | HTTPS reverse proxy in front is mandatory; enable `Secure` + `__Host-` cookie mode |
+| TLS | HTTPS reverse proxy in front is mandatory |
 | NIP-98 URLs | Proxy preserves the canonical external origin used in signed URL tags |
-| Discovery | DNS + invite links replace `.local` + QR-only discovery |
+| Discovery | DNS + invite links replace `.local` |
 | Registration | `MIESE_ALLOW_REGISTRATION=disabled` by default; enable invite-only only as needed |
 | Recovery | Keep one-time recovery codes, generic responses, and strict per-IP/user rate limits |
-| Rate limiting | Apply to register, all recovery routes, browser-code exchange, and KB verify |
+| Rate limiting | Apply to register, all recovery routes, and KB verify |
 | Firewall | Reachable HTTPS and UDP 64738 for Mumble |
-| Admin panel | Same session rules; never loopback-trust; consider restricting by network policy |
 | Data | Restore the verified backup procedure, including required secrets and Mumble state |
 | Trust | HTTPS protects transport; signed releases remain necessary |
 
@@ -966,9 +902,9 @@ HTTP deployment becomes safe merely by changing one environment variable.
 ## 17. Build order
 
 0. **Protocol skeleton** — repository boundaries, stable users/keys, `/api/v1`,
-   canonical signing bytes, recovery/browser-auth decisions, schemas, and golden vectors.
+   canonical signing bytes, recovery decisions, schemas, and golden vectors.
 1. **Compose + Go hub skeleton** — SQLite, migrations, invites, stable users/keys, NIP-49
-   custody, NIP-98 + replay store, recovery codes, browser sessions, and the audit log.
+   custody, NIP-98 + replay store, recovery codes, and the audit log.
 2. **Catalogue + artifact plumbing** — content-addressed objects, explicit resumable upload
    sessions, Range downloads, quotas/cleanup, and transactional release finalization.
 3. **Tauri client vertical slice** — Svelte shell, keygen/backup/local unlock, registration,
@@ -978,7 +914,7 @@ HTTP deployment becomes safe merely by changing one environment variable.
 5. **Murmur + voicebridge** — independent Mumble credential rotation, registered-user ACL
    profile, room/channel sync, and optional-service recovery.
 6. **Chat rooms** — schema, REST history, WebSocket push/reconnect, mentions, attachments,
-   reactions, moderation, FTS5, and browser-code phone login.
+   reactions, moderation, and FTS5.
 7. **Knowledge base** — collections, fields, templates, revisions, PHC secret hashes, FTS5,
    offline read-only cache, and export.
 8. **Landing + administration** — kiosk view, admin page in the client, announcements, invites/recovery, release/yank,
@@ -1023,7 +959,6 @@ start with the first vertical slice rather than being deferred to step 10.
 - Spectate / LAN stream
 - Achievements, ratings, "most played this LAN"
 - File drop between users (same artifact pipeline)
-- Mobile-friendly PWA variant of chat + KB
 - Public hosted MkDocs site when the clan chooses to publish documentation
 
 ## 20. Normative references
@@ -1034,6 +969,5 @@ start with the first vertical slice rather than being deferred to step 10.
 - [NIP-98 — HTTP Auth](https://github.com/nostr-protocol/nips/blob/master/98.md)
 - [RFC 8785 — JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785)
 - [BIP-340 — Schnorr Signatures for secp256k1](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki)
-- [HTTP cookie prefix requirements](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies#cookie_prefixes)
 - [Apple notarization requirements](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 - [Microsoft SmartScreen reputation guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)

@@ -34,7 +34,6 @@ new key's NIP-49 backup), `old_key_sig`, and `new_key_sig`.
 4. In one transaction:
    - Revoke the old key with reason `rotation` and activate the new key.
    - Store the rotation proof and replace the `ncryptsec` backup.
-   - Revoke all of the user's browser sessions and unused browser login codes, for both purposes.
    - Write the audit event, without the backup.
 
 The user ID, nickname, role, games, uploads, and Mumble credential do not change. Published releases keep

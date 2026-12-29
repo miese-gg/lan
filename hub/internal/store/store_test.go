@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 	"testing/fstest"
+	"time"
 )
 
 func files(scripts ...string) fs.FS {
@@ -164,7 +165,7 @@ func TestUserRules(t *testing.T) {
 	}
 }
 
-func TestExistingClientEntryLosesItsOwner(t *testing.T) {
+func TestUpgradeKeepsData(t *testing.T) {
 	scripts, err := fs.Sub(embedded, "migrations")
 	if err != nil {
 		t.Fatal(err)
@@ -189,11 +190,27 @@ func TestExistingClientEntryLosesItsOwner(t *testing.T) {
 	old.mustExec(t, "INSERT INTO users VALUES ('user_a', 'a', 'a', 'admin', 'x', 1, NULL)")
 	old.mustExec(t, "INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at) VALUES (?, 'miese.gg', '', '[]', 'user_a', 1), ('game', 'Game', '', '[]', 'user_a', 1)", ClientGameID)
 	old.addRelease(t, ClientGameID, "r1", 1, false)
+	old.mustExec(t, "INSERT INTO audit_log (seq, at, action, actor_type, actor_user_id, via, details_json) VALUES (7, 1, 'game_create', 'user', 'user_a', 'desktop', '{\"game_id\":\"game\"}')")
 	old.Close()
 	upgraded := mustOpen(t, dir)
 	client, err := upgraded.Game(t.Context(), ClientGameID)
 	if err != nil || client.Owner.ID != "" || len(client.Releases) != 1 {
 		t.Errorf("client %+v, %v", client, err)
+	}
+	if rows := auditRows(t, upgraded); len(rows) != 1 || rows[0].Action != "game_create" || rows[0].ActorUserID != "user_a" || rows[0].Details["game_id"] != "game" {
+		t.Errorf("audit log %+v", rows)
+	}
+	if _, err := upgraded.CreateInvite(t.Context(), Host, NewInvite{"invite_1", "CODE", "member", time.Hour}, start); err != nil {
+		t.Error(err)
+	}
+	for _, query := range []string{"UPDATE audit_log SET at = 2", "DELETE FROM audit_log", "INSERT INTO audit_log SELECT 7, 1, 'x', 'host', NULL, '{}'"} {
+		if _, err := upgraded.db.Exec(query); err == nil {
+			t.Errorf("allowed: %s", query)
+		}
+	}
+	var seq int
+	if err := upgraded.db.QueryRow("SELECT max(seq) FROM audit_log").Scan(&seq); err != nil || seq != 8 {
+		t.Errorf("the next entry has number %d, %v", seq, err)
 	}
 	if game, err := upgraded.Game(t.Context(), "game"); err != nil || game.Owner.ID != "user_a" {
 		t.Errorf("game %+v, %v", game, err)

@@ -28,12 +28,12 @@ func TestSharedControlVectors(t *testing.T) {
 		Cases []struct {
 			Name       string
 			Operations []struct {
-				Action, Client, Reason string
-				UserID                 string  `json:"user_id"`
-				CommitOK               bool    `json:"commit_ok"`
-				GameID                 string  `json:"game_id"`
-				ReleaseID              *string `json:"release_id"`
-				Required               bool
+				Action, Reason string
+				UserID         string  `json:"user_id"`
+				CommitOK       bool    `json:"commit_ok"`
+				GameID         string  `json:"game_id"`
+				ReleaseID      *string `json:"release_id"`
+				Required       bool
 			}
 			Expected []struct {
 				Status int
@@ -57,8 +57,8 @@ func TestSharedControlVectors(t *testing.T) {
 cases:
 	for _, test := range file.Cases {
 		for _, o := range test.Operations {
-			// The panel does not exist yet; database failures have their own test.
-			if o.Client != "desktop" || !o.CommitOK {
+			// Database failures have their own test.
+			if !o.CommitOK {
 				continue cases
 			}
 		}

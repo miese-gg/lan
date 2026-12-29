@@ -12,17 +12,14 @@ can be withdrawn by admins; its game cannot be withdrawn or given a version rule
 
 ## Who may do what
 
-| Operation | Game owner, desktop | Admin, desktop | Admin, panel |
-|---|---|---|---|
-| Withdraw a release | Own games | Yes | Yes |
-| Withdraw a game | No | Yes | Yes |
-| Undo a withdrawal | No | Yes | No |
-| Choose a version | No | Yes | Yes |
+| Operation | Game owner | Admin |
+|---|---|---|
+| Withdraw a release | Own games | Yes |
+| Withdraw a game | No | Yes |
+| Undo a withdrawal | No | Yes |
+| Choose a version | No | Yes |
 
-Desktop requests use strict NIP-98 with an active key. Panel requests use an admin browser session with
-CSRF and Origin checks, as defined in [browser-sessions.md](../auth/browser-sessions.md). Roles and
-ownership are checked on every request. The panel can run on an unattended kiosk, so it cannot bring back
-something that was withdrawn; it receives `403 admin_desktop_required`.
+Requests use strict NIP-98 with an active key. Roles and ownership are checked on every request.
 
 ## Withdrawing
 
@@ -96,11 +93,9 @@ the choice.
 | Status | Error | Meaning |
 |---|---|---|
 | `400` | `invalid_request` | Invalid body or path |
-| `401` | `authentication_required` | Missing or invalid NIP-98 key or browser session |
+| `401` | `authentication_required` | Missing or invalid NIP-98 key |
 | `403` | `release_ownership_rejected` | Neither the game's owner nor an admin |
 | `403` | `admin_required` | Not currently an admin |
-| `403` | `admin_desktop_required` | Not allowed from the panel |
-| `403` | `browser_request_rejected` | Panel request failed the CSRF or Origin check |
 | `404` | `game_not_found`, `release_not_found` | Unknown ID |
 | `409` | `release_game_mismatch` | Selected release belongs to another game |
 | `409` | `release_state_rejected` | Selected release or its game is withdrawn |

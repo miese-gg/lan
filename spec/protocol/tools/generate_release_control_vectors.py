@@ -14,8 +14,8 @@ R1, R2, R3, OTHER = "release-quake-1", "release-quake-2", "release-quake-3", "re
 REASON = "Crashes when joining a server."
 
 
-def op(action: str, user: str = ADMIN, client: str = "desktop", commit_ok: bool = True, **values: Any) -> dict[str, Any]:
-    return {"action": action, "user_id": user, "client": client, "commit_ok": commit_ok, **values}
+def op(action: str, user: str = ADMIN, commit_ok: bool = True, **values: Any) -> dict[str, Any]:
+    return {"action": action, "user_id": user, "commit_ok": commit_ok, **values}
 
 
 def yank(release_id: str = R3, user: str = ADMIN, reason: str = REASON, **options: Any) -> dict[str, Any]:
@@ -71,27 +71,23 @@ def main() -> None:
         "audit": [],
     }
     withdrawn, admin_only = ok(latest=2, yanked=[3]), no(403, "admin_required")
-    not_owner, desktop_only = no(403, "release_ownership_rejected"), no(403, "admin_desktop_required")
+    not_owner = no(403, "release_ownership_rejected")
     yanked_event = event("release_yank", ADMIN, R3, REASON)
     chosen, required = event("version_choose", ADMIN, R2, "recommended"), event("version_choose", ADMIN, R2, "required")
     cases = [
         case("owner-withdraws-own-release", [yank(user=OWNER)], [withdrawn], [event("release_yank", OWNER, R3, REASON)]),
         case("admin-withdraws-release", [yank()], [withdrawn], [yanked_event]),
-        case("panel-withdraws-release", [yank(client="panel")], [withdrawn], [yanked_event]),
         case("member-cannot-withdraw-release", [yank(user=MEMBER)], [not_owner]),
-        case("owner-has-no-panel-rights", [yank(user=OWNER, client="panel")], [admin_only]),
         case("repeated-withdrawal-keeps-first-reason", [yank(), yank(reason="Other")], [withdrawn, withdrawn], [yanked_event]),
         case("all-releases-withdrawn", [yank(R1), yank(R2), yank(R3)], [ok(yanked=[1]), ok(yanked=[1, 2]), ok(latest=None, yanked=[1, 2, 3])], [event("release_yank", ADMIN, item, REASON) for item in (R1, R2, R3)]),
         case("admin-undoes-release", [yank(), undo()], [withdrawn, ok()], [yanked_event, event("release_unyank", ADMIN, R3)]),
         case("owner-cannot-undo", [yank(user=OWNER), undo(user=OWNER)], [withdrawn, admin_only], [event("release_yank", OWNER, R3, REASON)]),
-        case("panel-cannot-undo", [yank(), undo(client="panel"), yank_game(), undo_game(client="panel")], [withdrawn, desktop_only, ok(latest=2, yanked=[3], reason=REASON), desktop_only], [yanked_event, event("game_yank", detail=REASON)]),
         case("undo-without-withdrawal", [undo(), undo_game()], [ok(), ok()]),
         case("unknown-release", [yank("release-unknown"), yank("release-unknown", user=MEMBER), undo("release-unknown")], [no(404, "release_not_found")] * 3),
         case("admin-withdraws-and-restores-game", [yank_game(), undo_game()], [ok(reason=REASON), ok()], [event("game_yank", detail=REASON), event("game_unyank")]),
         case("owner-cannot-withdraw-game", [yank_game(user=OWNER)], [admin_only]),
         case("unknown-game", [yank_game(game_id="missing"), choose(game_id="missing")], [no(404, "game_not_found")] * 2),
         case("recommend-then-require-then-newest", [choose(), choose(required=True), choose(None)], [ok(rule="recommended", selected=2), ok(rule="required", selected=2), ok()], [chosen, required, event("version_choose", detail="newest")]),
-        case("panel-chooses-version", [choose(required=True, client="panel")], [ok(rule="required", selected=2)], [required]),
         case("repeated-choice", [choose(), choose()], [ok(rule="recommended", selected=2)] * 2, [chosen]),
         case("only-admins-choose", [choose(user=OWNER), choose(user=MEMBER)], [admin_only] * 2),
         case("choose-unknown-release", [choose("release-unknown")], [no(404, "release_not_found")]),

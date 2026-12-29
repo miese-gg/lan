@@ -34,12 +34,6 @@ def assert_final(state: dict[str, Any], expected: dict[str, Any], label: str) ->
         f"{label}: redeemed codes: expected {expected['redeemed_codes']}, got {redeemed}"
     )
 
-    for key in ("browser_sessions", "browser_codes"):
-        revoked = sorted(item["id"] for item in state[key] if item["revoked_at"] is not None)
-        assert revoked == expected[f"revoked_{key}"], (
-            f"{label}: revoked {key}: expected {expected[f'revoked_{key}']}, got {revoked}"
-        )
-
 
 def run_case(case: dict[str, Any], fixtures: dict[str, Any]) -> None:
     state = copy.deepcopy(fixtures)

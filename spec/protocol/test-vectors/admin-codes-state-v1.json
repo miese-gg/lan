@@ -1,6 +1,6 @@
 {
   "vector_version": 1,
-  "description": "Admin rights by client type, invite and recovery-code state, and exact audit events. Concurrent cases list the serialized order. A null audit actor means a host command or a code redemption. A null status is a refused host command.",
+  "description": "Admin rights, invite and recovery-code state, and exact audit events. Concurrent cases list the serialized order. A null audit actor means a host command or a code redemption. A null status is a refused host command.",
   "fixtures": {
     "users": {
       "user_anni_1234": {
@@ -93,14 +93,12 @@
   },
   "cases": [
     {
-      "name": "valid-desktop-creates-member-invite",
+      "name": "valid-creates-member-invite",
       "operations": [
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "member",
@@ -136,57 +134,12 @@
       }
     },
     {
-      "name": "valid-panel-creates-member-invite",
+      "name": "valid-creates-admin-invite",
       "operations": [
         {
           "action": "create_invite",
-          "via": "panel",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": true,
-          "commit_ok": true,
-          "now": 100000,
-          "role": "member",
-          "id": "invite-new-1",
-          "code": "NEW-INVITE-1"
-        }
-      ],
-      "expected": [
-        {
-          "status": 201,
-          "reason": "ok",
-          "code": "NEW-INVITE-1",
-          "expires_at": 186400
-        }
-      ],
-      "final": {
-        "open_invites": [
-          "invite-admin",
-          "invite-member",
-          "invite-new-1"
-        ],
-        "open_recovery_codes": [
-          "recovery-flo",
-          "recovery-jan"
-        ],
-        "audit": [
-          {
-            "action": "invite_create",
-            "subject": "invite-new-1",
-            "actor": "user_anni_1234"
-          }
-        ]
-      }
-    },
-    {
-      "name": "valid-desktop-creates-admin-invite",
-      "operations": [
-        {
-          "action": "create_invite",
-          "via": "desktop",
-          "user_id": "user_anni_1234",
-          "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "admin",
@@ -222,163 +175,20 @@
       }
     },
     {
-      "name": "invalid-panel-creates-admin-invite",
-      "operations": [
-        {
-          "action": "create_invite",
-          "via": "panel",
-          "user_id": "user_anni_1234",
-          "authenticated": true,
-          "csrf_origin_ok": true,
-          "commit_ok": true,
-          "now": 100000,
-          "role": "admin",
-          "id": "invite-new-1",
-          "code": "NEW-INVITE-1"
-        }
-      ],
-      "expected": [
-        {
-          "status": 403,
-          "reason": "panel_forbidden"
-        }
-      ],
-      "final": {
-        "open_invites": [
-          "invite-admin",
-          "invite-member"
-        ],
-        "open_recovery_codes": [
-          "recovery-flo",
-          "recovery-jan"
-        ],
-        "audit": []
-      }
-    },
-    {
-      "name": "invalid-panel-creates-replace-key-code",
-      "operations": [
-        {
-          "action": "create_recovery",
-          "via": "panel",
-          "user_id": "user_anni_1234",
-          "authenticated": true,
-          "csrf_origin_ok": true,
-          "commit_ok": true,
-          "now": 100000,
-          "target_user_id": "user_flo_1234",
-          "kind": "replace-key",
-          "id": "recovery-new-1",
-          "code": "new_recovery_code_1"
-        }
-      ],
-      "expected": [
-        {
-          "status": 403,
-          "reason": "panel_forbidden"
-        }
-      ],
-      "final": {
-        "open_invites": [
-          "invite-admin",
-          "invite-member"
-        ],
-        "open_recovery_codes": [
-          "recovery-flo",
-          "recovery-jan"
-        ],
-        "audit": []
-      }
-    },
-    {
-      "name": "invalid-panel-creates-fetch-backup-code",
-      "operations": [
-        {
-          "action": "create_recovery",
-          "via": "panel",
-          "user_id": "user_anni_1234",
-          "authenticated": true,
-          "csrf_origin_ok": true,
-          "commit_ok": true,
-          "now": 100000,
-          "target_user_id": "user_flo_1234",
-          "kind": "fetch-backup",
-          "id": "recovery-new-1",
-          "code": "new_recovery_code_1"
-        }
-      ],
-      "expected": [
-        {
-          "status": 403,
-          "reason": "panel_forbidden"
-        }
-      ],
-      "final": {
-        "open_invites": [
-          "invite-admin",
-          "invite-member"
-        ],
-        "open_recovery_codes": [
-          "recovery-flo",
-          "recovery-jan"
-        ],
-        "audit": []
-      }
-    },
-    {
-      "name": "invalid-panel-unknown-user-is-not-revealed",
-      "operations": [
-        {
-          "action": "create_recovery",
-          "via": "panel",
-          "user_id": "user_anni_1234",
-          "authenticated": true,
-          "csrf_origin_ok": true,
-          "commit_ok": true,
-          "now": 100000,
-          "target_user_id": "user_none_1234",
-          "kind": "replace-key",
-          "id": "recovery-new-1",
-          "code": "new_recovery_code_1"
-        }
-      ],
-      "expected": [
-        {
-          "status": 403,
-          "reason": "panel_forbidden"
-        }
-      ],
-      "final": {
-        "open_invites": [
-          "invite-admin",
-          "invite-member"
-        ],
-        "open_recovery_codes": [
-          "recovery-flo",
-          "recovery-jan"
-        ],
-        "audit": []
-      }
-    },
-    {
-      "name": "valid-panel-revokes-admin-invite-and-recovery-code",
+      "name": "valid-revokes-admin-invite-and-recovery-code",
       "operations": [
         {
           "action": "revoke_invite",
-          "via": "panel",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": true,
           "commit_ok": true,
           "now": 100000,
           "id": "invite-admin"
         },
         {
           "action": "revoke_recovery",
-          "via": "panel",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": true,
           "commit_ok": true,
           "now": 100000,
           "id": "recovery-flo"
@@ -422,28 +232,22 @@
       "operations": [
         {
           "action": "list_users",
-          "via": "desktop",
           "user_id": "user_flo_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000
         },
         {
           "action": "list_invites",
-          "via": "desktop",
           "user_id": "user_flo_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000
         },
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_flo_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "member",
@@ -452,10 +256,8 @@
         },
         {
           "action": "create_recovery",
-          "via": "desktop",
           "user_id": "user_flo_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "target_user_id": "user_flo_1234",
@@ -465,20 +267,16 @@
         },
         {
           "action": "revoke_invite",
-          "via": "desktop",
           "user_id": "user_flo_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "missing"
         },
         {
           "action": "revoke_recovery",
-          "via": "desktop",
           "user_id": "user_flo_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "missing"
@@ -527,10 +325,8 @@
       "operations": [
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": false,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "member",
@@ -557,48 +353,12 @@
       }
     },
     {
-      "name": "invalid-panel-csrf-or-origin",
-      "operations": [
-        {
-          "action": "create_invite",
-          "via": "panel",
-          "user_id": "user_anni_1234",
-          "authenticated": true,
-          "csrf_origin_ok": false,
-          "commit_ok": true,
-          "now": 100000,
-          "role": "member",
-          "id": "invite-new-1",
-          "code": "NEW-INVITE-1"
-        }
-      ],
-      "expected": [
-        {
-          "status": 403,
-          "reason": "csrf_origin_rejected"
-        }
-      ],
-      "final": {
-        "open_invites": [
-          "invite-admin",
-          "invite-member"
-        ],
-        "open_recovery_codes": [
-          "recovery-flo",
-          "recovery-jan"
-        ],
-        "audit": []
-      }
-    },
-    {
       "name": "invalid-role-removed-between-requests",
       "operations": [
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "member",
@@ -612,10 +372,8 @@
         },
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "member",
@@ -624,10 +382,8 @@
         },
         {
           "action": "list_invites",
-          "via": "panel",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": true,
           "commit_ok": true,
           "now": 100000
         }
@@ -676,10 +432,8 @@
       "operations": [
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "member",
@@ -782,10 +536,8 @@
       "operations": [
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "member",
@@ -794,10 +546,8 @@
         },
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "role": "member",
@@ -849,10 +599,8 @@
       "operations": [
         {
           "action": "create_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": false,
           "now": 100000,
           "role": "member",
@@ -892,56 +640,13 @@
       "operations": [
         {
           "action": "list_invites",
-          "via": "panel",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": true,
-          "commit_ok": true,
-          "now": 100000
-        },
-        {
-          "action": "list_invites",
-          "via": "desktop",
-          "user_id": "user_anni_1234",
-          "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000
         }
       ],
       "expected": [
-        {
-          "status": 200,
-          "reason": "ok",
-          "invites": [
-            {
-              "id": "invite-member",
-              "status": "open",
-              "code": "OPEN-MEMBER"
-            },
-            {
-              "id": "invite-admin",
-              "status": "open",
-              "code": null
-            },
-            {
-              "id": "invite-used",
-              "status": "used",
-              "code": null
-            },
-            {
-              "id": "invite-revoked",
-              "status": "revoked",
-              "code": null
-            },
-            {
-              "id": "invite-expired",
-              "status": "expired",
-              "code": null
-            }
-          ],
-          "next_after": null
-        },
         {
           "status": 200,
           "reason": "ok",
@@ -992,20 +697,16 @@
       "operations": [
         {
           "action": "list_invites",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "status": "expired"
         },
         {
           "action": "list_invites",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "status": "open",
@@ -1013,10 +714,8 @@
         },
         {
           "action": "list_invites",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "status": "open",
@@ -1079,10 +778,8 @@
       "operations": [
         {
           "action": "create_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "target_user_id": "user_flo_1234",
@@ -1150,10 +847,8 @@
       "operations": [
         {
           "action": "create_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "target_user_id": "user_flo_1234",
@@ -1163,10 +858,8 @@
         },
         {
           "action": "create_recovery",
-          "via": "desktop",
           "user_id": "user_jan_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "target_user_id": "user_flo_1234",
@@ -1227,10 +920,8 @@
       "operations": [
         {
           "action": "create_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "target_user_id": "user_flo_1234",
@@ -1293,10 +984,8 @@
       "operations": [
         {
           "action": "create_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "target_user_id": "user_none_1234",
@@ -1328,10 +1017,8 @@
       "operations": [
         {
           "action": "create_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": false,
           "now": 100000,
           "target_user_id": "user_flo_1234",
@@ -1341,10 +1028,8 @@
         },
         {
           "action": "create_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "target_user_id": "user_flo_1234",
@@ -1393,20 +1078,16 @@
       "operations": [
         {
           "action": "revoke_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "invite-member"
         },
         {
           "action": "revoke_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100005,
           "id": "invite-member"
@@ -1446,10 +1127,8 @@
       "operations": [
         {
           "action": "revoke_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "invite-expired"
@@ -1485,20 +1164,16 @@
       "operations": [
         {
           "action": "revoke_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "invite-used"
         },
         {
           "action": "revoke_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "recovery-used"
@@ -1531,20 +1206,16 @@
       "operations": [
         {
           "action": "revoke_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "missing"
         },
         {
           "action": "revoke_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "missing"
@@ -1577,10 +1248,8 @@
       "operations": [
         {
           "action": "revoke_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "recovery-flo"
@@ -1629,10 +1298,8 @@
         },
         {
           "action": "revoke_recovery",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "id": "recovery-flo"
@@ -1671,10 +1338,8 @@
       "operations": [
         {
           "action": "revoke_invite",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": false,
           "now": 100000,
           "id": "invite-member"
@@ -1703,39 +1368,31 @@
       "operations": [
         {
           "action": "list_users",
-          "via": "panel",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": true,
           "commit_ok": true,
           "now": 100000
         },
         {
           "action": "list_users",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "limit": 2
         },
         {
           "action": "list_users",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "after": "user_flo_1234"
         },
         {
           "action": "list_users",
-          "via": "desktop",
           "user_id": "user_anni_1234",
           "authenticated": true,
-          "csrf_origin_ok": false,
           "commit_ok": true,
           "now": 100000,
           "q": "FLO\u0308"

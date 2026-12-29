@@ -18,28 +18,17 @@ def rejection(status: int, error: str) -> dict[str, Any]:
 def connect(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
     if not operation["is_upgrade"]:
         return rejection(400, "invalid_request")
-    if operation["nip98"] is not None:
-        # Binding, signature, and replay checks have their own NIP-98 vectors.
-        nip98 = operation["nip98"]
-        if nip98["url"] != state["http_url"] or not nip98["valid"]:
-            return rejection(401, "authentication_required")
-        credential, user = "key", state["keys"].get(nip98["key"])
-        credential_id = nip98["key"]
-    else:
-        session = state["sessions"].get(operation["cookie"])
-        if session is None or operation["now"] >= session["expires_at"]:
-            return rejection(401, "authentication_required")
-        if operation["origin"] != state["origin"]:
-            return rejection(403, "browser_request_rejected")
-        credential, user, credential_id = "session", session["user_id"], operation["cookie"]
+    # Binding, signature, and replay checks have their own NIP-98 vectors.
+    nip98 = operation["nip98"]
+    if nip98 is None or nip98["url"] != state["http_url"] or not nip98["valid"]:
+        return rejection(401, "authentication_required")
+    user = state["keys"].get(nip98["key"])
     if user is None:
         return rejection(401, "authentication_required")
     open_count = sum(item["user_id"] == user and item["closed"] is None for item in state["connections"].values())
     if open_count >= MAX_CONNECTIONS:
         return rejection(429, "rate_limited")
-    state["connections"][operation["id"]] = {
-        "user_id": user, "credential": credential, "credential_id": credential_id, "messages": [], "closed": None,
-    }
+    state["connections"][operation["id"]] = {"user_id": user, "messages": [], "closed": None}
     return {"status": 101}
 
 
@@ -62,14 +51,7 @@ def evaluate(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]
     elif action == "replace_key":
         user = operation["user_id"]
         state["keys"] = {key: owner for key, owner in state["keys"].items() if owner != user} | {operation["new_key"]: user}
-        state["sessions"] = {key: item for key, item in state["sessions"].items() if item["user_id"] != user}
         close(state, 4401, lambda item: item["user_id"] == user)
-    elif action == "logout":
-        del state["sessions"][operation["cookie"]]
-        close(state, 4401, lambda item: item["credential_id"] == operation["cookie"])
-    elif action == "time":
-        expired = {key for key, item in state["sessions"].items() if operation["now"] >= item["expires_at"]}
-        close(state, 4401, lambda item: item["credential_id"] in expired)
     elif action == "client_message":
         close(state, 1008, lambda item: item is state["connections"][operation["id"]])
     elif action == "stop_hub":

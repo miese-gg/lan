@@ -43,7 +43,6 @@ def replace_key(account: dict[str, Any], pubkey: str, backup: str, origin: str, 
     account["keys"][-1]["revoked_at"] = now
     account["keys"].append({"pubkey": pubkey, "activated_at": now, "revoked_at": None, "origin": origin, "rotation": proof})
     account["backup"] = backup
-    account["open_browser_access"] = []
 
 
 def prevalidate(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:

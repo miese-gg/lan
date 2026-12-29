@@ -1,6 +1,6 @@
 {
   "vector_version": 1,
-  "description": "Live connections, messages, closing, and client reactions. Keys and sessions are symbolic; NIP-98 itself is tested separately.",
+  "description": "Live connections, messages, closing, and client reactions. Keys are symbolic; NIP-98 itself is tested separately.",
   "messages": [
     {
       "name": "valid-game",
@@ -59,21 +59,10 @@
     }
   ],
   "fixtures": {
-    "origin": "http://lanbox.local:8080",
     "http_url": "http://lanbox.local:8080/ws/v1",
     "keys": {
       "key-flo-1": "user_flo_1234",
       "key-anni-1": "user_anni_1234"
-    },
-    "sessions": {
-      "session-flo": {
-        "user_id": "user_flo_1234",
-        "expires_at": 2000
-      },
-      "session-anni": {
-        "user_id": "user_anni_1234",
-        "expires_at": 3000
-      }
     },
     "connections": {}
   },
@@ -84,33 +73,32 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
+          "id": "flo-laptop",
           "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://lanbox.local:8080"
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          }
         },
         {
           "action": "connect",
-          "id": "anni-panel",
-          "now": 1000,
+          "id": "anni-desktop",
           "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-anni",
-          "origin": "http://lanbox.local:8080"
+          "nip98": {
+            "key": "key-anni-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          }
         },
         {
           "action": "change",
@@ -141,7 +129,7 @@
           ],
           "closed": null
         },
-        "flo-phone": {
+        "flo-laptop": {
           "messages": [
             {
               "type": "game_changed",
@@ -150,7 +138,7 @@
           ],
           "closed": null
         },
-        "anni-panel": {
+        "anni-desktop": {
           "messages": [
             {
               "type": "game_changed",
@@ -167,15 +155,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "change",
@@ -307,15 +292,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "change",
@@ -355,15 +337,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "change",
@@ -396,15 +375,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "change",
@@ -432,15 +408,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "change",
@@ -468,15 +441,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "ws://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         }
       ],
       "expected": [
@@ -493,15 +463,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": false
-          },
-          "cookie": null,
-          "origin": null
+          }
         }
       ],
       "expected": [
@@ -518,15 +485,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-unknown",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         }
       ],
       "expected": [
@@ -538,110 +502,19 @@
       "final": {}
     },
     {
-      "name": "invalid-nip98-does-not-fall-back-to-cookie",
+      "name": "without-signature",
       "operations": [
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
-          "nip98": {
-            "key": "key-flo-1",
-            "url": "http://lanbox.local:8080/ws/v1",
-            "valid": false
-          },
-          "cookie": "session-flo",
-          "origin": null
+          "nip98": null
         }
       ],
       "expected": [
         {
           "status": 401,
           "error": "authentication_required"
-        }
-      ],
-      "final": {}
-    },
-    {
-      "name": "browser-without-session",
-      "operations": [
-        {
-          "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
-          "is_upgrade": true,
-          "nip98": null,
-          "cookie": null,
-          "origin": "http://lanbox.local:8080"
-        }
-      ],
-      "expected": [
-        {
-          "status": 401,
-          "error": "authentication_required"
-        }
-      ],
-      "final": {}
-    },
-    {
-      "name": "browser-with-expired-session",
-      "operations": [
-        {
-          "action": "connect",
-          "id": "flo-phone",
-          "now": 2000,
-          "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://lanbox.local:8080"
-        }
-      ],
-      "expected": [
-        {
-          "status": 401,
-          "error": "authentication_required"
-        }
-      ],
-      "final": {}
-    },
-    {
-      "name": "browser-with-wrong-origin",
-      "operations": [
-        {
-          "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
-          "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://evil.example"
-        }
-      ],
-      "expected": [
-        {
-          "status": 403,
-          "error": "browser_request_rejected"
-        }
-      ],
-      "final": {}
-    },
-    {
-      "name": "browser-without-origin",
-      "operations": [
-        {
-          "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
-          "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": null
-        }
-      ],
-      "expected": [
-        {
-          "status": 403,
-          "error": "browser_request_rejected"
         }
       ],
       "final": {}
@@ -652,15 +525,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": false,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         }
       ],
       "expected": [
@@ -677,80 +547,62 @@
         {
           "action": "connect",
           "id": "flo-1",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
           "id": "flo-2",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
           "id": "flo-3",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
           "id": "flo-4",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
           "id": "flo-5",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
           "id": "flo-6",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         }
       ],
       "expected": [
@@ -803,33 +655,32 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
+          "id": "flo-laptop",
           "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://lanbox.local:8080"
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          }
         },
         {
           "action": "connect",
-          "id": "anni-panel",
-          "now": 1000,
+          "id": "anni-desktop",
           "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-anni",
-          "origin": "http://lanbox.local:8080"
+          "nip98": {
+            "key": "key-anni-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          }
         },
         {
           "action": "replace_key",
@@ -860,11 +711,11 @@
           "messages": [],
           "closed": 4401
         },
-        "flo-phone": {
+        "flo-laptop": {
           "messages": [],
           "closed": 4401
         },
-        "anni-panel": {
+        "anni-desktop": {
           "messages": [
             {
               "type": "game_changed",
@@ -881,15 +732,12 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "replace_key",
@@ -899,28 +747,22 @@
         {
           "action": "connect",
           "id": "flo-old",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
           "id": "flo-new",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-2",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         }
       ],
       "expected": [
@@ -947,156 +789,27 @@
       }
     },
     {
-      "name": "logout-closes-only-that-session",
-      "operations": [
-        {
-          "action": "connect",
-          "id": "flo-desktop",
-          "now": 1000,
-          "is_upgrade": true,
-          "nip98": {
-            "key": "key-flo-1",
-            "url": "http://lanbox.local:8080/ws/v1",
-            "valid": true
-          },
-          "cookie": null,
-          "origin": null
-        },
-        {
-          "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
-          "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://lanbox.local:8080"
-        },
-        {
-          "action": "logout",
-          "cookie": "session-flo"
-        }
-      ],
-      "expected": [
-        {
-          "status": 101
-        },
-        {
-          "status": 101
-        }
-      ],
-      "final": {
-        "flo-desktop": {
-          "messages": [],
-          "closed": null
-        },
-        "flo-phone": {
-          "messages": [],
-          "closed": 4401
-        }
-      }
-    },
-    {
-      "name": "session-open-just-before-expiry",
-      "operations": [
-        {
-          "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
-          "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://lanbox.local:8080"
-        },
-        {
-          "action": "time",
-          "now": 1999
-        }
-      ],
-      "expected": [
-        {
-          "status": 101
-        }
-      ],
-      "final": {
-        "flo-phone": {
-          "messages": [],
-          "closed": null
-        }
-      }
-    },
-    {
-      "name": "session-expiry-closes-connection",
-      "operations": [
-        {
-          "action": "connect",
-          "id": "flo-desktop",
-          "now": 1000,
-          "is_upgrade": true,
-          "nip98": {
-            "key": "key-flo-1",
-            "url": "http://lanbox.local:8080/ws/v1",
-            "valid": true
-          },
-          "cookie": null,
-          "origin": null
-        },
-        {
-          "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
-          "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://lanbox.local:8080"
-        },
-        {
-          "action": "time",
-          "now": 2000
-        }
-      ],
-      "expected": [
-        {
-          "status": 101
-        },
-        {
-          "status": 101
-        }
-      ],
-      "final": {
-        "flo-desktop": {
-          "messages": [],
-          "closed": null
-        },
-        "flo-phone": {
-          "messages": [],
-          "closed": 4401
-        }
-      }
-    },
-    {
       "name": "client-message-closes-connection",
       "operations": [
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
+          "id": "flo-laptop",
           "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://lanbox.local:8080"
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          }
         },
         {
           "action": "client_message",
@@ -1123,7 +836,7 @@
           "messages": [],
           "closed": 1008
         },
-        "flo-phone": {
+        "flo-laptop": {
           "messages": [
             {
               "type": "game_changed",
@@ -1140,24 +853,22 @@
         {
           "action": "connect",
           "id": "flo-desktop",
-          "now": 1000,
           "is_upgrade": true,
           "nip98": {
             "key": "key-flo-1",
             "url": "http://lanbox.local:8080/ws/v1",
             "valid": true
-          },
-          "cookie": null,
-          "origin": null
+          }
         },
         {
           "action": "connect",
-          "id": "flo-phone",
-          "now": 1000,
+          "id": "flo-laptop",
           "is_upgrade": true,
-          "nip98": null,
-          "cookie": "session-flo",
-          "origin": "http://lanbox.local:8080"
+          "nip98": {
+            "key": "key-flo-1",
+            "url": "http://lanbox.local:8080/ws/v1",
+            "valid": true
+          }
         },
         {
           "action": "stop_hub"
@@ -1176,7 +887,7 @@
           "messages": [],
           "closed": 1001
         },
-        "flo-phone": {
+        "flo-laptop": {
           "messages": [],
           "closed": 1001
         }

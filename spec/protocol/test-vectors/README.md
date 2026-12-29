@@ -42,12 +42,10 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `nip98-v1.json` | Full authorization headers, NIP-01 IDs/signatures, request binding, time windows, endpoint key policy, and replay |
 | `registration-v1.json` | Invite-registration request structure, NIP-49/Unicode examples, sensitive encodings, invisible nickname characters, backup parameters, and invalid fields |
 | `recovery-v1.json` | Backup-fetch and lost-key replacement request structure, recovery codes, new-key material, and invalid fields |
-| `recovery-state-v1.json` | Wrong codes, user/kind binding, expiry, replay, races, NIP-98 failure, duplicate keys, browser session/login-code revocation, and final state mutations |
-| `key-rotation-v1.json` | Rotation requests, two-key proofs, races, revoked browser access, key history, and author-key decisions |
-| `browser-auth-v1.json` | Browser-code issue/exchange structure, purpose values, session responses, and invalid fields |
-| `browser-auth-state-v1.json` | Browser-code/session state, role changes, cookies, CSRF/Origin, replay/races, logout, code-issue audit events, and commit atomicity |
+| `recovery-state-v1.json` | Wrong codes, user/kind binding, expiry, replay, races, NIP-98 failure, duplicate keys, and final state mutations |
+| `key-rotation-v1.json` | Rotation requests, two-key proofs, races, key history, and author-key decisions |
 | `admin-codes-v1.json` | Invite and recovery-code creation request structure, lifetimes, and invalid fields |
-| `admin-codes-state-v1.json` | Desktop/panel rights, role changes, code expiry, replacement, revocation, races, host commands, and audit events |
+| `admin-codes-state-v1.json` | Rights, role changes, code expiry, replacement, revocation, races, host commands, and audit events |
 | `audit-log-v1.json` | Fields per audit action, entries that must never be written, filters, and paging |
 | `artifact-uploads-v1.json` | Upload declaration structure, hashes, sizes, filenames, MIME types, and invalid fields |
 | `artifact-upload-state-v1.json` | Durable offsets, real content hashes, retries, races, expiry, hash mismatch, deduplication, commit failures, and deletion of unused artifacts |
@@ -79,8 +77,6 @@ uv run python tools/generate_registration_vectors.py
 uv run python tools/generate_recovery_vectors.py
 uv run python tools/generate_recovery_state_vectors.py
 uv run python tools/generate_key_rotation_vectors.py
-uv run python tools/generate_browser_auth_vectors.py
-uv run python tools/generate_browser_auth_state_vectors.py
 uv run python tools/generate_admin_codes_vectors.py
 uv run python tools/generate_admin_codes_state_vectors.py
 uv run python tools/generate_audit_log_vectors.py
@@ -101,8 +97,6 @@ uv run python tools/validate_registration_vectors.py
 uv run python tools/validate_recovery_vectors.py
 uv run python tools/validate_recovery_state.py
 uv run python tools/validate_key_rotation.py
-uv run python tools/validate_browser_auth_vectors.py
-uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_admin_codes_vectors.py
 uv run python tools/validate_admin_codes_state.py
 uv run python tools/validate_audit_log.py

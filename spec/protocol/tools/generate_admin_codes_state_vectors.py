@@ -15,26 +15,24 @@ NOW = 100000
 ANNI, FLO, JAN = "user_anni_1234", "user_flo_1234", "user_jan_1234"
 
 
-def request(action: str, via: str = "desktop", user_id: str = ANNI, **values: Any) -> dict[str, Any]:
+def request(action: str, user_id: str = ANNI, **values: Any) -> dict[str, Any]:
     operation = {
         "action": action,
-        "via": via,
         "user_id": user_id,
         "authenticated": True,
-        "csrf_origin_ok": via == "panel",
         "commit_ok": True,
         "now": NOW,
     }
     return {**operation, **values}
 
 
-def invite(role: str = "member", number: int = 1, via: str = "desktop", **values: Any) -> dict[str, Any]:
-    return request("create_invite", via, **{"role": role, "id": f"invite-new-{number}", "code": f"NEW-INVITE-{number}", **values})
+def invite(role: str = "member", number: int = 1, **values: Any) -> dict[str, Any]:
+    return request("create_invite", **{"role": role, "id": f"invite-new-{number}", "code": f"NEW-INVITE-{number}", **values})
 
 
-def recovery(kind: str = "replace-key", number: int = 1, via: str = "desktop", target: str = FLO, **values: Any) -> dict[str, Any]:
+def recovery(kind: str = "replace-key", number: int = 1, target: str = FLO, **values: Any) -> dict[str, Any]:
     fields = {"target_user_id": target, "kind": kind, "id": f"recovery-new-{number}", "code": f"new_recovery_code_{number}"}
-    return request("create_recovery", via, **{**fields, **values})
+    return request("create_recovery", **{**fields, **values})
 
 
 def redeem(kind: str, code: str, now: int = NOW) -> dict[str, Any]:
@@ -115,21 +113,15 @@ def main() -> None:
     replaced = [event("recovery_revoke", "recovery-flo"), event("recovery_create", "recovery-new-1")]
     recovery_1 = final(replaced, recoveries=["recovery-jan", "recovery-new-1"])
     day, quarter = NOW + 86400, NOW + 900
-    forbidden = no(403, "panel_forbidden")
     not_admin = no(403, "not_admin")
 
     cases = [
         # Rights
-        case("valid-desktop-creates-member-invite", [invite()], [ok(201, code="NEW-INVITE-1", expires_at=day)], invite_1),
-        case("valid-panel-creates-member-invite", [invite(via="panel")], [ok(201, code="NEW-INVITE-1", expires_at=day)], invite_1),
-        case("valid-desktop-creates-admin-invite", [invite("admin")], [ok(201, code="NEW-INVITE-1", expires_at=day)], invite_1),
-        case("invalid-panel-creates-admin-invite", [invite("admin", via="panel")], [forbidden]),
-        case("invalid-panel-creates-replace-key-code", [recovery(via="panel")], [forbidden]),
-        case("invalid-panel-creates-fetch-backup-code", [recovery("fetch-backup", via="panel")], [forbidden]),
-        case("invalid-panel-unknown-user-is-not-revealed", [recovery(via="panel", target="user_none_1234")], [forbidden]),
+        case("valid-creates-member-invite", [invite()], [ok(201, code="NEW-INVITE-1", expires_at=day)], invite_1),
+        case("valid-creates-admin-invite", [invite("admin")], [ok(201, code="NEW-INVITE-1", expires_at=day)], invite_1),
         case(
-            "valid-panel-revokes-admin-invite-and-recovery-code",
-            [request("revoke_invite", "panel", id="invite-admin"), request("revoke_recovery", "panel", id="recovery-flo")],
+            "valid-revokes-admin-invite-and-recovery-code",
+            [request("revoke_invite", id="invite-admin"), request("revoke_recovery", id="recovery-flo")],
             [ok(revoked_at=NOW)] * 2,
             final([event("invite_revoke", "invite-admin"), event("recovery_revoke", "recovery-flo")], ["invite-member"], ["recovery-jan"]),
         ),
@@ -146,10 +138,9 @@ def main() -> None:
             [not_admin] * 6,
         ),
         case("invalid-unauthenticated", [invite(authenticated=False)], [no(401, "auth_rejected")]),
-        case("invalid-panel-csrf-or-origin", [invite(via="panel", csrf_origin_ok=False)], [no(403, "csrf_origin_rejected")]),
         case(
             "invalid-role-removed-between-requests",
-            [invite(), {"action": "set_role", "user_id": ANNI, "role": "member"}, invite(number=2), request("list_invites", "panel")],
+            [invite(), {"action": "set_role", "user_id": ANNI, "role": "member"}, invite(number=2), request("list_invites")],
             [ok(201, code="NEW-INVITE-1", expires_at=day), ok(), not_admin, not_admin],
             invite_1,
         ),
@@ -175,7 +166,7 @@ def main() -> None:
         case("stateful-invite-commit-failure", [invite(commit_ok=False), redeem("invite", "NEW-INVITE-1")], [no(503, "commit_failed"), no(401, "code_rejected")]),
         case(
             "valid-list-invites-hides-admin-and-closed-codes",
-            [request("list_invites", "panel"), request("list_invites")],
+            [request("list_invites")],
             [
                 ok(
                     invites=[
@@ -187,8 +178,7 @@ def main() -> None:
                     ],
                     next_after=None,
                 )
-            ]
-            * 2,
+            ],
         ),
         case(
             "valid-list-invites-filter-and-paging",
@@ -266,7 +256,7 @@ def main() -> None:
         # Users
         case(
             "valid-list-users",
-            [request("list_users", "panel"), request("list_users", limit=2), request("list_users", after=FLO), request("list_users", q="FLO\u0308")],
+            [request("list_users"), request("list_users", limit=2), request("list_users", after=FLO), request("list_users", q="FLO\u0308")],
             [ok(ids=[ANNI, FLO, JAN], next_after=None), ok(ids=[ANNI, FLO], next_after=FLO), ok(ids=[JAN], next_after=None), ok(ids=[FLO], next_after=None)],
         ),
         # Host commands
@@ -290,7 +280,7 @@ def main() -> None:
     output = {
         "vector_version": 1,
         "description": (
-            "Admin rights by client type, invite and recovery-code state, and exact audit events. Concurrent cases list the "
+            "Admin rights, invite and recovery-code state, and exact audit events. Concurrent cases list the "
             "serialized order. A null audit actor means a host command or a code redemption. A null status is a refused host command."
         ),
         "fixtures": fixtures,

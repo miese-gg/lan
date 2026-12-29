@@ -39,8 +39,7 @@ protocol/
 ```
 
 Current contracts cover public hub discovery, invite registration and current identity, backup
-recovery and lost-key replacement, key rotation and key history, browser login codes and
-sessions, admin users and codes, the audit log, resumable artifact uploads and ranged
+recovery and lost-key replacement, key rotation and key history, admin users and codes, the audit log, resumable artifact uploads and ranged
 downloads, LAN sharing between clients, game creation, editing, and catalogue reads, signed release
 publication, withdrawal and version rules, distribution of the client, live messages, strict NIP-98 authentication,
 release-manifest structure, cross-field release semantics, and release-manifest signing. Other
@@ -72,8 +71,6 @@ uv run python tools/validate_registration_vectors.py
 uv run python tools/validate_recovery_vectors.py
 uv run python tools/validate_recovery_state.py
 uv run python tools/validate_key_rotation.py
-uv run python tools/validate_browser_auth_vectors.py
-uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_admin_codes_vectors.py
 uv run python tools/validate_admin_codes_state.py
 uv run python tools/validate_audit_log.py
@@ -100,8 +97,6 @@ uv run python tools/generate_registration_vectors.py
 uv run python tools/generate_recovery_vectors.py
 uv run python tools/generate_recovery_state_vectors.py
 uv run python tools/generate_key_rotation_vectors.py
-uv run python tools/generate_browser_auth_vectors.py
-uv run python tools/generate_browser_auth_state_vectors.py
 uv run python tools/generate_admin_codes_vectors.py
 uv run python tools/generate_admin_codes_state_vectors.py
 uv run python tools/generate_audit_log_vectors.py
@@ -122,8 +117,6 @@ uv run python tools/validate_registration_vectors.py
 uv run python tools/validate_recovery_vectors.py
 uv run python tools/validate_recovery_state.py
 uv run python tools/validate_key_rotation.py
-uv run python tools/validate_browser_auth_vectors.py
-uv run python tools/validate_browser_auth_state.py
 uv run python tools/validate_admin_codes_vectors.py
 uv run python tools/validate_admin_codes_state.py
 uv run python tools/validate_audit_log.py

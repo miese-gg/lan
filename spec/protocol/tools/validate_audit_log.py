@@ -31,7 +31,7 @@ def main() -> None:
         return list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(value))
 
     operation = document["paths"]["/api/v1/admin/audit"]["get"]
-    assert operation["security"] == [{"NIP98": []}, {"AdminSessionCookie": []}]
+    assert operation["security"] == [{"NIP98": []}]
     assert set(document["paths"]["/api/v1/admin/audit"]) == {"get"}, "the log is read-only"
     example = operation["responses"]["200"]["content"]["application/json"]["example"]
     assert not errors_for("AuditPage", example)

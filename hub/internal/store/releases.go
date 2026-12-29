@@ -96,7 +96,7 @@ func (s *Store) Publish(ctx context.Context, user User, gameID string, p Publica
 	if taken {
 		return fail(ErrVersionConflict)
 	}
-	if release, err = insertRelease(ctx, tx, Desktop(user.ID), p, now); err != nil {
+	if release, err = insertRelease(ctx, tx, ByUser(user.ID), p, now); err != nil {
 		return fail(err)
 	}
 	return release, true, 0, tx.Commit()
@@ -183,7 +183,7 @@ func (s *Store) controlGame(ctx context.Context, user User, action string, now t
 		}
 	}
 	if len(changes) > 0 {
-		if err := audit(ctx, tx, now, Desktop(user.ID), action, fields); err != nil {
+		if err := audit(ctx, tx, now, ByUser(user.ID), action, fields); err != nil {
 			return Game{}, err
 		}
 	}

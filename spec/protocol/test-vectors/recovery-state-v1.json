@@ -100,56 +100,6 @@
         "redeemed_at": 1200,
         "revoked_at": null
       }
-    ],
-    "browser_sessions": [
-      {
-        "id": "session-flo-member",
-        "user_id": "user_flo_1234",
-        "purpose": "member",
-        "revoked_at": null
-      },
-      {
-        "id": "session-flo-admin",
-        "user_id": "user_flo_1234",
-        "purpose": "admin",
-        "revoked_at": null
-      },
-      {
-        "id": "session-anni-admin",
-        "user_id": "user_anni_1234",
-        "purpose": "admin",
-        "revoked_at": null
-      }
-    ],
-    "browser_codes": [
-      {
-        "id": "login-flo-member",
-        "user_id": "user_flo_1234",
-        "purpose": "member",
-        "redeemed_at": null,
-        "revoked_at": null
-      },
-      {
-        "id": "login-flo-admin",
-        "user_id": "user_flo_1234",
-        "purpose": "admin",
-        "redeemed_at": null,
-        "revoked_at": null
-      },
-      {
-        "id": "login-flo-used",
-        "user_id": "user_flo_1234",
-        "purpose": "member",
-        "redeemed_at": 1200,
-        "revoked_at": null
-      },
-      {
-        "id": "login-anni-member",
-        "user_id": "user_anni_1234",
-        "purpose": "member",
-        "redeemed_at": null,
-        "revoked_at": null
-      }
     ]
   },
   "cases": [
@@ -185,9 +135,7 @@
           "fetch-flo-valid",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -226,14 +174,6 @@
         ],
         "revoked_pubkeys": [
           "key-flo-v1"
-        ],
-        "revoked_browser_sessions": [
-          "session-flo-admin",
-          "session-flo-member"
-        ],
-        "revoked_browser_codes": [
-          "login-flo-admin",
-          "login-flo-member"
         ]
       }
     },
@@ -273,14 +213,6 @@
         ],
         "revoked_pubkeys": [
           "key-flo-v1"
-        ],
-        "revoked_browser_sessions": [
-          "session-flo-admin",
-          "session-flo-member"
-        ],
-        "revoked_browser_codes": [
-          "login-flo-admin",
-          "login-flo-member"
         ]
       }
     },
@@ -315,9 +247,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -353,9 +283,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -389,9 +317,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -425,9 +351,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -461,9 +385,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -498,9 +420,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -534,9 +454,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -570,9 +488,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -606,9 +522,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -642,9 +556,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -680,9 +592,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -718,9 +628,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -756,9 +664,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -794,9 +700,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -832,9 +736,7 @@
           "fetch-flo-used",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -885,9 +787,7 @@
           "fetch-flo-valid",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -944,14 +844,6 @@
         ],
         "revoked_pubkeys": [
           "key-flo-v1"
-        ],
-        "revoked_browser_sessions": [
-          "session-flo-admin",
-          "session-flo-member"
-        ],
-        "revoked_browser_codes": [
-          "login-flo-admin",
-          "login-flo-member"
         ]
       }
     },
@@ -1003,9 +895,7 @@
           "fetch-flo-valid",
           "replace-flo-used"
         ],
-        "revoked_pubkeys": [],
-        "revoked_browser_sessions": [],
-        "revoked_browser_codes": []
+        "revoked_pubkeys": []
       }
     },
     {
@@ -1062,14 +952,6 @@
         ],
         "revoked_pubkeys": [
           "key-flo-v1"
-        ],
-        "revoked_browser_sessions": [
-          "session-flo-admin",
-          "session-flo-member"
-        ],
-        "revoked_browser_codes": [
-          "login-flo-admin",
-          "login-flo-member"
         ]
       }
     }

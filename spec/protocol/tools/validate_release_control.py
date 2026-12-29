@@ -13,8 +13,6 @@ from jsonschema import Draft202012Validator, FormatChecker
 from release_control_state import evaluate, play_decision
 
 ROOT = Path(__file__).resolve().parents[1]
-DESKTOP = [{"NIP98": []}]
-PANEL = [{"NIP98": []}, {"AdminSessionCookie": [], "CsrfToken": []}]
 
 
 def main() -> None:
@@ -29,12 +27,9 @@ def main() -> None:
     release_yank = paths["/api/v1/releases/{release_id}/yank"]
     game_yank = paths["/api/v1/games/{game_id}/yank"]
     choose = paths["/api/v1/admin/games/{game_id}/version"]["put"]
-    for operation, security in (
-        (release_yank["post"], PANEL), (release_yank["delete"], DESKTOP),
-        (game_yank["post"], PANEL), (game_yank["delete"], DESKTOP), (choose, PANEL),
-    ):
+    for operation in (release_yank["post"], release_yank["delete"], game_yank["post"], game_yank["delete"], choose):
         name = operation["operationId"]
-        assert operation["security"] == security, name
+        assert operation["security"] == [{"NIP98": []}], name
         for reference in operation["parameters"] + [item for item in operation["responses"].values() if "$ref" in item]:
             _, _, kind, target = reference["$ref"].split("/")
             assert target in components[kind], (name, target)

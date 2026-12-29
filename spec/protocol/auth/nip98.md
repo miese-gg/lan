@@ -2,8 +2,7 @@
 
 Status: initial development (`0.1.0-dev.0`).
 
-This profile extends NIP-98 for desktop hub API calls and WebSocket upgrades. Browser sessions
-are a separate contract. NIP-49 key backup and release-manifest signing are also separate and
+This profile extends NIP-98 for all hub API calls that need an account, and for WebSocket upgrades. NIP-49 key backup and release-manifest signing are also separate and
 must not share serialization code accidentally.
 
 Normative external references:
