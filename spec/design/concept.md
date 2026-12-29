@@ -74,14 +74,15 @@ of the repository.
 
 Hub and client are released together. A tag such as `v0.1.0` stands for one hub with exactly its client:
 
-1. GitHub runs all tests and builds the client for Windows, Linux, and macOS.
-2. It signs the client files with the project key, whose public part is built into the client.
-3. It builds the hub image with these clients inside, publishes it, and creates a GitHub release.
+1. GitHub runs all tests.
+2. It builds the client for Windows, Linux, and macOS.
+3. Only when all three are finished, it builds the hub image with these clients inside.
+4. It publishes the image and a GitHub release with the same client files. If any step fails, nothing is published.
 
-At the start, the hub offers the client from its own image on the [start page](#11-landing-page--administration), and
-installed clients [update themselves](#7-client-self-update) to it. They accept only files signed with the
-project key, so that a false hub on the network can't replace them. Admins then no longer publish the
-client by hand. Updating the hub also updates everyone's client, without internet at the party.
+When a hub starts with a new client inside, it signs it with [its own key](#the-hubs-key-planned) and offers it on
+the [start page](#11-landing-page--administration). Installed clients then [update themselves](#7-client-self-update).
+Admins no longer publish the client by hand. Updating the hub also updates everyone's client, without internet at
+the party.
 
 ## 3. Architecture
 
@@ -485,7 +486,7 @@ Client state, device ID, key history, local database, and download cache live in
 
 The client is a reserved game (`@miese-client`) that the hub creates itself. Only admins publish
 to it. It uses the same uploads, signed manifests, and checks as every other game; there is no
-separate updater, update feed, or signing key. This will change with the [planned releases](#releases-planned).
+separate updater or update feed. With the [planned releases](#releases-planned), the hub publishes it instead of an admin.
 
 - **First install:** download a zip (Windows) or tar.gz (Linux) from the landing page, unpack it
   into a folder the user can write to, and start the client. There is no installer. On macOS, one line in the
@@ -500,6 +501,17 @@ separate updater, update feed, or signing key. This will change with the [planne
   withdrawn, or replaced by a new one with a higher number.
 - Windows needs WebView2. Windows 11 includes it, and most Windows 10 computers have it. If it is
   missing, it must be installed once.
+
+### The hub's key (planned)
+
+- The hub creates its own key at its first start and keeps it in its data folder. It signs only the client with it.
+- A client remembers the hub's public key when it joins, and from then on accepts client updates only with that key.
+  Clients that joined earlier remember it at their next connection.
+- A false hub on the network therefore can't send updates to anyone who has already joined the real one.
+- It does not protect against someone who controls the real hub, which this concept
+  [trusts](#lan-trust-model). It also does not protect the first download or the first connection.
+- The key is part of the hub's [backup](#backup). If it is lost together with the hub's data, everyone has to
+  join again anyway.
 
 ## 8. Voice (Mumble)
 
