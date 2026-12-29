@@ -60,7 +60,7 @@ func (s *Store) Publish(ctx context.Context, user User, gameID string, p Publica
 	}
 	var owner string
 	var withdrawn bool
-	err = tx.QueryRowContext(ctx, "SELECT owner_user_id, yanked_at IS NOT NULL FROM games WHERE id = ?", gameID).Scan(&owner, &withdrawn)
+	err = tx.QueryRowContext(ctx, "SELECT coalesce(owner_user_id, ''), yanked_at IS NOT NULL FROM games WHERE id = ?", gameID).Scan(&owner, &withdrawn)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		return fail(ErrGameNotFound)
@@ -68,7 +68,7 @@ func (s *Store) Publish(ctx context.Context, user User, gameID string, p Publica
 		return fail(err)
 	case p.Manifest.GameID != gameID:
 		return fail(ErrGameMismatch)
-	case gameID == ClientGameID && user.Role != "admin", gameID != ClientGameID && owner != user.ID:
+	case owner != user.ID: // Nobody owns the client, so only the hub publishes it.
 		return fail(ErrNotOwner)
 	case withdrawn:
 		return fail(ErrWithdrawn)
@@ -96,45 +96,49 @@ func (s *Store) Publish(ctx context.Context, user User, gameID string, p Publica
 	if taken {
 		return fail(ErrVersionConflict)
 	}
+	if release, err = insertRelease(ctx, tx, Desktop(user.ID), p, now); err != nil {
+		return fail(err)
+	}
+	return release, true, 0, tx.Commit()
+}
 
+// insertRelease saves a release whose right to be published and number have been checked.
+func insertRelease(ctx context.Context, tx *sql.Tx, actor Actor, p Publication, now time.Time) (Release, error) {
 	targets := []Target{}
 	for _, a := range p.Manifest.Artifacts {
 		stored, err := artifactFrom(ctx, tx, a.SHA256)
 		if errors.Is(err, ErrArtifactNotFound) {
-			return fail(ErrArtifactsMissing)
+			return Release{}, ErrArtifactsMissing
 		}
 		if err != nil {
-			return fail(err)
+			return Release{}, err
 		}
 		if stored.Size != a.Size || !slices.Equal(stored.Pieces, a.Pieces) {
-			return fail(ErrArtifactsMismatch)
+			return Release{}, ErrArtifactsMismatch
 		}
 		targets = append(targets, Target{a.OS, a.Arch, a.Size})
 	}
 	encoded, err := json.Marshal(targets)
 	if err != nil {
-		return fail(err)
+		return Release{}, err
 	}
 	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO releases (id, game_id, version, version_seq, signer_pubkey, manifest_json, manifest_sig, targets_json, published_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		p.ReleaseID, gameID, p.Manifest.Version, p.Manifest.Seq, p.Manifest.SignerPubkey, p.JSON, p.Signature, string(encoded), now.UnixMilli()); err != nil {
-		return fail(err)
+		p.ReleaseID, p.Manifest.GameID, p.Manifest.Version, p.Manifest.Seq, p.Manifest.SignerPubkey, p.JSON, p.Signature, string(encoded), now.UnixMilli()); err != nil {
+		return Release{}, err
 	}
 	for _, a := range p.Manifest.Artifacts {
 		// Several systems may share one file.
 		if _, err := tx.ExecContext(ctx, "INSERT INTO release_artifacts (release_id, sha256) VALUES (?, ?) ON CONFLICT DO NOTHING", p.ReleaseID, a.SHA256); err != nil {
-			return fail(err)
+			return Release{}, err
 		}
 	}
-	if err := audit(ctx, tx, now, Desktop(user.ID), "release_publish",
-		details{"game_id": gameID, "release_id": p.ReleaseID, "version": p.Manifest.Version}); err != nil {
-		return fail(err)
+	if err := audit(ctx, tx, now, actor, "release_publish",
+		details{"game_id": p.Manifest.GameID, "release_id": p.ReleaseID, "version": p.Manifest.Version}); err != nil {
+		return Release{}, err
 	}
-	if release, err = releaseFrom(ctx, tx, p.ReleaseID); err != nil {
-		return fail(err)
-	}
-	return release, true, 0, tx.Commit()
+	return releaseFrom(ctx, tx, p.ReleaseID)
 }
 
 func releaseFrom(ctx context.Context, db querier, id string) (Release, error) {
@@ -227,7 +231,7 @@ func (s *Store) UnyankRelease(ctx context.Context, user User, id string, now tim
 
 func releaseState(ctx context.Context, tx *sql.Tx, id string) (gameID, owner string, withdrawn bool, err error) {
 	err = tx.QueryRowContext(ctx, `
-		SELECT games.id, games.owner_user_id, releases.yanked_at IS NOT NULL
+		SELECT games.id, coalesce(games.owner_user_id, ''), releases.yanked_at IS NOT NULL
 		FROM releases JOIN games ON games.id = releases.game_id WHERE releases.id = ?`, id).Scan(&gameID, &owner, &withdrawn)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = ErrReleaseNotFound

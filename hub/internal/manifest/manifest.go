@@ -14,6 +14,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/btcsuite/btcd/btcec/v2/schnorr"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
@@ -106,6 +107,27 @@ func Verify(text, signature, pubkey string) (Manifest, error) {
 		return Manifest{}, SignatureMismatch
 	}
 	return m, nil
+}
+
+// Sign turns a manifest into its canonical text and signs it. The content must name the key's
+// public part as its signer.
+func Sign(content any, key *btcec.PrivateKey) (m Manifest, text, signature string, err error) {
+	data, err := json.Marshal(content)
+	if err != nil {
+		return Manifest{}, "", "", err
+	}
+	if m, err = Parse(data); err != nil {
+		return Manifest{}, "", "", err
+	}
+	text = string(m.Canonical())
+	digest := sha256.Sum256([]byte(domain + "\x00" + text))
+	signed, err := schnorr.Sign(key, digest[:])
+	if err != nil {
+		return Manifest{}, "", "", err
+	}
+	signature = hex.EncodeToString(signed.Serialize())
+	m, err = Verify(text, signature, hex.EncodeToString(schnorr.SerializePubKey(key.PubKey())))
+	return m, text, signature, err
 }
 
 var (

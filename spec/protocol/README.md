@@ -42,7 +42,7 @@ Current contracts cover public hub discovery, invite registration and current id
 recovery and lost-key replacement, key rotation and key history, browser login codes and
 sessions, admin users and codes, the audit log, resumable artifact uploads and ranged
 downloads, LAN sharing between clients, game creation, editing, and catalogue reads, signed release
-publication, withdrawal and version rules, live messages, strict NIP-98 authentication,
+publication, withdrawal and version rules, distribution of the client, live messages, strict NIP-98 authentication,
 release-manifest structure, cross-field release semantics, and release-manifest signing. Other
 directories are introduced with their corresponding contracts and tests rather than as empty
 placeholders.
@@ -83,6 +83,7 @@ uv run python tools/validate_artifact_download_state.py
 uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
 uv run python tools/validate_game_editing.py
+uv run python tools/validate_client.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
 uv run python tools/validate_release_control.py
@@ -132,6 +133,7 @@ uv run python tools/validate_artifact_download_state.py
 uv run python tools/validate_game_vectors.py
 uv run python tools/validate_game_state.py
 uv run python tools/validate_game_editing.py
+uv run python tools/validate_client.py
 uv run python tools/validate_release_publication_vectors.py
 uv run python tools/validate_release_publication_state.py
 uv run python tools/validate_release_control.py

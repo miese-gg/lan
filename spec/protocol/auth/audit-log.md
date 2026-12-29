@@ -14,7 +14,7 @@ separately by their authors' signatures.
 | `seq` | Number that increases with every entry; gaps have no meaning |
 | `at` | Hub time of the change |
 | `action` | One of the actions below |
-| `actor_type` | `user`, `code` (someone redeemed a one-time code), or `host` (hub command line) |
+| `actor_type` | `user`, `code` (someone redeemed a one-time code), or `host` (the hub itself or its command line) |
 | `actor_user_id` | The acting user for `user`, otherwise `null` |
 | `via` | `desktop` or `panel` for `user`, otherwise `null` |
 | `details` | Exactly the fields listed for the action |
@@ -35,7 +35,7 @@ separately by their authors' signatures.
 | `game_edit` | `user` | `game_id` | Title, description, or tags changed |
 | `picture_set` | `user` | `game_id`, `sha256` | Picture set or replaced |
 | `picture_remove` | `user` | `game_id` | Picture removed |
-| `release_publish` | `user` | `game_id`, `release_id`, `version` | Release published |
+| `release_publish` | `user`, `host` | `game_id`, `release_id`, `version` | Release published; `host` only for [the client itself](../distribution/client.md) |
 | `release_yank` | `user` | `game_id`, `release_id`, `reason` | Release withdrawn |
 | `release_unyank` | `user` | `game_id`, `release_id` | Withdrawal of a release undone |
 | `game_yank` | `user` | `game_id`, `reason` | Game withdrawn |

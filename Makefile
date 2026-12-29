@@ -1,6 +1,6 @@
 # Everything at once. Each folder also has its own Makefile with more targets.
 .DEFAULT_GOAL := help
-.PHONY: help setup test test-spec test-hub test-client build build-hub build-client run-hub run-client \
+.PHONY: help setup test test-spec test-hub test-client test-together build build-hub build-client run-hub run-client \
 	release release-windows release-linux up down licenses status
 
 help: ## Show this list
@@ -22,6 +22,9 @@ test-hub: ## Test the hub
 
 test-client: ## Test the client
 	$(MAKE) -C client test
+
+test-together: ## Test the client with a real, temporary hub
+	$(MAKE) -C client test-with-hub
 
 build: build-hub build-client ## Build hub and client
 

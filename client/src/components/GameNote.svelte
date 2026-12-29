@@ -32,7 +32,7 @@
       if (game.version_rule === "required" && !target) {
         return { tone: "info", text: `Everyone plays ${offered?.version}, which is not available for your system` };
       }
-      return { tone: "quiet", text: `${installed.version} by ${game.owner.nickname}` };
+      return { tone: "quiet", text: game.owner ? `${installed.version} by ${game.owner.nickname}` : installed.version };
     }
     return { tone: "quiet", text: target ? formatSize(target.size) : "" };
   });

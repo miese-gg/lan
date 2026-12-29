@@ -27,7 +27,6 @@ func TestInstallScript(t *testing.T) {
 	defer web.Close()
 	hub.config.PublicURL = web.URL
 	hub.addUser(newSigner(1).pubkey())
-	hub.exec("INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at) VALUES ('@miese-client', 'miese.gg', '', '[]', 'user_flo_1234', 1)")
 	publish := func(seq int, content string) {
 		t.Helper()
 		var out bytes.Buffer

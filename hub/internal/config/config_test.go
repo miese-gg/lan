@@ -31,11 +31,12 @@ func TestExplicitSettings(t *testing.T) {
 		"MIESE_MUMBLE_URL": "voice.example:1234",
 		"MIESE_LISTEN":     "127.0.0.1:9000",
 		"MIESE_DATA_DIR":   "/srv/hub",
+		"MIESE_CLIENT_DIR": "/client",
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := Config{"https://hub.example", "voice.example:1234", "127.0.0.1:9000", "/srv/hub"}
+	want := Config{"https://hub.example", "voice.example:1234", "127.0.0.1:9000", "/srv/hub", "/client"}
 	if got != want {
 		t.Errorf("got %+v, want %+v", got, want)
 	}

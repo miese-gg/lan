@@ -50,7 +50,7 @@
       <div class="about">{#if game.description_md}<Markdown text={game.description_md} />{:else}<p class="quiet">No description.</p>{/if}</div>
       <div class="buttons">
         <GameActions {library} {gameId} {game} {onplay} />
-        {#if onedit && (user.role === "admin" || user.user_id === game.owner.user_id)}<button class="btn" onclick={onedit}>Edit game</button>{/if}
+        {#if onedit && (user.role === "admin" || user.user_id === game.owner?.user_id)}<button class="btn" onclick={onedit}>Edit game</button>{/if}
       </div>
     {:catch}
       <GameNote {library} {gameId} />
@@ -76,7 +76,7 @@
   <h2 class="label">Details</h2>
   <dl>
     <dt>Published by</dt>
-    <dd>{game.owner.nickname} {#if game.owner.active_pubkey}<span class="quiet">(key {shortKey(game.owner.active_pubkey)})</span>{/if}</dd>
+    <dd>{game.owner?.nickname ?? "the hub"} {#if game.owner?.active_pubkey}<span class="quiet">(key {shortKey(game.owner.active_pubkey)})</span>{/if}</dd>
     {#if installed}
       <dt>Installed</dt>
       <dd>{installed.version}</dd>

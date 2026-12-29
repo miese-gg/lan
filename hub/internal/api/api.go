@@ -74,6 +74,7 @@ type meta struct {
 	CanonicalPublicURL string   `json:"canonical_public_url"`
 	ServerTime         string   `json:"server_time"`
 	MumbleURL          string   `json:"mumble_url"`
+	HubPubkey          string   `json:"hub_pubkey"`
 }
 
 func (s *server) getMeta(w http.ResponseWriter, r *http.Request) {
@@ -88,6 +89,7 @@ func (s *server) getMeta(w http.ResponseWriter, r *http.Request) {
 		CanonicalPublicURL: s.config.PublicURL,
 		ServerTime:         s.now().UTC().Format(time.RFC3339Nano),
 		MumbleURL:          s.config.MumbleURL,
+		HubPubkey:          s.store.HubPubkey(),
 	})
 }
 

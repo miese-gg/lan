@@ -26,7 +26,7 @@ type editableGame struct{ title, description, tags, picture string }
 func editable(ctx context.Context, tx *sql.Tx, user User, id string) (editableGame, error) {
 	var game editableGame
 	var owner string
-	err := tx.QueryRowContext(ctx, "SELECT title, description_md, tags_json, coalesce(picture_sha256, ''), owner_user_id FROM games WHERE id = ?", id).
+	err := tx.QueryRowContext(ctx, "SELECT title, description_md, tags_json, coalesce(picture_sha256, ''), coalesce(owner_user_id, '') FROM games WHERE id = ?", id).
 		Scan(&game.title, &game.description, &game.tags, &game.picture, &owner)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):

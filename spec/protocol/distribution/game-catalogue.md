@@ -18,7 +18,7 @@ Any registered user, member or admin, may create a game by sending `game_id`, `t
 - Ownership belongs to the user, not the key, so it survives key rotation and recovery.
 - A `game_id` is claimed permanently. Yanking a game does not release it, because old signed
   manifests still name it.
-- `@miese-client` is reserved and cannot be created here. See [The client itself](#the-client-itself).
+- `@miese-client` is reserved and cannot be created here. See [client.md](./client.md).
 - Titles are not unique. Clients show the owner and `game_id` so that similar titles can be told
   apart.
 - `tags` is a set. The hub stores and returns it sorted ascending by ASCII bytes.
@@ -61,7 +61,7 @@ about existing installs. It also serves `@miese-client`.
 - `version_rule` and `selected_release` say which release clients offer. A new game starts with `newest`.
 - `picture` describes the game's picture, or is `null`.
 - `yanked_releases` lists withdrawn releases with their reasons.
-- `owner.active_pubkey` is the owner's current key. Older releases may have another signer.
+- `owner` is `null` only for `@miese-client`. `owner.active_pubkey` is the owner's current key. Older releases may have another signer.
 
 This response is **unsigned**, and `latest_release` is for display only. Before installing,
 clients fetch the release and verify its manifest, signature, and signer against the author's
@@ -79,27 +79,6 @@ clients fetch the release and verify its manifest, signature, and signer against
   NOT present it as the game's version or ask the publisher to choose it.
 
 Release order comes only from `version_seq`, never from comparing `version` strings.
-
-## The client itself
-
-The client is distributed as the game `@miese-client`. The hub creates this entry together with the first
-admin account, without an audit entry, and names that admin as its owner.
-
-- Only current admins may [publish](./release-publication.md) to it, whoever the owner is.
-- It cannot be edited or withdrawn as a whole, and it is never listed. Single releases can be withdrawn.
-- A release contains the client for one or more of Windows, Linux, and macOS. Windows and Linux use `x86_64`.
-  The macOS archive contains one client for both kinds of processors.
-
-People without an account need the client first. The hub therefore also offers the current release, chosen as
-described in [release-control.md](./release-control.md), without sign-in:
-
-- `GET /download/windows`, `/download/linux`, and `/download/macos` return the archive of the release with its original bytes and
-  a readable file name. They support `HEAD` and single ranges.
-- `GET /install.sh` returns a script that installs the macOS client: it downloads the archive, compares its hash, and
-  unpacks it. macOS blocks unsigned apps that a browser downloaded, but not those loaded this way.
-- If there is none for that system, the hub answers `404`.
-
-This is the only game file that can be loaded without an account.
 
 ## Listing
 

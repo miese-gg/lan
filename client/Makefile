@@ -4,7 +4,7 @@ APP := src-tauri/target/debug/miesegg
 export DOCKER
 
 .DEFAULT_GOAL := help
-.PHONY: help setup run dev web test test-interface test-app check build release-windows release-linux release-macos types
+.PHONY: help setup run dev web test test-interface test-app test-with-hub check build release-windows release-linux release-macos types
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-18s %s\n", $$1, $$2 }'
@@ -29,6 +29,9 @@ test-interface:
 test-app:
 	cd src-tauri && cargo test --locked
 
+test-with-hub: ## Run also the tests that need a hub, with a temporary one
+	scripts/test-with-hub.sh
+
 check: ## Check formatting, types, and code
 	npm run check
 	cd src-tauri && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings
@@ -36,13 +39,13 @@ check: ## Check formatting, types, and code
 build: ## Build the client for this computer, for trying things out
 	npm run app:build -- --debug --no-bundle
 
-release-windows: ## Build release/windows for the hub
+release-windows: ## Build the Windows client into release/hub
 	scripts/release.sh windows
 
-release-linux: ## Build release/linux for the hub; needs Docker
+release-linux: ## Build the Linux client into release/hub; needs Docker
 	scripts/release.sh linux
 
-release-macos: ## Build release/macos for the hub; only on a Mac
+release-macos: ## Build the macOS client into release/hub; only on a Mac
 	scripts/release.sh macos
 
 types: ## Generate the interface's types from the API in spec/ again

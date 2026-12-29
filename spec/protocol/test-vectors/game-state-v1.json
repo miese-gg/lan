@@ -21,7 +21,7 @@
         "title": "miese.gg client",
         "description_md": "",
         "tags": [],
-        "owner_user_id": "user_anni_1234",
+        "owner_user_id": null,
         "yanked": false,
         "releases": [
           {
@@ -121,7 +121,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -207,7 +207,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -287,7 +287,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -367,7 +367,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -416,7 +416,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -464,7 +464,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -500,7 +500,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -566,7 +566,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -633,7 +633,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -699,7 +699,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -747,7 +747,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -782,7 +782,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -817,7 +817,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -892,7 +892,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -959,7 +959,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -1039,7 +1039,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234",
@@ -1079,7 +1079,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1115,7 +1115,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1142,7 +1142,7 @@
             "title": "miese.gg client",
             "description_md": "",
             "tags": [],
-            "owner_user_id": "user_anni_1234",
+            "owner_user_id": null,
             "yanked": false,
             "next_version_seq": 2,
             "latest_version_seq": 1
@@ -1151,7 +1151,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1177,7 +1177,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1212,7 +1212,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1243,7 +1243,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1291,7 +1291,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1323,7 +1323,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1368,7 +1368,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1415,7 +1415,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1447,7 +1447,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1492,7 +1492,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"
@@ -1539,7 +1539,7 @@
       ],
       "final": {
         "game_owners": {
-          "@miese-client": "user_anni_1234",
+          "@miese-client": null,
           "quake-iii": "user_flo_1234",
           "uber-racer": "user_anni_1234",
           "yanked-game": "user_flo_1234"

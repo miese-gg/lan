@@ -329,7 +329,7 @@ describe("admin", () => {
   });
 
   test("single versions of the client can be withdrawn, but not all of it", async () => {
-    const app = { ...sampleGames.find((candidate) => candidate.game_id === "openarena")!, game_id: "@miese-client", title: "miese.gg" };
+    const app = { ...sampleGames.find((candidate) => candidate.game_id === "openarena")!, game_id: "@miese-client", title: "miese.gg", owner: null };
     start(boss, { hub: () => sampleHub([app], []) });
     await press("Admin");
     await press("Games");
@@ -341,7 +341,7 @@ describe("admin", () => {
 });
 
 describe("publishing", () => {
-  const author = sampleGames.find((game) => game.owner.nickname === "flo")!.owner;
+  const author = sampleGames.find((game) => game.owner?.nickname === "flo")!.owner!;
   const own: SessionState = { status: "ready", hub: "http://lanbox.local:8080", user: { ...user, user_id: author.user_id } };
   const build = { id: 7, folder: "/home/flo/export", files: 3, size: 12e6, programs: ["game.x86_64", "tools/editor.sh"] };
   const oneProgram = { ...build, programs: ["game.x86_64"] };
@@ -372,21 +372,12 @@ describe("publishing", () => {
     });
   });
 
-  test("only admins publish the app itself", async () => {
-    const app = { ...sampleGames[0]!, game_id: "@miese-client", title: "miese.gg", latest_release: null, selected_release: null };
-    const hub = () => sampleHub([app, ...sampleGames], sampleReleases);
-    const publisher = publisherWith({ chooseBuild: vi.fn(async () => oneProgram), publish: vi.fn(async () => {}) });
-    start({ ...own, user: { ...user, user_id: author.user_id, role: "admin" } } as SessionState, { hub, publisher });
+  test("not even an admin can publish the client", async () => {
+    const client = { ...sampleGames[0]!, game_id: "@miese-client", title: "miese.gg LAN client", owner: null };
+    start({ ...own, user: { ...user, user_id: author.user_id, role: "admin" } } as SessionState, { hub: () => sampleHub([client, ...sampleGames], sampleReleases) });
     await press("Publish");
-    await chooseGame("@miese-client");
-    expect(screen.queryByRole("button", { name: "Edit game" })).toBeNull();
-    await fill("Version", "1.0");
-    await press("Choose folder for Linux");
-    await screen.findByText("3 files, 12 MB");
-    await fireEvent.click(screen.getAllByRole("button", { name: "Publish" }).at(-1)!);
-    expect(await screen.findByText(/start page now offers it for download/)).toBeTruthy();
-    expect(vi.mocked(publisher.publish).mock.calls[0]![0].gameId).toBe("@miese-client");
-    expect(screen.queryByRole("button", { name: "Show it" })).toBeNull();
+    const select = (await screen.findByLabelText("Game")) as HTMLSelectElement;
+    expect([...select.options].map((option) => option.text)).toEqual(["Choose a game", "LAN Bingo", "OpenArena", "SuperTuxKart"]);
   });
 
   test("starts with a new game if there is none, and explains problems", async () => {
@@ -450,7 +441,7 @@ describe("publishing", () => {
 
 describe("editing", () => {
   const kart = sampleGames.find((game) => game.game_id === "kellerkart")!;
-  const as = (role: "member" | "admin", id = kart.owner.user_id): SessionState => ({ status: "ready", hub: "http://lanbox.local:8080", user: { ...user, role, user_id: id } });
+  const as = (role: "member" | "admin", id = kart.owner!.user_id): SessionState => ({ status: "ready", hub: "http://lanbox.local:8080", user: { ...user, role, user_id: id } });
   const NEW_PICTURE = "data:image/jpeg;base64,bmV3";
   const choosePicture = async () => fireEvent.change(await screen.findByLabelText("Picture file"), { target: { files: [new File(["x"], "photo.webp")] } });
 

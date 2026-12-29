@@ -21,7 +21,7 @@ ACTIONS: dict[str, tuple[set[str], set[str]]] = {
     "game_edit": ({USER}, {"game_id"}),
     "picture_set": ({USER}, {"game_id", "sha256"}),
     "picture_remove": ({USER}, {"game_id"}),
-    "release_publish": ({USER}, {"game_id", "release_id", "version"}),
+    "release_publish": ({USER, HOST}, {"game_id", "release_id", "version"}),
     "release_yank": ({USER}, {"game_id", "release_id", "reason"}),
     "release_unyank": ({USER}, {"game_id", "release_id"}),
     "game_yank": ({USER}, {"game_id", "reason"}),
@@ -37,6 +37,8 @@ def entry_allowed(entry: dict[str, Any]) -> bool:
     actors, fields = ACTIONS[entry["action"]]
     details = entry["details"]
     if entry["actor_type"] not in actors or set(details) != fields:
+        return False
+    if entry["action"] == "release_publish" and (entry["actor_type"] == HOST) != (details["game_id"] == "@miese-client"):
         return False
     if entry["action"] == "version_choose":
         return (details["version_rule"] == "newest") == (details["release_id"] is None)

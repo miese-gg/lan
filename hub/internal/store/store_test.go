@@ -164,7 +164,7 @@ func TestUserRules(t *testing.T) {
 	}
 }
 
-func TestExistingHubsGetTheClientEntry(t *testing.T) {
+func TestExistingClientEntryLosesItsOwner(t *testing.T) {
 	scripts, err := fs.Sub(embedded, "migrations")
 	if err != nil {
 		t.Fatal(err)
@@ -174,7 +174,7 @@ func TestExistingHubsGetTheClientEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := fstest.MapFS{}
-	for _, name := range names[:6] {
+	for _, name := range names[:7] {
 		content, err := fs.ReadFile(scripts, name)
 		if err != nil {
 			t.Fatal(err)
@@ -186,10 +186,16 @@ func TestExistingHubsGetTheClientEntry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	old.mustExec(t, "INSERT INTO users VALUES ('user_a', 'a', 'a', 'member', 'x', 1, NULL), ('user_b', 'b', 'b', 'admin', 'x', 3, NULL), ('user_c', 'c', 'c', 'admin', 'x', 2, NULL)")
+	old.mustExec(t, "INSERT INTO users VALUES ('user_a', 'a', 'a', 'admin', 'x', 1, NULL)")
+	old.mustExec(t, "INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at) VALUES (?, 'miese.gg', '', '[]', 'user_a', 1), ('game', 'Game', '', '[]', 'user_a', 1)", ClientGameID)
+	old.addRelease(t, ClientGameID, "r1", 1, false)
 	old.Close()
-	game, err := mustOpen(t, dir).Game(t.Context(), ClientGameID)
-	if err != nil || game.Owner.ID != "user_c" {
-		t.Errorf("got %+v, %v", game, err)
+	upgraded := mustOpen(t, dir)
+	client, err := upgraded.Game(t.Context(), ClientGameID)
+	if err != nil || client.Owner.ID != "" || len(client.Releases) != 1 {
+		t.Errorf("client %+v, %v", client, err)
+	}
+	if game, err := upgraded.Game(t.Context(), "game"); err != nil || game.Owner.ID != "user_a" {
+		t.Errorf("game %+v, %v", game, err)
 	}
 }

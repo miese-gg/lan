@@ -5,7 +5,7 @@ export type GameList = components["schemas"]["GameList"];
 export type Release = components["schemas"]["Release"];
 export type GameQuery = NonNullable<operations["listGames"]["parameters"]["query"]>;
 
-/** The entry for this client itself. Admins publish new versions of it like a game. */
+/** The entry for this client itself. The hub publishes it; it is the only game without an owner. */
 export const CLIENT_ID = "@miese-client";
 
 /** Every call the interface makes to a hub. Screens must not reach a hub in any other way. */
@@ -66,6 +66,8 @@ export function describeError(error: unknown): string {
       return "The new version of the client didn't start, so the previous one is back. Tell an admin.";
     case "update_not_writable":
       return "There is a new version of the client, but it can't change its own folder. Move the client to a folder of your own, then start it again.";
+    case "update_wrong_key":
+      return "The hub offers a new version of the client that isn't signed with its known key, so it was not installed. Tell an admin: this may be a false hub.";
     case "update_renamed":
       return "There is a new version of the client, but this one can't update itself because its file or folder was renamed. Download the new version from the hub's start page.";
     case "not_installed":

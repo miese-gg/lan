@@ -49,7 +49,7 @@ type game struct {
 	Title           string          `json:"title"`
 	DescriptionMD   string          `json:"description_md"`
 	Tags            []string        `json:"tags"`
-	Owner           gameOwner       `json:"owner"`
+	Owner           *gameOwner      `json:"owner"`
 	CreatedAt       string          `json:"created_at"`
 	YankedAt        *string         `json:"yanked_at"`
 	YankReason      *string         `json:"yank_reason"`
@@ -69,9 +69,11 @@ type gameList struct {
 func gameOf(g store.Game) game {
 	result := game{
 		GameID: g.ID, Title: g.Title, DescriptionMD: g.DescriptionMD, Tags: g.Tags,
-		Owner:     gameOwner{g.Owner.ID, g.Owner.Nickname, orNull(g.Owner.PubKey)},
 		CreatedAt: timestamp(g.CreatedAt), YankedAt: timestampOrNull(g.YankedAt), YankReason: orNull(g.YankReason),
 		VersionRule: "newest", YankedReleases: []yankedRelease{}, NextVersionSeq: 1,
+	}
+	if g.Owner.ID != "" {
+		result.Owner = &gameOwner{g.Owner.ID, g.Owner.Nickname, orNull(g.Owner.PubKey)}
 	}
 	if g.Picture != nil {
 		result.Picture = &gamePicture{g.Picture.SHA256, g.Picture.MIME, g.Picture.Size}

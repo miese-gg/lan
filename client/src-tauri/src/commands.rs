@@ -277,9 +277,13 @@ pub async fn check_update(app: AppHandle, state: State<'_, App>) -> Result<Optio
     if !update::enabled() {
         return Ok(None);
     }
-    let connection = opened(&app, &mut *state.account.lock().await).await?.connection()?;
+    let (connection, hub_pubkey) = {
+        let mut account = state.account.lock().await;
+        let account = opened(&app, &mut account).await?;
+        (account.connection()?, account.hub_pubkey().await?)
+    };
     let mut ready = state.update.lock().await;
-    *ready = client(&app)?.prepare(&connection, ready.clone()).await?;
+    *ready = client(&app)?.prepare(&connection, &hub_pubkey, ready.clone()).await?;
     Ok(ready.as_ref().map(|ready| ready.version.clone()))
 }
 

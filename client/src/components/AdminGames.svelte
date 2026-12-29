@@ -81,7 +81,7 @@
         <div class="row">
           <div class="name">
             <h2>{game.title}</h2>
-            <span class="quiet">{game.latest_release ? `Newest: ${game.latest_release.version}` : "No version available"}{isClient ? "" : `, by ${game.owner.nickname}`}</span>
+            <span class="quiet">{game.latest_release ? `Newest: ${game.latest_release.version}` : "No version available"}{game.owner ? `, by ${game.owner.nickname}` : ""}</span>
           </div>
           {#if game.yanked_at}
             <button class="btn" disabled={busy} onclick={() => change(() => admin.withdrawGame(game.game_id, null))}>Bring back</button>
@@ -115,7 +115,7 @@
             <label>Reason <span class="quiet">everyone can read it</span> <input bind:value={reason} required pattern=".*\S.*" maxlength="500" placeholder="Crashes when joining a server." /></label>
             <p class="quiet">
               {#if isClient}
-                Nobody gets this version anymore. Clients that already have it keep it until you publish a newer one.
+                Nobody gets this version anymore. Clients that already have it keep it until the hub brings a newer one.
               {:else}
                 Nobody can install it anymore. Where it is installed, it still works and shows your reason.
               {/if}

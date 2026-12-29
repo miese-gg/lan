@@ -79,7 +79,7 @@ Hub and client are released together. A tag such as `v0.1.0` stands for one hub 
 3. Only when all three are finished, it builds the hub image with these clients inside.
 4. It publishes the image and a GitHub release with the same client files. If any step fails, nothing is published.
 
-When a hub starts with a new client inside, it signs it with [its own key](#the-hubs-key-planned) and offers it on
+When a hub starts with a new client inside, it signs it with [its own key](#the-hubs-key) and offers it on
 the [start page](#11-landing-page--administration). Installed clients then [update themselves](#7-client-self-update).
 Admins no longer publish the client by hand. Updating the hub also updates everyone's client, without internet at
 the party.
@@ -484,9 +484,8 @@ Client state, device ID, key history, local database, and download cache live in
 
 ## 7. Client self-update
 
-The client is a reserved game (`@miese-client`) that the hub creates itself. Only admins publish
-to it. It uses the same uploads, signed manifests, and checks as every other game; there is no
-separate updater or update feed. With the [planned releases](#releases-planned), the hub publishes it instead of an admin.
+The client is a reserved game (`@miese-client`) without an owner. The hub itself publishes the client it contains.
+It uses the same signed manifests and checks as every other game; there is no separate updater or update feed.
 
 - **First install:** download a zip (Windows) or tar.gz (Linux) from the landing page, unpack it
   into a folder the user can write to, and start the client. There is no installer. On macOS, one line in the
@@ -502,7 +501,9 @@ separate updater or update feed. With the [planned releases](#releases-planned),
 - Windows needs WebView2. Windows 11 includes it, and most Windows 10 computers have it. If it is
   missing, it must be installed once.
 
-### The hub's key (planned)
+### The hub's key
+
+The binding rules are in [client.md](../protocol/distribution/client.md).
 
 - The hub creates its own key at its first start and keeps it in its data folder. It signs only the client with it.
 - A client remembers the hub's public key when it joins, and from then on accepts client updates only with that key.

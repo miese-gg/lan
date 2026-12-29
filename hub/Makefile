@@ -1,6 +1,8 @@
 # If your user may not use Docker directly: make up DOCKER="sudo docker"
 DOCKER ?= docker
 URL ?= http://localhost:8080
+# The client that "make run" offers, if it has been built
+CLIENT ?= ../client/release/hub
 
 .DEFAULT_GOAL := help
 .PHONY: help run test check build admin kiosk up down logs docker-admin docker-kiosk licenses
@@ -9,7 +11,7 @@ help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-18s %s\n", $$1, $$2 }'
 
 run: ## Start the hub on this computer without Docker
-	MIESE_PUBLIC_URL=$(URL) go run . serve
+	MIESE_PUBLIC_URL=$(URL) MIESE_CLIENT_DIR=$(CLIENT) go run . serve
 
 admin: ## Print an invite for an admin of that hub: make admin NAME=mia
 	@test -n "$(NAME)" || { echo "Usage: make $@ NAME=<nickname>"; exit 1; }

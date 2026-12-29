@@ -16,8 +16,8 @@ exact canonical bytes instead of guessing how a client originally serialized an 
 
 The request also requires strict NIP-98 with an active key. The NIP-98 pubkey and the manifest
 `signer_pubkey` must match, and that key must belong to the game's current owner. Admins may not publish
-for other owners. The only exception is `@miese-client`: every current admin may publish to it, and nobody
-else.
+for other owners. Nobody may publish to `@miese-client`; the hub does that itself, see
+[client.md](./client.md).
 
 ## Validation order
 

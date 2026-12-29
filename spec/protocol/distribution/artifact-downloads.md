@@ -2,7 +2,7 @@
 
 This document supplements `GET /api/v1/artifacts/{sha256}` in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml). Downloads
 are read-only and require an active member key through strict NIP-98. The public
-download of the client is defined in [game-catalogue.md](./game-catalogue.md#the-client-itself), downloads
+download of the client is defined in [client.md](./client.md#the-first-download), downloads
 from other players in [lan-sharing.md](./lan-sharing.md).
 
 ## Immutable representation

@@ -103,8 +103,8 @@ def prevalidate_publish(state: dict[str, Any], operation: dict[str, Any]) -> dic
         return rejection(404, "game_not_found", "game_not_found")
     if manifest["game_id"] != path_game_id:
         return rejection(409, "release_game_mismatch", "game_mismatch")
-    allowed = key["role"] == "admin" if path_game_id == CLIENT_GAME_ID else key["user_id"] == game["owner_user_id"]
-    if not allowed:
+    # Only the hub itself publishes the client, and never through this request.
+    if path_game_id == CLIENT_GAME_ID or key["user_id"] != game["owner_user_id"]:
         return rejection(403, "release_ownership_rejected", "ownership_rejected")
     if game["yanked"]:
         return rejection(409, "release_state_rejected", "game_yanked")

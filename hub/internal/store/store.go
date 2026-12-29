@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/btcsuite/btcd/btcec/v2"
 	"modernc.org/sqlite"
 	sqlite3 "modernc.org/sqlite/lib"
 )
@@ -25,6 +26,7 @@ type Store struct {
 	db  *sql.DB
 	dir string
 
+	hubKey  *btcec.PrivateKey
 	uploads keyedLock  // one operation at a time per upload
 	files   sync.Mutex // held while complete files are added or deleted
 
@@ -40,7 +42,15 @@ func Open(ctx context.Context, dataDir string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	return open(ctx, dataDir, migrations)
+	store, err := open(ctx, dataDir, migrations)
+	if err != nil {
+		return nil, err
+	}
+	if err := store.loadHubKey(ctx); err != nil {
+		store.Close()
+		return nil, fmt.Errorf("load the hub's key: %w", err)
+	}
+	return store, nil
 }
 
 func open(ctx context.Context, dataDir string, migrations fs.FS) (*Store, error) {

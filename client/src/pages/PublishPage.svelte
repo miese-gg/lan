@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { CLIENT_ID, describeError, type Game, type Hub } from "../api/hub";
+  import { describeError, type Game, type Hub } from "../api/hub";
   import MarkdownPreview from "../components/MarkdownPreview.svelte";
   import PictureField from "../components/PictureField.svelte";
   import ProgressBar from "../components/ProgressBar.svelte";
@@ -54,13 +54,9 @@
       let after: string | null = null;
       do {
         const page = await hub.listGames({ limit: 100, ...(after && { after }) });
-        own.push(...page.games.filter((candidate) => candidate.owner.user_id === user.user_id));
+        own.push(...page.games.filter((candidate) => candidate.owner?.user_id === user.user_id));
         after = page.next_after;
       } while (after);
-      if (user.role === "admin") {
-        const app = await hub.getGame(CLIENT_ID).catch(() => undefined); // Missing on an older hub.
-        if (app) own.push({ ...app, title: "miese.gg LAN client" });
-      }
       games = own;
       creating = own.length === 0;
       if (!own.some((candidate) => candidate.game_id === selected)) selected = "";
@@ -109,12 +105,8 @@
 {#if publishing.published}
   {const done = $derived(publishing.published)}
   <div class="notice done" role="status">
-    {#if done.gameId === CLIENT_ID}
-      <p>{done.title} is published. The hub's start page now offers it for download, and installed clients offer the update.</p>
-    {:else}
-      <p>{done.title} is published. Everyone on this hub can install it now.</p>
-      <button class="btn" onclick={() => onopen(done.gameId)}>Show it</button>
-    {/if}
+    <p>{done.title} is published. Everyone on this hub can install it now.</p>
+    <button class="btn" onclick={() => onopen(done.gameId)}>Show it</button>
   </div>
 {/if}
 {#if publishing.problem}<p class="notice error" role="alert">{publishing.problem}</p>{/if}
@@ -160,7 +152,7 @@
           {#each games as own (own.game_id)}<option value={own.game_id}>{own.title}</option>{/each}
         </select>
       </label>
-      {#if game && game.game_id !== CLIENT_ID}<button type="button" class="btn" onclick={() => onedit(game.game_id)}>Edit game</button>{/if}
+      {#if game}<button type="button" class="btn" onclick={() => onedit(game.game_id)}>Edit game</button>{/if}
       <button type="button" class="btn" onclick={() => (creating = true)}>New game</button>
     </div>
     <label>

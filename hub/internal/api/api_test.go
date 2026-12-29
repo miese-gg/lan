@@ -48,13 +48,15 @@ func request(t *testing.T, store *store.Store, method, target string) (*httptest
 }
 
 func TestMeta(t *testing.T) {
-	response, body, _ := request(t, openStore(t), "GET", "/api/meta")
+	store := openStore(t)
+	response, body, _ := request(t, store, "GET", "/api/meta")
 	want := map[string]any{
 		"hub_version":          "1.2.3",
 		"protocol_versions":    []any{"1.0"},
 		"canonical_public_url": "http://lanbox.local:8080",
 		"server_time":          "2026-12-27T12:00:00Z",
 		"mumble_url":           "lanbox.local:64738",
+		"hub_pubkey":           store.HubPubkey(),
 	}
 	if response.Code != http.StatusOK || !reflect.DeepEqual(body, want) {
 		t.Errorf("got %d %v, want %v", response.Code, body, want)

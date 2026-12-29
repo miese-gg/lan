@@ -86,8 +86,9 @@ cp -a data "backup-$(date +%F)"
 docker compose start
 ```
 
-Keep a copy on another computer. It contains accounts and open invite codes, so don't share it. To restore, stop
-the hub, put the copy back as `data`, and start the hub.
+Keep a copy on another computer. It contains accounts, open invite codes, and the hub's own key, so don't share it. If
+the data and all copies are lost, everyone has to join again. To restore, stop the hub, put the copy back as `data`, and
+start the hub.
 
 ## If something doesn't work
 

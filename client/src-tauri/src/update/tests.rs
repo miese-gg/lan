@@ -1,8 +1,11 @@
 use std::sync::Arc;
 
+use serde_json::json;
+
 use super::*;
 use crate::account::Account;
 use crate::account::tests::{Folder, Memory, password, run};
+use crate::keys::Key;
 
 fn entries(names: &[&str]) -> BTreeSet<String> {
     names.iter().map(|name| (*name).to_owned()).collect()
@@ -84,52 +87,172 @@ fn only_a_version_that_starts_replaces_the_old_one() {
     assert_eq!(client.known().unwrap().0.version_seq, 0);
 }
 
-/// Like joins_a_real_hub, but needs an admin invite: MIESE_TEST_ADMIN=code
+/// Builds a signed release for each case and lets the real checks decide.
 #[test]
-#[ignore = "needs a running hub"]
+fn shared_update_cases() {
+    let vectors: Value = serde_json::from_str(include_str!("../../../../spec/protocol/test-vectors/client-v1.json")).unwrap();
+    let hub_pubkey = vectors["hub_pubkey"].as_str().unwrap();
+    let hub = Key::from_secret_hex(vectors["hub_secret_key_hex"].as_str().unwrap()).unwrap();
+    let example: Value = serde_json::from_str(vectors["release"]["manifest_json"].as_str().unwrap()).unwrap();
+    let example_signature = vectors["release"]["manifest_sig"].as_str().unwrap();
+    assert!(Manifest::verify(vectors["release"]["manifest_json"].as_str().unwrap(), example_signature).is_ok());
+
+    let cases = vectors["updates"].as_array().unwrap();
+    assert!(!cases.is_empty());
+    for case in cases {
+        let (name, client, offer) = (&case["name"], &case["client"], &case["release"]);
+        let remembered = client["remembered_pubkey"].as_str().unwrap_or(client["meta_pubkey"].as_str().unwrap());
+        assert_eq!(case["expected"]["remembered_pubkey"], remembered, "{name}");
+
+        let decide = || {
+            let mut game = json!({"yanked_at": null, "selected_release": null, "latest_release": null});
+            if !offer.is_null() {
+                game["latest_release"] = json!({"release_id": "release_1234", "version_seq": offer["version_seq"]});
+            }
+            let Some((_, version_seq)) = offered(&game) else { return Ok(false) };
+            if version_seq <= client["installed_seq"].as_u64().unwrap() {
+                return Ok(false);
+            }
+            // The key of the false hub is not in the file, so another one stands for it.
+            let signer = if offer["signer_pubkey"] == hub_pubkey { &hub } else { &Key::generate() };
+            let mut manifest = example.clone();
+            manifest["game_id"] = offer["game_id"].clone();
+            manifest["version_seq"] = offer["version_seq"].clone();
+            manifest["signer_pubkey"] = signer.public_hex().into();
+            let systems = offer["systems"].as_array().unwrap();
+            manifest["artifacts"].as_array_mut().unwrap().retain(|artifact| systems.contains(&artifact["os"]));
+            let (text, signature) = Manifest::sign(&manifest, signer).unwrap();
+            let signature = if offer["signature_valid"] == true { signature.as_str() } else { example_signature };
+            let release = json!({"yanked_at": null, "manifest_json": text, "manifest_sig": signature,
+                "version_seq": manifest["version_seq"], "version": manifest["version"]});
+            let os = ["windows", "linux", "macos"].into_iter().find(|os| client["system"] == *os).unwrap();
+            accept(&game, &release, remembered, &Platform { os, arch: "x86_64" }).map(|found| found.is_some())
+        };
+        let result = match decide() {
+            Ok(true) => "update".to_owned(),
+            Ok(false) => "none".to_owned(),
+            Err(failure) if failure.code == WRONG_KEY => "hub_key_changed".to_owned(),
+            Err(failure) => failure.code,
+        };
+        assert_eq!(case["expected"]["result"], result, "{name}");
+    }
+}
+
+/// Runs the hub program with a folder that contains the client.
+#[cfg(target_os = "linux")]
+struct Hub {
+    folder: PathBuf,
+    process: Option<std::process::Child>,
+}
+
+#[cfg(target_os = "linux")]
+impl Hub {
+    const ADDRESS: &str = "127.0.0.1:18096";
+
+    fn command(&self) -> Command {
+        let mut command = Command::new(env::var_os("MIESE_TEST_HUB_PROGRAM").unwrap());
+        command.env("MIESE_PUBLIC_URL", format!("http://{}", Self::ADDRESS)).env("MIESE_LISTEN", Self::ADDRESS);
+        command.env("MIESE_DATA_DIR", self.folder.join("data")).env("MIESE_CLIENT_DIR", self.folder.join("client"));
+        command
+    }
+
+    /// Starts the hub again with a client that contains `program`.
+    fn contains(&mut self, version: &str, program: &str) {
+        self.stop();
+        let mut tar = tar::Builder::new(flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast()));
+        for (name, content) in [("miesegg", program), ("LICENSES.txt", version)] {
+            let mut header = tar::Header::new_gnu();
+            header.set_size(content.len() as u64);
+            header.set_mode(0o755);
+            tar.append_data(&mut header, name, content.as_bytes()).unwrap();
+        }
+        fs::create_dir_all(self.folder.join("client")).unwrap();
+        fs::write(self.folder.join("client/linux.tar.gz"), tar.into_inner().unwrap().finish().unwrap()).unwrap();
+        fs::write(self.folder.join("client/VERSION"), version).unwrap();
+        self.process = Some(self.command().arg("serve").stderr(std::process::Stdio::null()).spawn().unwrap());
+        for _ in 0..100 {
+            if std::net::TcpStream::connect(Self::ADDRESS).is_ok() {
+                return;
+            }
+            thread::sleep(Duration::from_millis(50));
+        }
+        panic!("the hub did not start");
+    }
+
+    fn stop(&mut self) {
+        if let Some(mut process) = self.process.take() {
+            process.kill().unwrap();
+            process.wait().unwrap();
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for Hub {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+/// Starts and restarts a hub of its own; scripts/test-with-hub.sh provides the program.
+#[test]
+#[ignore = "needs the hub's program"]
 #[cfg(target_os = "linux")]
 fn updates_itself_from_a_real_hub() {
-    use crate::publish::{Build, NewRelease, System, publish};
-
-    let address = std::env::var("MIESE_TEST_HUB").unwrap();
     let folder = Folder::new();
-    let mut account = Account::open(&folder.0.join("admin"), Arc::new(Memory::default())).unwrap();
-    run(account.join(&address, &std::env::var("MIESE_TEST_ADMIN").unwrap(), "Updater", password("correct horse"))).unwrap();
-    let hub = account.connection().unwrap();
-    let release = |version: &str, program: &str| {
-        let source = folder.0.join(format!("build {version}"));
-        put(&source.join("miesegg"), program);
-        put(&source.join("LICENSES.txt"), version);
-        let builds = vec![(Build::read(source, System::Linux).unwrap(), "miesegg".to_owned())];
-        let new = NewRelease { game_id: GAME, version, notes: "", builds };
-        run(publish(&hub, &folder.0.join("uploads"), new, |_| {})).unwrap()["release_id"].as_str().unwrap().to_owned()
-    };
+    let mut hub = Hub { folder: folder.0.join("hub"), process: None };
+    let program = |number: u32| format!("{WORKS}# {number}\n");
+    hub.contains("0.1.0", &program(1));
+    let printed = String::from_utf8(hub.command().args(["create-admin", "Updater"]).output().unwrap().stdout).unwrap();
+    let code = printed.split("Code: ").nth(1).unwrap().split_whitespace().next().unwrap();
+    let secrets = Memory::default();
+    let open = || Account::open(&folder.0.join("account"), Arc::new(secrets.clone())).unwrap();
+    let mut account = open();
+    run(account.join(Hub::ADDRESS, code, "Updater", password("correct horse"))).unwrap();
+    let connection = account.connection().unwrap();
+    let key = run(account.hub_pubkey()).unwrap();
+
     let root = folder.0.join("client");
     let client = Client::new(&root.join("miesegg"), folder.0.join("state"));
-    let first = format!("{WORKS}# 1\n");
-    put(&root.join("miesegg"), &first);
+    let prepare = |key: &str, ready| run(client.prepare(&connection, key, ready));
+    put(&root.join("miesegg"), &program(1));
     put(&root.join("saved by the user.txt"), "mine");
-    assert!(run(client.prepare(&hub, None)).unwrap().is_none(), "nothing is published yet");
-
-    release("1", &first);
-    assert!(run(client.prepare(&hub, None)).unwrap().is_none(), "this is the current version");
+    assert!(prepare(&key, None).unwrap().is_none(), "this is the current version");
     assert_eq!(client.known().unwrap().0.version_seq, 1);
 
-    let id = release("2", &format!("{WORKS}# 2\n"));
-    let ready = run(client.prepare(&hub, None)).unwrap().unwrap();
-    assert_eq!((ready.version.as_str(), read(&root.join("miesegg"))), ("2", first));
+    // A new hub image brings a new client.
+    hub.contains("0.2.0", &program(2));
+    let stranger = Key::generate().public_hex();
+    assert_eq!(prepare(&stranger, None).err(), Some(Failure::new(WRONG_KEY)));
+    assert!(!root.join(WORK).exists(), "nothing may be downloaded for a wrong key");
+    let ready = prepare(&key, None).unwrap().unwrap();
+    assert_eq!((ready.version.as_str(), read(&root.join("miesegg"))), ("0.2.0", program(1)));
     // Asking again keeps what is ready.
-    let again = run(client.prepare(&hub, Some(ready.clone()))).unwrap().unwrap();
-    assert_eq!(again.release_id, id);
+    let again = prepare(&key, Some(ready.clone())).unwrap().unwrap();
+    assert_eq!(again.release_id, ready.release_id);
     client.restart(&again).unwrap();
-    assert!(read(&root.join("miesegg")).ends_with("# 2\n"));
-    assert_eq!((read(&root.join("LICENSES.txt")), read(&root.join("saved by the user.txt"))), ("2".into(), "mine".into()));
-    assert!(run(client.prepare(&hub, None)).unwrap().is_none(), "it is up to date");
+    assert_eq!(read(&root.join("miesegg")), program(2));
+    assert_eq!((read(&root.join("LICENSES.txt")), read(&root.join("saved by the user.txt"))), ("0.2.0".into(), "mine".into()));
+    assert!(prepare(&key, None).unwrap().is_none(), "it is up to date");
 
-    // A broken one is tried only once, and an older one never.
-    release("3", "#!/bin/sh\nexit 1\n");
-    let broken = run(client.prepare(&hub, None)).unwrap().unwrap();
+    // A broken one is tried only once, and an older hub changes nothing.
+    hub.contains("0.3.0", "#!/bin/sh\nexit 1\n");
+    let broken = prepare(&key, None).unwrap().unwrap();
     assert_eq!(client.restart(&broken).err(), Some(Failure::new(FAILED)));
-    assert!(read(&root.join("miesegg")).ends_with("# 2\n"));
-    assert!(run(client.prepare(&hub, None)).unwrap().is_none());
+    assert_eq!(read(&root.join("miesegg")), program(2));
+    assert!(prepare(&key, None).unwrap().is_none());
+    hub.contains("0.1.0", &program(1));
+    assert!(prepare(&key, None).unwrap().is_none());
+
+    // An account from before hubs had a key remembers it at the next connection, once.
+    let file = folder.0.join("account/account.json");
+    let mut saved: Value = serde_json::from_str(&read(&file)).unwrap();
+    assert_eq!(saved["hub"]["hub_pubkey"], key.as_str());
+    saved["hub"].as_object_mut().unwrap().remove("hub_pubkey");
+    fs::write(&file, saved.to_string()).unwrap();
+    assert_eq!(run(open().hub_pubkey()).unwrap(), key);
+    assert!(read(&file).contains(&key));
+    saved["hub"]["hub_pubkey"] = stranger.as_str().into();
+    fs::write(&file, saved.to_string()).unwrap();
+    assert_eq!(run(open().hub_pubkey()).unwrap(), stranger, "the hub must not replace a remembered key");
 }

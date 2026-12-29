@@ -12,7 +12,7 @@ import (
 	"github.com/miese-gg/lan/hub/internal/nickname"
 )
 
-// ClientGameID is the reserved entry for the desktop client itself.
+// ClientGameID is the reserved entry for the desktop client itself. It has no owner.
 const ClientGameID = "@miese-client"
 
 var (
@@ -47,7 +47,7 @@ type ReleaseSummary struct {
 type Game struct {
 	NewGame
 	Picture    *Picture // without its content
-	Owner      User     // PubKey is empty if the owner has no active key.
+	Owner      User     // Empty for the client. PubKey is empty if the owner has no active key.
 	CreatedAt  int64
 	YankedAt   *int64
 	YankReason string
@@ -122,9 +122,10 @@ func (s *Store) Game(ctx context.Context, id string) (Game, error) {
 	var picture Picture
 	err := s.db.QueryRowContext(ctx, `
 		SELECT title, description_md, tags_json, games.created_at, yanked_at, coalesce(yank_reason, ''),
-			coalesce(selected_release_id, ''), required, users.id, users.nickname, users.role, coalesce(user_keys.pubkey, ''),
+			coalesce(selected_release_id, ''), required,
+			coalesce(users.id, ''), coalesce(users.nickname, ''), coalesce(users.role, ''), coalesce(user_keys.pubkey, ''),
 			coalesce(pictures.sha256, ''), coalesce(pictures.mime, ''), coalesce(length(pictures.content), 0)
-		FROM games JOIN users ON users.id = owner_user_id
+		FROM games LEFT JOIN users ON users.id = owner_user_id
 		LEFT JOIN pictures ON pictures.sha256 = picture_sha256
 		LEFT JOIN user_keys ON user_keys.user_id = users.id AND user_keys.revoked_at IS NULL
 		WHERE games.id = ?`, id,

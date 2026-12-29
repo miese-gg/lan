@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::keys::{Key, hex};
+use crate::manifest::is_hex;
 
 /// How far the hub accepts another clock to be off, in seconds.
 const CLOCK_TOLERANCE: i64 = 60;
@@ -55,6 +56,9 @@ pub struct NewAccount<'a> {
 pub struct Address {
     pub entered: String,
     pub public_url: String,
+    /// The hub's own key, remembered at the first contact. Only it may sign updates of this client.
+    #[serde(default)]
+    pub hub_pubkey: Option<String>,
 }
 
 #[derive(Clone)]
@@ -92,7 +96,8 @@ impl Client {
         if hub_time.is_some_and(|time| (time - now()).abs() > CLOCK_TOLERANCE) {
             return Err(Failure::new(Failure::WRONG_CLOCK));
         }
-        Ok(Address { entered, public_url: parse_origin(public_url).map_err(|_| not_a_hub())? })
+        let hub_pubkey = meta["hub_pubkey"].as_str().filter(|key| is_hex(key, 64)).map(str::to_owned);
+        Ok(Address { entered, public_url: parse_origin(public_url).map_err(|_| not_a_hub())?, hub_pubkey })
     }
 
     pub async fn register(&self, address: &Address, key: &Key, account: NewAccount<'_>) -> Result<Identity, Failure> {

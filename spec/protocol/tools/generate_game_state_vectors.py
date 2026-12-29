@@ -68,14 +68,14 @@ def main() -> None:
             ANNI_KEY: {"user_id": ANNI, "status": "active"},
         },
         "games": {
-            "@miese-client": stored(CLIENT, ANNI, [release(1)]),
+            "@miese-client": stored(CLIENT, None, [release(1)]),
             "quake-iii": stored(QUAKE, FLO, [release(1), release(2), release(3, yanked=True)]),
             "uber-racer": stored(RACER, ANNI, []),
             "yanked-game": stored(YANKED, FLO, [release(1)], yanked=True),
         },
         "audit_events": 0,
     }
-    owners = {"@miese-client": ANNI, "quake-iii": FLO, "uber-racer": ANNI, "yanked-game": FLO}
+    owners = {"@miese-client": None, "quake-iii": FLO, "uber-racer": ANNI, "yanked-game": FLO}
     unchanged = {"game_owners": owners, "audit_events": 0}
     flo_added = {"game_owners": {**owners, "new-game": FLO}, "audit_events": 1}
     anni_added = {"game_owners": {**owners, "new-game": ANNI}, "audit_events": 1}
@@ -129,7 +129,7 @@ def main() -> None:
         case("concurrent-identical-create", [create(), create()], [created, existing], flo_added),
         case("valid-get-skips-yanked-release", [get("quake-iii")], [quake]),
         case("valid-get-yanked-game", [get("yanked-game")], [game(200, YANKED, FLO, 2, 1, yanked=True)]),
-        case("valid-get-reserved-client", [get("@miese-client")], [game(200, CLIENT, ANNI, 2, 1)]),
+        case("valid-get-reserved-client", [get("@miese-client")], [game(200, CLIENT, None, 2, 1)]),
         case("invalid-get-missing", [get("missing-game")], [rejected(404, "game_not_found")]),
         case("invalid-reads-revoked-key", [get("quake-iii", FLO_OLD_KEY), listing(FLO_OLD_KEY)], [unauthenticated] * 2),
         case("valid-list-hides-yanked-and-reserved", [listing()], [page(["quake-iii", "uber-racer"])]),

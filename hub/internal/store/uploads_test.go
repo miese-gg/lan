@@ -542,6 +542,7 @@ cases:
 		tested++
 		t.Run(test.Name, func(t *testing.T) {
 			ctx, store := context.Background(), withUploader(t)
+			store.mustExec(t, "DELETE FROM games") // The cases bring their own entry for the client.
 			for id, g := range file.Fixtures.Games {
 				tags, err := json.Marshal(g.Tags)
 				if err != nil {
@@ -551,7 +552,7 @@ cases:
 				if g.Yanked {
 					at, reason = 5, "broken"
 				}
-				store.mustExec(t, "INSERT INTO games VALUES (?, ?, ?, ?, ?, 1, ?, ?, NULL, 0, NULL)", id, g.Title, g.Description, string(tags), g.Owner, at, reason)
+				store.mustExec(t, "INSERT INTO games VALUES (?, ?, ?, ?, ?, 1, ?, ?, NULL, 0, NULL)", id, g.Title, g.Description, string(tags), nullable(g.Owner), at, reason)
 				for _, r := range g.Releases {
 					store.addRelease(t, id, fmt.Sprint(id, r.Seq), r.Seq, r.Yanked)
 				}

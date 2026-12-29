@@ -169,6 +169,17 @@ impl Account {
         Ok(self.session().await)
     }
 
+    /// Returns the hub's key for checking updates. Accounts from before hubs had a key remember it
+    /// now; afterwards, nothing the hub says changes it.
+    pub async fn hub_pubkey(&mut self) -> Result<String, Failure> {
+        let mut saved = self.saved.clone().ok_or_else(|| Failure::new(NOT_JOINED))?;
+        if saved.hub.hub_pubkey.is_none() {
+            saved.hub.hub_pubkey = self.client.discover(&saved.hub.entered).await?.hub_pubkey;
+            self.write(saved.clone())?;
+        }
+        saved.hub.hub_pubkey.ok_or_else(|| Failure::new(Failure::NOT_A_HUB))
+    }
+
     /// Returns what a request to the hub needs, so that several can run at the same time.
     pub fn connection(&self) -> Result<Connection, Failure> {
         let saved = self.saved.as_ref().ok_or_else(|| Failure::new(NOT_JOINED))?;
@@ -344,8 +355,7 @@ pub mod tests {
         assert_eq!(fs::read_to_string(&file).unwrap(), "{damaged");
     }
 
-    /// Needs a new hub and three member invites:
-    /// MIESE_TEST_HUB=127.0.0.1:8080 MIESE_TEST_INVITES=a,b,c cargo test -- --ignored
+    /// Needs a new hub and invites; scripts/test-with-hub.sh provides them.
     #[test]
     #[ignore = "needs a running hub"]
     fn joins_a_real_hub() {

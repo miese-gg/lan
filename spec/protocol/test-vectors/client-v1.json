@@ -1,0 +1,854 @@
+{
+  "vector_version": 1,
+  "description": "A client release signed by a hub, version precedence, publishing at the hub's start, and accepting updates.",
+  "hub_secret_key_hex": "4444444444444444444444444444444444444444444444444444444444444444",
+  "hub_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+  "release": {
+    "manifest_json": "{\"artifacts\":[{\"arch\":\"x86_64\",\"filename\":\"miesegg-0.1.0-windows.zip\",\"files\":[{\"executable\":true,\"path\":\"miesegg.exe\",\"sha256\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"size\":2000}],\"format\":\"zip\",\"launch\":{\"args\":[],\"path\":\"miesegg.exe\",\"working_dir\":\".\"},\"os\":\"windows\",\"piece_sha256\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":1000},{\"arch\":\"x86_64\",\"filename\":\"miesegg-0.1.0-linux.tar.gz\",\"files\":[{\"executable\":true,\"path\":\"miesegg\",\"sha256\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"size\":2000}],\"format\":\"tar.gz\",\"launch\":{\"args\":[],\"path\":\"miesegg\",\"working_dir\":\".\"},\"os\":\"linux\",\"piece_sha256\":[\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"sha256\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"size\":1000},{\"arch\":\"aarch64\",\"filename\":\"miesegg-0.1.0-macos.tar.gz\",\"files\":[{\"executable\":true,\"path\":\"miese.gg LAN client.app/Contents/MacOS/miesegg\",\"sha256\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"size\":2000}],\"format\":\"tar.gz\",\"launch\":{\"args\":[],\"path\":\"miese.gg LAN client.app/Contents/MacOS/miesegg\",\"working_dir\":\".\"},\"os\":\"macos\",\"piece_sha256\":[\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"],\"sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"size\":1000},{\"arch\":\"x86_64\",\"filename\":\"miesegg-0.1.0-macos.tar.gz\",\"files\":[{\"executable\":true,\"path\":\"miese.gg LAN client.app/Contents/MacOS/miesegg\",\"sha256\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"size\":2000}],\"format\":\"tar.gz\",\"launch\":{\"args\":[],\"path\":\"miese.gg LAN client.app/Contents/MacOS/miesegg\",\"working_dir\":\".\"},\"os\":\"macos\",\"piece_sha256\":[\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"],\"sha256\":\"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"size\":1000}],\"changelog_md\":\"\",\"created_at\":\"2026-12-29T12:00:00Z\",\"game_id\":\"@miese-client\",\"manifest_version\":1,\"signer_pubkey\":\"2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991\",\"version\":\"0.1.0\",\"version_seq\":1}",
+    "manifest_sig": "feafff7c33aed72666333c8b879aeae10f436a9152ab3c2208e6ab48ee06864e5efd5d3983495ab4b62bdc2e8ccc79e8b286a66de4bcc05dabf8b362fa358ea2"
+  },
+  "ascending_versions": [
+    "0.0.1",
+    "0.1.0-alpha",
+    "0.1.0-alpha.1",
+    "0.1.0-alpha.beta",
+    "0.1.0-beta",
+    "0.1.0-beta.2",
+    "0.1.0-beta.11",
+    "0.1.0-dev.0",
+    "0.1.0-rc.1",
+    "0.1.0",
+    "0.1.1",
+    "0.2.0",
+    "0.10.0",
+    "1.0.0"
+  ],
+  "invalid_versions": [
+    "",
+    "1",
+    "1.0",
+    "v1.0.0",
+    "01.0.0",
+    "1.0.0-",
+    "1.0.0-01",
+    "1.0.0-a..b",
+    "1.0.0+build5",
+    "1.0.0 ",
+    "lan-2026.3"
+  ],
+  "publishing": [
+    {
+      "name": "hub-without-client",
+      "releases": [],
+      "starts": [
+        {
+          "built_in": null,
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": null,
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "first-start-publishes",
+      "releases": [],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.1.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": 1
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "restart-changes-nothing",
+      "releases": [],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.1.0",
+            "intact": true
+          },
+          "commit_ok": true
+        },
+        {
+          "built_in": {
+            "version": "0.1.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": 1
+        },
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "new-hub-brings-new-client",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.2.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": 2
+        }
+      ],
+      "final": {
+        "offered_version": "0.2.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "older-hub-changes-nothing",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        },
+        {
+          "version": "0.2.0",
+          "version_seq": 2,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.1.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.2.0",
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "skipped-older-version-is-not-published",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        },
+        {
+          "version": "0.3.0",
+          "version_seq": 2,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.2.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.3.0",
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "numbers-are-not-compared-as-text",
+      "releases": [
+        {
+          "version": "0.9.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.10.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": 2
+        }
+      ],
+      "final": {
+        "offered_version": "0.10.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "final-version-replaces-its-candidate",
+      "releases": [
+        {
+          "version": "0.2.0-rc.1",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.2.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": 2
+        }
+      ],
+      "final": {
+        "offered_version": "0.2.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "candidate-does-not-replace-final-version",
+      "releases": [
+        {
+          "version": "0.2.0",
+          "version_seq": 2,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.2.0-rc.1",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.2.0",
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "withdrawn-version-stays-withdrawn",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        },
+        {
+          "version": "0.2.0",
+          "version_seq": 2,
+          "signer": "hub",
+          "yanked": true
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.2.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "only-version-withdrawn",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": true
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.1.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": null,
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "fix-after-withdrawal",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        },
+        {
+          "version": "0.2.0",
+          "version_seq": 2,
+          "signer": "hub",
+          "yanked": true
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.2.1",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": 3
+        }
+      ],
+      "final": {
+        "offered_version": "0.2.1",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "releases-by-others-do-not-count",
+      "releases": [
+        {
+          "version": "9.0",
+          "version_seq": 1,
+          "signer": "other",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.1.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": 2
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "failed-commit-is-repeated-at-next-start",
+      "releases": [],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.1.0",
+            "intact": true
+          },
+          "commit_ok": false
+        },
+        {
+          "built_in": {
+            "version": "0.1.0",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        },
+        {
+          "published_seq": 1
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "damaged-client-is-not-published",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "0.2.0",
+            "intact": false
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "invalid-version-is-not-published",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "starts": [
+        {
+          "built_in": {
+            "version": "lan-2026.3",
+            "intact": true
+          },
+          "commit_ok": true
+        },
+        {
+          "built_in": {
+            "version": "0.2.0+build5",
+            "intact": true
+          },
+          "commit_ok": true
+        }
+      ],
+      "expected": [
+        {
+          "published_seq": null
+        },
+        {
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 0
+      }
+    }
+  ],
+  "updates": [
+    {
+      "name": "newer-version",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "update",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "same-version",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 1,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "none",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "older-version",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 3,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "none",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "signed-by-another-key",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "9ac20335eb38768d2052be1dbbc3c8f6178407458e51e6b4ad22f1d91758895b",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "hub_key_changed",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "false-hub-with-its-own-key",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "9ac20335eb38768d2052be1dbbc3c8f6178407458e51e6b4ad22f1d91758895b",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "9ac20335eb38768d2052be1dbbc3c8f6178407458e51e6b4ad22f1d91758895b",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "hub_key_changed",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "changed-meta-key-alone-changes-nothing",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "9ac20335eb38768d2052be1dbbc3c8f6178407458e51e6b4ad22f1d91758895b",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "update",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "older-version-with-another-key-is-ignored",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 3,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "9ac20335eb38768d2052be1dbbc3c8f6178407458e51e6b4ad22f1d91758895b",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "none",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "account-without-key-remembers-it",
+      "client": {
+        "remembered_pubkey": null,
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "update",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "account-without-key-still-checks-the-signer",
+      "client": {
+        "remembered_pubkey": null,
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "9ac20335eb38768d2052be1dbbc3c8f6178407458e51e6b4ad22f1d91758895b",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "hub_key_changed",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "key-is-remembered-without-an-update",
+      "client": {
+        "remembered_pubkey": null,
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 1,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "none",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "broken-signature",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": false,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "invalid_release",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "another-game",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "quake-iii",
+        "version_seq": 2,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": true,
+        "systems": [
+          "windows",
+          "linux",
+          "macos"
+        ]
+      },
+      "expected": {
+        "result": "invalid_release",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "not-for-this-system",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": {
+        "game_id": "@miese-client",
+        "version_seq": 2,
+        "signer_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "signature_valid": true,
+        "systems": [
+          "windows"
+        ]
+      },
+      "expected": {
+        "result": "none",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    },
+    {
+      "name": "nothing-published",
+      "client": {
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "meta_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
+        "installed_seq": 1,
+        "system": "linux"
+      },
+      "release": null,
+      "expected": {
+        "result": "none",
+        "remembered_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
+      }
+    }
+  ]
+}

@@ -31,7 +31,7 @@
         "yanked": true
       },
       "@miese-client": {
-        "owner_user_id": "user_flo_1234",
+        "owner_user_id": null,
         "current_seq": 0,
         "yanked": false
       }
@@ -482,7 +482,7 @@
       }
     },
     {
-      "name": "valid-client-by-admin",
+      "name": "invalid-client-by-admin",
       "mode": "sequence",
       "operations": [
         {
@@ -501,29 +501,22 @@
       ],
       "expected": [
         {
-          "status": 201,
-          "reason": "ok",
-          "release_id": "release-1",
-          "version_seq": 1,
-          "release_count": 1
+          "status": 403,
+          "reason": "ownership_rejected"
         }
       ],
       "final": {
-        "release_count": 1,
+        "release_count": 0,
         "game_sequences": {
           "quake-iii": 0,
           "other-game": 0,
           "yanked-game": 4,
-          "@miese-client": 1
+          "@miese-client": 0
         },
-        "release_ids": [
-          "release-1"
-        ],
-        "versions": [
-          "lan-2026.3"
-        ],
-        "artifact_links": 1,
-        "notifications": 1,
+        "release_ids": [],
+        "versions": [],
+        "artifact_links": 0,
+        "notifications": 0,
         "artifact_count": 2
       }
     },

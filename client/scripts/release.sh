@@ -1,8 +1,9 @@
 #!/bin/bash
-# Builds the folders that an admin publishes on the hub as "miese.gg LAN client".
-#   scripts/release.sh windows   needs MinGW and the Rust target x86_64-pc-windows-gnu
+# Builds the client for one system and packs it into release/hub/, the folder that a hub distributes.
+#   scripts/release.sh windows   needs MinGW, Python, and the Rust target x86_64-pc-windows-gnu
 #   scripts/release.sh linux     needs Docker; builds on an old Ubuntu, so that it runs on most systems
 #   scripts/release.sh macos     needs a Mac; builds one client for Apple and Intel processors
+# A hub publishes only versions higher than before: VERSION=0.1.0-dev.1 scripts/release.sh linux
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")/.."
 
@@ -46,10 +47,17 @@ esac
 node scripts/licenses.mjs $targets >"$folder/THIRD-PARTY-LICENSES.txt"
 cp ../LICENSE "$folder/LICENSE.txt"
 echo
-ls -lh "$folder"
-if [ "$system" = macos ]; then
-  COPYFILE_DISABLE=1 tar -czf release/macos.tar.gz -C release macos
-  echo "Copy release/macos.tar.gz to the computer you publish from, and unpack it there."
-else
-  echo "Choose the folder $PWD/$folder on the Publish page."
-fi
+version=${VERSION:-$(node -p 'require("./package.json").version')}
+hub=release/hub
+# Archives of different versions must never be mixed.
+[ "$(cat $hub/VERSION 2>/dev/null)" = "$version" ] || rm -rf $hub
+mkdir -p $hub
+case $system in
+windows) (cd "$folder" && rm -f ../hub/windows.zip && python3 -m zipfile -c ../hub/windows.zip *) ;;
+# The archives must not contain the names of the user who built them.
+linux) tar -czf $hub/linux.tar.gz -C "$folder" --owner=0 --group=0 --numeric-owner . ;;
+macos) COPYFILE_DISABLE=1 tar -czf $hub/macos.tar.gz -C "$folder" --uid 0 --gid 0 --uname "" --gname "" . ;;
+esac
+echo "$version" >$hub/VERSION
+ls -lh $hub
+echo "The hub of this repository offers version $version after its next start: make run-hub"

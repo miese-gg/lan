@@ -42,6 +42,7 @@ MIESE_PUBLIC_URL=http://localhost:8080 go run . create-admin <nickname>
 | `MIESE_MUMBLE_URL` | public host, port 64738 | Host and port of the voice server |
 | `MIESE_LISTEN` | `:8080` | Local address and port |
 | `MIESE_DATA_DIR` | `data/hub` | Folder for the database and game files |
+| `MIESE_CLIENT_DIR` | none | Folder with the client that the hub signs and offers: a file `VERSION`, and `windows.zip`, `linux.tar.gz`, `macos.tar.gz`, or some of them |
 
 Signed requests contain the public address. If it differs from what clients use, they cannot sign in.
 
@@ -53,7 +54,8 @@ Signed requests contain the public address. If it differs from what clients use,
 | `internal/config/` | Settings |
 | `internal/store/` | Database with its numbered migrations, and stored files |
 | `internal/nip98/`, `internal/nip49/` | Checks of signed requests and of key backups |
-| `internal/manifest/` | Checks of signed release manifests |
+| `internal/manifest/` | Checks of signed release manifests, and signing the client |
+| `internal/builtin/`, `internal/semver/` | Reading the client that a hub contains, and comparing its version |
 | `internal/nickname/`, `internal/strictjson/` | Nickname rules and strict JSON reading |
 | `internal/api/` | HTTP API, and the start page and kiosk screen in `pages/` |
 | `Dockerfile`, `compose.yaml`, [`deploy/`](deploy/README.md) | Running the hub on the LAN laptop |

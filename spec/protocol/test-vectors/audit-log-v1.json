@@ -296,6 +296,19 @@
       "details": {
         "game_id": "quake-iii"
       }
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "release_publish",
+      "actor_type": "host",
+      "actor_user_id": null,
+      "via": null,
+      "details": {
+        "game_id": "@miese-client",
+        "release_id": "release_test_0001",
+        "version": "0.1.0"
+      }
     }
   ],
   "invalid_entries": [
@@ -391,7 +404,7 @@
       }
     },
     {
-      "name": "host-cannot-publish",
+      "name": "host-cannot-publish-games",
       "entry": {
         "seq": 1,
         "at": "2026-12-27T12:00:00Z",
@@ -401,6 +414,22 @@
         "via": null,
         "details": {
           "game_id": "quake-iii",
+          "release_id": "release_test_0001",
+          "version": "1"
+        }
+      }
+    },
+    {
+      "name": "user-cannot-publish-client",
+      "entry": {
+        "seq": 1,
+        "at": "2026-12-27T12:00:00Z",
+        "action": "release_publish",
+        "actor_type": "user",
+        "actor_user_id": "user_anni_1234",
+        "via": "desktop",
+        "details": {
+          "game_id": "@miese-client",
           "release_id": "release_test_0001",
           "version": "1"
         }
@@ -522,6 +551,7 @@
       "expected": {
         "status": 200,
         "seqs": [
+          29,
           28,
           27,
           26,
@@ -561,11 +591,11 @@
       "expected": {
         "status": 200,
         "seqs": [
+          29,
           28,
-          27,
-          26
+          27
         ],
-        "next_before": 26
+        "next_before": 27
       }
     },
     {
@@ -651,6 +681,23 @@
         "seqs": [
           3,
           1
+        ],
+        "next_before": null
+      }
+    },
+    {
+      "name": "filter-author-and-hub",
+      "operation": {
+        "user_id": "user_anni_1234",
+        "query": {
+          "action": "release_publish"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "seqs": [
+          29,
+          7
         ],
         "next_before": null
       }

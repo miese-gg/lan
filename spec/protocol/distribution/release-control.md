@@ -7,8 +7,8 @@ players should use. It supplements these operations in [`openapi/hub-v1.yaml`](.
 - `POST` and `DELETE /api/v1/games/{game_id}/yank`
 - `PUT /api/v1/admin/games/{game_id}/version`
 
-All of them return the resulting game. Update channels of the client itself (`@miese-client`) are a
-separate contract; its game cannot be withdrawn or given a version rule here.
+All of them return the resulting game. Releases of the client itself (`@miese-client`)
+can be withdrawn by admins; its game cannot be withdrawn or given a version rule. See [client.md](./client.md).
 
 ## Who may do what
 

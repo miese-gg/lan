@@ -54,8 +54,8 @@ asks for your password at every start. `account.json` holds the rest, including 
 Games are in the folder `games/` next to `state/`. Set `MIESE_DIR` to another folder to try things out with a
 second account and separate games.
 
-`cargo test` in `src-tauri/` runs the tests of this part. [`src/account.rs`](src-tauri/src/account.rs) describes how to also run the one that
-joins a real hub.
+`make test-with-hub` also runs the tests that need a hub. It starts one in a temporary folder and needs Go and the
+`sqlite3` command.
 
 ## Building a version for everyone
 
@@ -70,12 +70,14 @@ scripts/release.sh macos
   older ones.
 - The third one only works on a Mac. See below.
 
-Then open **Publish** in the client as an admin, choose "miese.gg LAN client", and choose the folders in `release/` for
-all systems at once: people get only what the newest version contains. The hub then offers them on its start page.
+The archives land in `release/hub/`. `make run-hub` starts a hub that signs them with its own key and offers them on
+its start page. It publishes a version only if it is higher than all before, so give every further build a new one:
+`VERSION=0.1.0-dev.1 make release-linux`. Without `VERSION`, the one in `package.json` is used. Build all systems with
+the same version: people get only what the newest version contains.
 
 Clients that are already installed look for a new version at the start and every five minutes. They download it in the
 background and then show "Update ready" with a button to restart. If the new version doesn't open its window within a
-minute, the old one comes back. The client needs write access to its own folder, and its files must keep their names.
+minute, the old one comes back. They accept only versions signed by the hub they have joined. The client needs write access to its own folder, and its files must keep their names.
 Builds for development don't update themselves unless `MIESE_SELF_UPDATE` is set.
 
 ### On the Mac
@@ -96,8 +98,7 @@ npm ci
 scripts/release.sh macos
 ```
 
-Copy `release/macos.tar.gz` to the computer you publish from, and unpack it there in the folder `client/release/`:
-`tar xf macos.tar.gz`.
+Copy `release/hub/macos.tar.gz` to the computer with the other archives, into its folder `client/release/hub/`.
 
 The client is not signed by a registered developer, only "ad hoc" as Apple's processors require. It therefore must not
 be downloaded with a browser; the start page shows a line for the Terminal instead.

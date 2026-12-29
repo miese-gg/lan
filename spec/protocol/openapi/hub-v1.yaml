@@ -18,7 +18,8 @@ paths:
       description: >-
         Public endpoint used before authentication. Clients use canonical_public_url
         as the exact origin in subsequent NIP-98 URL tags and server_time to diagnose
-        request-signing clock skew.
+        request-signing clock skew. They remember hub_pubkey when they join and accept
+        updates of the client only from that key. See distribution/client.md.
       security: []
       responses:
         "200":
@@ -34,6 +35,7 @@ paths:
                 canonical_public_url: http://lanbox.local:8080
                 server_time: "2026-12-22T18:00:00Z"
                 mumble_url: lanbox.local:64738
+                hub_pubkey: 2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991
         "503":
           $ref: "#/components/responses/HubUnavailable"
   /api/v1/auth/register:
@@ -2611,6 +2613,7 @@ components:
         - canonical_public_url
         - server_time
         - mumble_url
+        - hub_pubkey
       properties:
         hub_version:
           type: string
@@ -2640,6 +2643,8 @@ components:
           pattern: '^[^\s/]+:[0-9]{1,5}$'
           description: Mumble host and port without a URL scheme
           example: lanbox.local:64738
+        hub_pubkey:
+          $ref: "#/components/schemas/Pubkey"
     Pubkey:
       type: string
       pattern: '^[0-9a-f]{64}$'
@@ -3532,6 +3537,18 @@ components:
         - yanked_releases
         - next_version_seq
         - latest_release
+      if:
+        properties:
+          game_id:
+            const: '@miese-client'
+      then:
+        properties:
+          owner:
+            type: 'null'
+      else:
+        properties:
+          owner:
+            type: object
       properties:
         game_id:
           $ref: "#/components/schemas/GameId"
@@ -3542,7 +3559,10 @@ components:
         tags:
           $ref: "#/components/schemas/GameTags"
         owner:
-          $ref: "#/components/schemas/GameOwner"
+          oneOf:
+            - $ref: "#/components/schemas/GameOwner"
+            - type: 'null'
+          description: Null only for @miese-client, which the hub itself publishes
         created_at:
           $ref: "#/components/schemas/UtcTimestamp"
         yanked_at:

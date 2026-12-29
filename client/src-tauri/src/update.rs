@@ -1,5 +1,5 @@
-//! Updating the client itself. It is published like a game (see "The client itself" in the spec's
-//! distribution/game-catalogue.md) and replaces its own files.
+//! Updating the client itself, following the spec's distribution/client.md. The hub offers it like a
+//! game, and it replaces its own files.
 //!
 //! A new version is unpacked next to the running one. Switching moves the old files aside, starts
 //! the new client, and waits until its window works. If it doesn't, the old files come back.
@@ -12,12 +12,14 @@ use std::time::{Duration, Instant};
 use std::{env, fs, io, thread};
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::account::{Connection, blocking};
-use crate::games::{PLATFORM, download, fail, join, read_json, storage, unpack, verify_release, write_json};
+use crate::games::{PLATFORM, Platform, download, fail, join, read_json, storage, unpack, verify_release, write_json};
 use crate::hub::Failure;
 use crate::keys::hex;
+use crate::manifest::{Artifact, Manifest};
 
 const GAME: &str = "@miese-client";
 /// Holds the unpacked new version and the replaced old one, next to the program, because files
@@ -31,6 +33,7 @@ const PATIENCE: Duration = Duration::from_secs(60);
 const NOT_WRITABLE: &str = "update_not_writable";
 const RENAMED: &str = "update_renamed";
 const FAILED: &str = "update_failed";
+const WRONG_KEY: &str = "update_wrong_key";
 
 type Result<T> = std::result::Result<T, Failure>;
 
@@ -82,16 +85,14 @@ impl Client {
         Self { program: program.to_owned(), state }
     }
 
-    /// Looks for a newer version and unpacks it. `ready` is what an earlier call has found.
-    pub async fn prepare(&self, hub: &Connection, ready: Option<Ready>) -> Result<Option<Ready>> {
+    /// Looks for a newer version and unpacks it. `hub_pubkey` is the remembered key of the hub, and
+    /// `ready` is what an earlier call has found.
+    pub async fn prepare(&self, hub: &Connection, hub_pubkey: &str, ready: Option<Ready>) -> Result<Option<Ready>> {
         let game = match hub.get(&format!("/api/v1/games/{GAME}")).await {
             Err(failure) if failure.code == "game_not_found" => return Ok(None),
             game => game?,
         };
-        let offered = if game["selected_release"].is_null() { &game["latest_release"] } else { &game["selected_release"] };
-        let (Some(release_id), Some(version_seq)) = (offered["release_id"].as_str(), offered["version_seq"].as_u64()) else {
-            return Ok(None);
-        };
+        let Some((release_id, version_seq)) = offered(&game) else { return Ok(None) };
         if ready.as_ref().is_some_and(|ready| ready.release_id == release_id) {
             return Ok(ready);
         }
@@ -102,12 +103,8 @@ impl Client {
         }
 
         let release = hub.get(&format!("/api/v1/releases/{release_id}")).await?;
-        // Any admin may publish the client, and only the hub knows who that is. The signature
-        // still proves that the files are the published ones.
-        let manifest = verify_release(GAME, &game, &release)?;
-        let Some(artifact) = manifest.artifacts.iter().find(|artifact| artifact.os == PLATFORM.os && artifact.arch == PLATFORM.arch) else {
-            return Ok(None);
-        };
+        let Some((manifest, artifact)) = accept(&game, &release, hub_pubkey, &PLATFORM)? else { return Ok(None) };
+        let artifact = &artifact;
         let program = artifact.files.iter().find(|file| file.path == artifact.launch.path).expect("the manifest is valid");
         if program.sha256 == current {
             self.remember(&Known { sha256: current, version_seq, broken: known.broken })?;
@@ -176,6 +173,23 @@ impl Client {
     fn remember(&self, known: &Known) -> Result<()> {
         write_json(&self.state.join("client.json"), known)
     }
+}
+
+/// Returns the ID and number of the release that the hub offers.
+fn offered(game: &Value) -> Option<(&str, u64)> {
+    let release = if game["selected_release"].is_null() { &game["latest_release"] } else { &game["selected_release"] };
+    Some((release["release_id"].as_str()?, release["version_seq"].as_u64()?))
+}
+
+/// Accepts only a release that the remembered hub has signed. Returns nothing if it doesn't contain
+/// the client for this system.
+fn accept(game: &Value, release: &Value, hub_pubkey: &str, platform: &Platform) -> Result<Option<(Manifest, Artifact)>> {
+    let manifest = verify_release(GAME, game, release)?;
+    if manifest.signer_pubkey != hub_pubkey {
+        return fail(WRONG_KEY);
+    }
+    let artifact = manifest.artifacts.iter().find(|artifact| artifact.os == platform.os && artifact.arch == platform.arch).cloned();
+    Ok(artifact.map(|artifact| (manifest, artifact)))
 }
 
 /// Called when the window works. Lets the old client quit, and later removes what is left of it.

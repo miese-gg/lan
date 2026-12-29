@@ -20,6 +20,8 @@ type Config struct {
 	Listen string
 	// DataDir holds the database and game files.
 	DataDir string
+	// ClientDir holds the client that the hub distributes. Empty or missing means none.
+	ClientDir string
 }
 
 // Load reads the settings through getenv and reports the first invalid one.
@@ -39,6 +41,7 @@ func Load(getenv func(string) string) (Config, error) {
 		MumbleURL: withDefault("MIESE_MUMBLE_URL", net.JoinHostPort(origin.Hostname(), "64738")),
 		Listen:    withDefault("MIESE_LISTEN", ":8080"),
 		DataDir:   withDefault("MIESE_DATA_DIR", "data/hub"),
+		ClientDir: getenv("MIESE_CLIENT_DIR"),
 	}
 	host, port, err := net.SplitHostPort(cfg.MumbleURL)
 	if err != nil || host == "" || !validPort(port) || strings.ContainsAny(host, "/ \t") {

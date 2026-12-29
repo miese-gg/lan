@@ -15,7 +15,7 @@ type Actor struct {
 }
 
 var (
-	// Host is someone using the hub's command line.
+	// Host is the hub itself, or someone using its command line.
 	Host = Actor{kind: "host"}
 	// codeHolder is someone redeeming a one-time code.
 	codeHolder = Actor{kind: "code"}

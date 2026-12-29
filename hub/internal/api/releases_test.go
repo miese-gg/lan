@@ -63,7 +63,7 @@ func TestSharedPublicationVectors(t *testing.T) {
 				Role   string
 			}
 			Games map[string]struct {
-				Owner  string `json:"owner_user_id"`
+				Owner  *string `json:"owner_user_id"`
 				Yanked bool
 			}
 			Artifacts map[string]struct {
@@ -119,6 +119,7 @@ func TestSharedPublicationVectors(t *testing.T) {
 				hub.exec("INSERT INTO users VALUES (?, ?, ?, ?, 'x', 1, NULL)", key.UserID, key.UserID, key.UserID, key.Role)
 				hub.exec("INSERT INTO user_keys VALUES (?, ?, 1, NULL, 'registration', NULL, NULL)", pubkey, key.UserID)
 			}
+			hub.exec("DELETE FROM games") // The cases bring their own entry for the client.
 			for id, g := range file.Fixtures.Games {
 				var at, reason any
 				if g.Yanked {

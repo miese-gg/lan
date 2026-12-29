@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Read public hub and protocol discovery metadata
-         * @description Public endpoint used before authentication. Clients use canonical_public_url as the exact origin in subsequent NIP-98 URL tags and server_time to diagnose request-signing clock skew.
+         * @description Public endpoint used before authentication. Clients use canonical_public_url as the exact origin in subsequent NIP-98 URL tags and server_time to diagnose request-signing clock skew. They remember hub_pubkey when they join and accept updates of the client only from that key. See distribution/client.md.
          */
         get: operations["getHubMeta"];
         put?: never;
@@ -691,6 +691,7 @@ export interface components {
              * @example lanbox.local:64738
              */
             mumble_url: string;
+            hub_pubkey: components["schemas"]["Pubkey"];
         };
         /** @description 32-byte x-only secp256k1 public key as lowercase hex */
         Pubkey: string;
@@ -1000,7 +1001,8 @@ export interface components {
             title: components["schemas"]["GameTitle"];
             description_md: components["schemas"]["GameDescription"];
             tags: components["schemas"]["GameTags"];
-            owner: components["schemas"]["GameOwner"];
+            /** @description Null only for @miese-client, which the hub itself publishes */
+            owner: components["schemas"]["GameOwner"] | null;
             created_at: components["schemas"]["UtcTimestamp"];
             yanked_at: components["schemas"]["UtcTimestamp"] | null;
             /** @description Present exactly when yanked_at is set */
@@ -1852,7 +1854,8 @@ export interface operations {
                      *       ],
                      *       "canonical_public_url": "http://lanbox.local:8080",
                      *       "server_time": "2026-12-22T18:00:00Z",
-                     *       "mumble_url": "lanbox.local:64738"
+                     *       "mumble_url": "lanbox.local:64738",
+                     *       "hub_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991"
                      *     }
                      */
                     "application/json": components["schemas"]["HubMeta"];

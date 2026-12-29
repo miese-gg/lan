@@ -157,6 +157,13 @@ func serve(ctx context.Context, cfg config.Config, listener net.Listener, log *s
 	}
 	defer db.Close()
 
+	// Without its client, the hub is still useful, so a problem with it stops nothing.
+	if client, err := db.PublishBuiltIn(ctx, cfg.ClientDir, api.NewID("release"), time.Now()); err != nil {
+		log.Error("the built-in client was not published", "folder", cfg.ClientDir, "error", err)
+	} else if client != "" {
+		log.Info("published the built-in client", "version", client)
+	}
+
 	server := &http.Server{
 		Handler:           api.New(cfg, db, version, log),
 		ReadHeaderTimeout: 10 * time.Second,
