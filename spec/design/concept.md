@@ -53,7 +53,7 @@ backup behaviour.
 | Knowledge base | Wiki-write, login-only | Revisions make vandalism reversible |
 | Secrets in KB | **Hash only** (argon2id) | Plaintext secret-field values are never stored, indexed, exported, or logged |
 | Registration | Invite codes only; registration can also be disabled | Works on LAN and VPS |
-| Admin surface | Web admin panel served by the hub, separate kiosk screen for the laptop | Same container, no extra desktop admin app |
+| Admin surface | Admin page in the desktop client, separate kiosk screen for the laptop; a web panel may follow | The client already proves who the admin is, so no second login is needed |
 | Specification source of truth | Dedicated **`spec` repository** | Go and Rust implementations verify identical contracts and test vectors |
 
 ### Repositories
@@ -646,9 +646,9 @@ inputs, save.
 | Export | Zip of `collection/note.md` with YAML frontmatter; secret values/hashes omitted |
 | Visibility | Login only; no anonymous KB route or landing-page content |
 
-## 11. Landing page & admin panel
+## 11. Landing page & administration
 
-Served by the hub as server-rendered HTML + htmx; no Node toolchain in the hub image.
+The web pages are served by the hub as server-rendered HTML + htmx; no Node toolchain in the hub image.
 
 | Route | Purpose |
 |---|---|
@@ -658,8 +658,8 @@ Served by the hub as server-rendered HTML + htmx; no Node toolchain in the hub i
 | `/login` | Exchange a one-time browser code for a member session |
 | `/kb`, `/kb/<collection>` | Login-only knowledge base |
 | `/chat` | Login-only browser chat |
-| `/admin/login` | Exchange an admin browser code for an admin session |
-| `/admin` | Admin panel, admin role only |
+| `/admin/login` | Later: exchange an admin browser code for an admin session |
+| `/admin` | Later: web panel, admin role only |
 | `/kiosk` | Screen for everyone in the room, opened with a secret link |
 
 ### Kiosk screen
@@ -671,9 +671,22 @@ runs all weekend, and nothing can be changed there.
 - The current member invite code; the next one appears when it is used
 - Newest games, numbers of members and games, free disk space, and whether the hub is running
 
-### Admin panel
+### Admin page in the client
 
-At `/admin`, with a login that ends after eight hours.
+Admins manage the hub on a page of their desktop client, which members do not see. Every request is
+signed with the admin's key, and the hub checks the role each time.
+
+- Overview: members, games, free disk space, and the version of the hub
+- Invites: create, copy, and revoke them, also for new admins
+- Games: withdraw a game or a single version with a reason, undo that, and choose the version for
+  everyone. Single versions of the client itself can be withdrawn too.
+- Users: nickname, role, and when they joined and were last seen; later also recovery codes
+- Audit log
+
+### Web panel (later)
+
+At `/admin`, with a login that ends after eight hours. It uses the same hub functions and is only
+needed to manage the hub without the desktop client, for example from a phone.
 
 - Online users, presence, voice-channel membership
 - Downloads currently served by the hub (not transfers between players)
@@ -940,7 +953,7 @@ HTTP deployment becomes safe merely by changing one environment variable.
    reactions, moderation, FTS5, and browser-code phone login.
 7. **Knowledge base** — collections, fields, templates, revisions, PHC secret hashes, FTS5,
    offline read-only cache, and export.
-8. **Landing + admin panel** — kiosk view, announcements, invites/recovery, release/yank,
+8. **Landing + administration** — kiosk view, admin page in the client, announcements, invites/recovery, release/yank,
    client releases, status, and the audit log.
 9. **Client self-update** — `@miese-client` on the hub, swap and restart, going back after a broken
    update, and zip/tar.gz for the first install.
