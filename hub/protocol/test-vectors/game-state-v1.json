@@ -1,0 +1,1551 @@
+{
+  "vector_version": 1,
+  "description": "Game creation, ownership, permanent IDs, and catalogue reads with exact final owners and audit counts.",
+  "fixtures": {
+    "keys": {
+      "1111111111111111111111111111111111111111111111111111111111111111": {
+        "user_id": "user_flo_1234",
+        "status": "active"
+      },
+      "1212121212121212121212121212121212121212121212121212121212121212": {
+        "user_id": "user_flo_1234",
+        "status": "revoked"
+      },
+      "2222222222222222222222222222222222222222222222222222222222222222": {
+        "user_id": "user_anni_1234",
+        "status": "active"
+      }
+    },
+    "games": {
+      "@miese-client": {
+        "title": "miese.gg client",
+        "description_md": "",
+        "tags": [],
+        "owner_user_id": "user_anni_1234",
+        "yanked": false,
+        "releases": [
+          {
+            "version_seq": 1,
+            "yanked": false
+          }
+        ]
+      },
+      "quake-iii": {
+        "title": "Quake III",
+        "description_md": "Clan maps.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "owner_user_id": "user_flo_1234",
+        "yanked": false,
+        "releases": [
+          {
+            "version_seq": 1,
+            "yanked": false
+          },
+          {
+            "version_seq": 2,
+            "yanked": false
+          },
+          {
+            "version_seq": 3,
+            "yanked": true
+          }
+        ]
+      },
+      "uber-racer": {
+        "title": "\u00dcber Racer 100%",
+        "description_md": "",
+        "tags": [
+          "racing"
+        ],
+        "owner_user_id": "user_anni_1234",
+        "yanked": false,
+        "releases": []
+      },
+      "yanked-game": {
+        "title": "Yanked",
+        "description_md": "",
+        "tags": [],
+        "owner_user_id": "user_flo_1234",
+        "yanked": true,
+        "releases": [
+          {
+            "version_seq": 1,
+            "yanked": false
+          }
+        ]
+      }
+    },
+    "audit_events": 0
+  },
+  "cases": [
+    {
+      "name": "valid-create-sorts-tags",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "valid-create-then-visible",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "get",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "game_id": "new-game"
+        },
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {}
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "new-game",
+            "quake-iii",
+            "uber-racer"
+          ],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "valid-idempotent-retry",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "valid-retry-ignores-tag-order",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "valid-retry-after-releases",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "quake-iii",
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena",
+              "shooter"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game": {
+            "game_id": "quake-iii",
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 4,
+            "latest_version_seq": 2
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-duplicate-title",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "Quake III",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "Quake III",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "invalid-id-owned-by-other-user",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "commit_ok": true,
+          "request": {
+            "game_id": "quake-iii",
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena",
+              "shooter"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 409,
+          "reason": "game_id_conflict"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "invalid-retry-different-title",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "Other",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 409,
+          "reason": "game_id_conflict"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "invalid-retry-different-description",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Other",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 409,
+          "reason": "game_id_conflict"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "invalid-retry-different-tags",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 409,
+          "reason": "game_id_conflict"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "invalid-yanked-id-stays-claimed",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "yanked-game",
+            "title": "Yanked",
+            "description_md": "",
+            "tags": []
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "commit_ok": true,
+          "request": {
+            "game_id": "yanked-game",
+            "title": "Yanked",
+            "description_md": "",
+            "tags": []
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 409,
+          "reason": "game_id_conflict"
+        },
+        {
+          "status": 409,
+          "reason": "game_id_conflict"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "invalid-create-revoked-key",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1212121212121212121212121212121212121212121212121212121212121212",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "auth_rejected"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "invalid-create-unknown-key",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "3333333333333333333333333333333333333333333333333333333333333333",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "auth_rejected"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "stateful-commit-failure-then-retry",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": false,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "get",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "game_id": "new-game"
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 503,
+          "reason": "commit_failed"
+        },
+        {
+          "status": 404,
+          "reason": "game_not_found"
+        },
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "concurrent-same-id-different-users",
+      "mode": "race",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_anni_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 409,
+          "reason": "game_id_conflict"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_anni_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "concurrent-identical-create",
+      "mode": "race",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "valid-get-skips-yanked-release",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "get",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "game_id": "quake-iii"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game": {
+            "game_id": "quake-iii",
+            "title": "Quake III",
+            "description_md": "Clan maps.",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 4,
+            "latest_version_seq": 2
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-get-yanked-game",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "get",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "game_id": "yanked-game"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game": {
+            "game_id": "yanked-game",
+            "title": "Yanked",
+            "description_md": "",
+            "tags": [],
+            "owner_user_id": "user_flo_1234",
+            "yanked": true,
+            "next_version_seq": 2,
+            "latest_version_seq": 1
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-get-reserved-client",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "get",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "game_id": "@miese-client"
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game": {
+            "game_id": "@miese-client",
+            "title": "miese.gg client",
+            "description_md": "",
+            "tags": [],
+            "owner_user_id": "user_anni_1234",
+            "yanked": false,
+            "next_version_seq": 2,
+            "latest_version_seq": 1
+          }
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "invalid-get-missing",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "get",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "game_id": "missing-game"
+        }
+      ],
+      "expected": [
+        {
+          "status": 404,
+          "reason": "game_not_found"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "invalid-reads-revoked-key",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "get",
+          "auth_pubkey": "1212121212121212121212121212121212121212121212121212121212121212",
+          "game_id": "quake-iii"
+        },
+        {
+          "action": "list",
+          "auth_pubkey": "1212121212121212121212121212121212121212121212121212121212121212",
+          "query": {}
+        }
+      ],
+      "expected": [
+        {
+          "status": 401,
+          "reason": "auth_rejected"
+        },
+        {
+          "status": 401,
+          "reason": "auth_rejected"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-list-hides-yanked-and-reserved",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {}
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "quake-iii",
+            "uber-racer"
+          ],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-list-pagination",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "limit": 1
+          }
+        },
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "limit": 1,
+            "after": "quake-iii"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "quake-iii"
+          ],
+          "next_after": "quake-iii"
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "uber-racer"
+          ],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-list-after-unknown-id",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "after": "r"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "uber-racer"
+          ],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-list-tag-is-exact",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "tag": "racing"
+          }
+        },
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "tag": "race"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "uber-racer"
+          ],
+          "next_after": null
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-list-query-title-unicode",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "q": "\u00dcBER"
+          }
+        },
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "q": "u\u0308ber"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "uber-racer"
+          ],
+          "next_after": null
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "uber-racer"
+          ],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-list-query-game-id",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "q": "uber-r"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "uber-racer"
+          ],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-list-query-is-literal",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "q": "%"
+          }
+        },
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "q": "_"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "uber-racer"
+          ],
+          "next_after": null
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "valid-list-filters-combine",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "q": "quake",
+            "tag": "arena"
+          }
+        },
+        {
+          "action": "list",
+          "auth_pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+          "query": {
+            "q": "quake",
+            "tag": "racing"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [
+            "quake-iii"
+          ],
+          "next_after": null
+        },
+        {
+          "status": 200,
+          "reason": "ok",
+          "game_ids": [],
+          "next_after": null
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": "user_anni_1234",
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234"
+        },
+        "audit_events": 0
+      }
+    }
+  ]
+}

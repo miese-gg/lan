@@ -1,0 +1,926 @@
+{
+  "vector_version": 1,
+  "profile": "miese.gg/strict-nip98/v1",
+  "secret_key_warning": "All secret keys are synthetic test material only.",
+  "secret_key_hex": "3333333333333333333333333333333333333333333333333333333333333333",
+  "public_key_hex": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+  "cases": [
+    {
+      "name": "valid-get",
+      "valid": true,
+      "expected_error": null,
+      "authorization": "Nostr eyJpZCI6IjQxMjA3ZDIyMzk3NTk0ZmZkZDY0MWY0NTRjMjMyYTJjNDNlZjg2NmFmZTg4NDQ1ZjhmNDAwOTk4NjEwN2Y5MmIiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI1MmVmMjM1Y2QwZDRkNjNiMTY1ZmQ3ZTY3NTNkYTA4NDhiMzRkMTcwZWZkNjY0NThkMjMwZDEzNDhjZGFiZDM5ZDE2Mzc1ZGMxNjYxMDM1ZTcyZWQ2YmExNmUwNDEwNGYxNWViZGZlODFlMTY1YTE1YTIzZmM1ZDVkZjg5ZjI5YSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+      "event": {
+        "id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "52ef235cd0d4d63b165fd7e6753da0848b34d170efd66458d230d1348cdabd39d16375dc1661035e72ed6ba16e04104f15ebdfe81e165a15a23fc5d5df89f29a"
+      }
+    },
+    {
+      "name": "valid-post-body",
+      "valid": true,
+      "expected_error": null,
+      "authorization": "Nostr eyJpZCI6ImIxOGVjYTk2ODYyYmEwNjUzNDY5OTg3Y2RhZDQ1NDljNmY1ZTYwNDI3ODhjZDk1ZTdjNTc5NWFiYzc0ZDliNGYiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJQT1NUIl0sWyJwYXlsb2FkIiwiMGZlZThlN2U4Mzk0MjUzMmMzMWZlMGE3N2JlY2M4ZWU5ODU0Zjc1ZDViMGMxNTgwNDQ2M2U2YjZmNDU1YTM1NCJdXSwiY29udGVudCI6IiIsInNpZyI6ImViOWE2YjUyMDFlNTFjMzVhYTIzZGUyMTA1NDBjMmY5YTljZjcwYTRiOWQ0NzUzY2I1YmExYWFiYzQxMGRmNGEwZWRjYmZhZTc3YzJmNzIwNGZlYmU5NDExMzdlYjgyZDQyMDRlYTM3NGE2MTNlZTU4OTM5YTIzMjlmZGM4MjAyIn0=",
+      "server_time": 1800000000,
+      "request": {
+        "method": "POST",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": "7b22736c7567223a227175616b652d696969222c227469746c65223a225175616b6520494949227d"
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "b18eca96862ba0653469987cdad4549c6f5e6042788cd95e7c5795abc74d9b4f",
+      "event": {
+        "id": "b18eca96862ba0653469987cdad4549c6f5e6042788cd95e7c5795abc74d9b4f",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "POST"
+          ],
+          [
+            "payload",
+            "0fee8e7e83942532c31fe0a77becc8ee9854f75d5b0c15804463e6b6f455a354"
+          ]
+        ],
+        "content": "",
+        "sig": "eb9a6b5201e51c35aa23de210540c2f9a9cf70a4b9d4753cb5ba1aabc410df4a0edcbfae77c2f7204febe941137eb82d4204ea374a613ee58939a2329fdc8202"
+      }
+    },
+    {
+      "name": "valid-registration-new-key",
+      "valid": true,
+      "expected_error": null,
+      "authorization": "Nostr eyJpZCI6ImE4NjlkN2UxMWY5NzNiYzE3NDkwZTJiMmFlYTVjNDA0NmNkMDEwZjZlYThmZDA5YjczNTkzZjVhMDIyMmQ5MzkiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2F1dGgvcmVnaXN0ZXIiXSxbIm1ldGhvZCIsIlBPU1QiXSxbInBheWxvYWQiLCIwZmVlOGU3ZTgzOTQyNTMyYzMxZmUwYTc3YmVjYzhlZTk4NTRmNzVkNWIwYzE1ODA0NDYzZTZiNmY0NTVhMzU0Il1dLCJjb250ZW50IjoiIiwic2lnIjoiMTRhZDExZDA2ODM0OTAyMjcwNGJlZjllZmIxNDgwODVjNGExMTY4NTg1NDNmNzk2NDIwYTdiMWE1ZGVmNWE2NjM5YTQyNjllNmRhNWM4YjJmM2MyNWY1YzI4MTY4N2NhMTdjY2UzMGUxMmMzMzg1YmM5NWRkOTQxNzc5NmU2MTEifQ==",
+      "server_time": 1800000000,
+      "request": {
+        "method": "POST",
+        "url": "http://lanbox.local:8080/api/v1/auth/register",
+        "body_hex": "7b22736c7567223a227175616b652d696969222c227469746c65223a225175616b6520494949227d"
+      },
+      "endpoint_policy": "registration",
+      "key_status": "new_key",
+      "seen_event_ids": [],
+      "expected_event_id": "a869d7e11f973bc17490e2b2aea5c4046cd010f6ea8fd09b73593f5a0222d939",
+      "event": {
+        "id": "a869d7e11f973bc17490e2b2aea5c4046cd010f6ea8fd09b73593f5a0222d939",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/auth/register"
+          ],
+          [
+            "method",
+            "POST"
+          ],
+          [
+            "payload",
+            "0fee8e7e83942532c31fe0a77becc8ee9854f75d5b0c15804463e6b6f455a354"
+          ]
+        ],
+        "content": "",
+        "sig": "14ad11d068349022704bef9efb148085c4a116858543f796420a7b1a5def5a6639a4269e6da5c8b2f3c25f5c281687ca17cce30e12c3385bc95dd9417796e611"
+      }
+    },
+    {
+      "name": "valid-key-replacement-new-key",
+      "valid": true,
+      "expected_error": null,
+      "authorization": "Nostr eyJpZCI6ImRlMDA1ZTYxNWVhN2MyNTk0ZDNkZTQ0MzJhYjFkODE3YTUwODE1NjE5YzMxZTIwMTRiZGMwYjg5MTVlOTkzOTIiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2F1dGgvcmVjb3ZlcnkvcmVwbGFjZS1rZXkiXSxbIm1ldGhvZCIsIlBPU1QiXSxbInBheWxvYWQiLCIwZmVlOGU3ZTgzOTQyNTMyYzMxZmUwYTc3YmVjYzhlZTk4NTRmNzVkNWIwYzE1ODA0NDYzZTZiNmY0NTVhMzU0Il1dLCJjb250ZW50IjoiIiwic2lnIjoiZWFmMWNlMzk4MGM0ZGFkMWFjODRjMjMyNzNkM2NlMmRkMGRmZWRkMTQ2ZWNjMGU1NmJkNWUyNDBhNWNjOWQxY2M0OWUxOGUyOTJmNjRhM2Y3NDQ1NWY4MTVhZDc1NzBiZGVkM2JhNWYxZDY5MzY4ZDAyZjYwNWJlNzlkYWEwYzcifQ==",
+      "server_time": 1800000000,
+      "request": {
+        "method": "POST",
+        "url": "http://lanbox.local:8080/api/v1/auth/recovery/replace-key",
+        "body_hex": "7b22736c7567223a227175616b652d696969222c227469746c65223a225175616b6520494949227d"
+      },
+      "endpoint_policy": "key_replacement",
+      "key_status": "new_key",
+      "seen_event_ids": [],
+      "expected_event_id": "de005e615ea7c2594d3de4432ab1d817a50815619c31e2014bdc0b8915e99392",
+      "event": {
+        "id": "de005e615ea7c2594d3de4432ab1d817a50815619c31e2014bdc0b8915e99392",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/auth/recovery/replace-key"
+          ],
+          [
+            "method",
+            "POST"
+          ],
+          [
+            "payload",
+            "0fee8e7e83942532c31fe0a77becc8ee9854f75d5b0c15804463e6b6f455a354"
+          ]
+        ],
+        "content": "",
+        "sig": "eaf1ce3980c4dad1ac84c23273d3ce2dd0dfedd146ecc0e56bd5e240a5cc9d1cc49e18e292f64a3f74455f815ad7570bded3ba5f1d69368d02f605be79daa0c7"
+      }
+    },
+    {
+      "name": "valid-past-window-boundary",
+      "valid": true,
+      "expected_error": null,
+      "authorization": "Nostr eyJpZCI6Ijk0NjhhZmM5ODAzY2EzNTIwODU5NzcxZGFiZjhmMDFkNGYzN2QzYThhMTNmZGNiOGNhMmY5ZGEwMTY3OTkwMjUiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTc5OTk5OTk0MCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiJjM2E0YTg2MDU5MTJmYzU1NjJmMjAwMmRmY2Y5ODY5NDViOTQ0ZTgzNTlmZjI5MmM2OTU5OTllYjQ4ZTgwZjJhZjllZjM0MzhhZDc5Y2MzNGVlZjdjMjc3M2U0YTY3ODZkY2JhMjgyYzE4NTI5ZGFiZDMxZmVjMmNlODA2ZmZiNCJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "9468afc9803ca3520859771dabf8f01d4f37d3a8a13fdcb8ca2f9da016799025",
+      "event": {
+        "id": "9468afc9803ca3520859771dabf8f01d4f37d3a8a13fdcb8ca2f9da016799025",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1799999940,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "c3a4a8605912fc5562f2002dfcf986945b944e8359ff292c695999eb48e80f2af9ef3438ad79cc34eef7c2773e4a6786dcba282c18529dabd31fec2ce806ffb4"
+      }
+    },
+    {
+      "name": "valid-future-window-boundary",
+      "valid": true,
+      "expected_error": null,
+      "authorization": "Nostr eyJpZCI6ImZlMWRkZDAzZWIwM2M5MTA3NmM3NGVhMDkzZDUwNzJiOGRlZWViMWExN2QwM2ZmNzcwMmIyZmUzODMzMjMyZGQiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDA2MCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiJkNmRkZjBmM2FlMjA1MGFjZjliMWMwMTg2ZDhmMGU3YzA0YWVlYmZlYzFjNjI0N2NjODdmMGE0Y2ZlYWM0M2FjZTYwMDU0ODY3NTI5MGMwNjhmNzhiY2IyNGVkOWIzNDkwYjM5ZjFhOTRkZWI2MzRiZjUxZTJkMjE1Y2M4ZWYzZSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "fe1ddd03eb03c91076c74ea093d5072b8deeeb1a17d03ff7702b2fe3833232dd",
+      "event": {
+        "id": "fe1ddd03eb03c91076c74ea093d5072b8deeeb1a17d03ff7702b2fe3833232dd",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000060,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "d6ddf0f3ae2050acf9b1c0186d8f0e7c04aeebfec1c6247cc87f0a4cfeac43ace600548675290c068f78bcb24ed9b3490b39f1a94deb634bf51e2d215cc8ef3e"
+      }
+    },
+    {
+      "name": "invalid-old-timestamp",
+      "valid": false,
+      "expected_error": "timestamp_out_of_window",
+      "authorization": "Nostr eyJpZCI6ImQyYjQzZGU1Y2Q4NjAzNmNmM2VmMzUxMzE2MDIzNjU3ZTA1OWE1NzJmZjM4NzUxMjQzYTYzYTNhMjAyNzU5YzEiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTc5OTk5OTkzOSwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI3MjAyMGNiNDc2YTEyNDk0MmEzMGU1OTljOWE2YmZlYzI1YjI3YTA5NDdhOGM4NmZmMTQ5NjBlM2I4YWFiZGNiYzMwMzU4YzE0YTUyZmJlNDI0NDc1YWVlZTRhODRjYWQwMWE0NjEyNmUzYWYxNzMyNjg4NzliMDg0ZjI4YzgyOCJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "d2b43de5cd86036cf3ef351316023657e059a572ff38751243a63a3a202759c1",
+      "event": {
+        "id": "d2b43de5cd86036cf3ef351316023657e059a572ff38751243a63a3a202759c1",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1799999939,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "72020cb476a124942a30e599c9a6bfec25b27a0947a8c86ff14960e3b8aabdcbc30358c14a52fbe424475aeee4a84cad01a46126e3af173268879b084f28c828"
+      }
+    },
+    {
+      "name": "invalid-future-timestamp",
+      "valid": false,
+      "expected_error": "timestamp_out_of_window",
+      "authorization": "Nostr eyJpZCI6ImFhYTc2OWNhYTEwOGIxOTYzOGRlOGEwZGI2ZDI1N2Q0YjExZTA0NzUxZmZkZGZlYjE1MDk5NWFlM2EwZDA4MjMiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDA2MSwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiJlNjI5OTllNWM2NWZjZjBmZjVjZDNhNDk5YTI1MjRiY2QxNjliMDRhOWI5MjBiZDdlZDk5MWMzMzU2NzRiNTViOWIzNWMyN2YzODY1NmU5Njc0ZTFiZjE3ZGIxNDM3NWExMmI1MGI3ZDA3ZGFlMDEzYmQxNjk1NGU1ZmVjMGU5MCJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "aaa769caa108b19638de8a0db6d257d4b11e04751ffddfeb150995ae3a0d0823",
+      "event": {
+        "id": "aaa769caa108b19638de8a0db6d257d4b11e04751ffddfeb150995ae3a0d0823",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000061,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "e62999e5c65fcf0ff5cd3a499a2524bcd169b04a9b920bd7ed991c335674b55b9b35c27f38656e9674e1bf17db14375a12b50b7d07dae013bd16954e5fec0e90"
+      }
+    },
+    {
+      "name": "invalid-url-mismatch",
+      "valid": false,
+      "expected_error": "url_mismatch",
+      "authorization": "Nostr eyJpZCI6ImU5M2E1YTE0MDA4NWM0ZjAyZTExMmIzODlkZWQxNTBmOTlhZDVkYzNiZjY1ZTdjZjUxMmNkMzRjYjU1YWQxNTUiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1vdGhlciJdLFsibWV0aG9kIiwiR0VUIl1dLCJjb250ZW50IjoiIiwic2lnIjoiZWNkZjFhOGM5YmQxY2RmMGIyYzlmNjdlYjM1NTY5NmQ2ZGMwMGI3MzNlMDhlZWY3NDE2YzhkYTA0NWI0Mzg1MWJkODg0N2ZlMTI2NGI5OGE1NGY5YTgyYzJkODg1Nzc3MjA5Mzg1Zjc0MjhhNDJmODI3YmRjYjcyZjU2NjYzMmMifQ==",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "e93a5a140085c4f02e112b389ded150f99ad5dc3bf65e7cf512cd34cb55ad155",
+      "event": {
+        "id": "e93a5a140085c4f02e112b389ded150f99ad5dc3bf65e7cf512cd34cb55ad155",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=other"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "ecdf1a8c9bd1cdf0b2c9f67eb355696d6dc00b733e08eef7416c8da045b43851bd8847fe1264b98a54f9a82c2d885777209385f7428a42f827bdcb72f566632c"
+      }
+    },
+    {
+      "name": "invalid-method-mismatch",
+      "valid": false,
+      "expected_error": "method_mismatch",
+      "authorization": "Nostr eyJpZCI6ImIxOGVjYTk2ODYyYmEwNjUzNDY5OTg3Y2RhZDQ1NDljNmY1ZTYwNDI3ODhjZDk1ZTdjNTc5NWFiYzc0ZDliNGYiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJQT1NUIl0sWyJwYXlsb2FkIiwiMGZlZThlN2U4Mzk0MjUzMmMzMWZlMGE3N2JlY2M4ZWU5ODU0Zjc1ZDViMGMxNTgwNDQ2M2U2YjZmNDU1YTM1NCJdXSwiY29udGVudCI6IiIsInNpZyI6ImViOWE2YjUyMDFlNTFjMzVhYTIzZGUyMTA1NDBjMmY5YTljZjcwYTRiOWQ0NzUzY2I1YmExYWFiYzQxMGRmNGEwZWRjYmZhZTc3YzJmNzIwNGZlYmU5NDExMzdlYjgyZDQyMDRlYTM3NGE2MTNlZTU4OTM5YTIzMjlmZGM4MjAyIn0=",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": "7b22736c7567223a227175616b652d696969222c227469746c65223a225175616b6520494949227d"
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "b18eca96862ba0653469987cdad4549c6f5e6042788cd95e7c5795abc74d9b4f",
+      "event": {
+        "id": "b18eca96862ba0653469987cdad4549c6f5e6042788cd95e7c5795abc74d9b4f",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "POST"
+          ],
+          [
+            "payload",
+            "0fee8e7e83942532c31fe0a77becc8ee9854f75d5b0c15804463e6b6f455a354"
+          ]
+        ],
+        "content": "",
+        "sig": "eb9a6b5201e51c35aa23de210540c2f9a9cf70a4b9d4753cb5ba1aabc410df4a0edcbfae77c2f7204febe941137eb82d4204ea374a613ee58939a2329fdc8202"
+      }
+    },
+    {
+      "name": "invalid-payload-hash",
+      "valid": false,
+      "expected_error": "payload_mismatch",
+      "authorization": "Nostr eyJpZCI6IjBiODcyNjhmMzNmMTczMDBmODc1ZDhlNjVjNmVhZDEwZjA1MWI3ZjIwYjcwYjVlZjJmNWUzODlhMjdjOWQwOTkiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJQT1NUIl0sWyJwYXlsb2FkIiwiZDkyOThhMTBkMWIwNzM1ODM3ZGM0YmQ4NWRhYzY0MWIwZjNjZWYyN2E0N2U1ZDUzYTU0ZjJmM2Y1YjJmY2ZmYSJdXSwiY29udGVudCI6IiIsInNpZyI6IjVkYjcxY2JjYzgwZmVjMTVkMzA5NDEzY2VmOTZmMmUxZmY0MmYwYjUyZDRiNTc4YTdhY2NmZDUwNmY2NDFlMzhkNWM3MjA0MzdlOTkwZTQ1NWMzNGYxZGE2OTExNjg2ZTFiNWUyODI5OTFiMzA3ZWRlN2NjYjJjOGE0YWQzMTZkIn0=",
+      "server_time": 1800000000,
+      "request": {
+        "method": "POST",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": "7b22736c7567223a227175616b652d696969222c227469746c65223a225175616b6520494949227d"
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "0b87268f33f17300f875d8e65c6ead10f051b7f20b70b5ef2f5e389a27c9d099",
+      "event": {
+        "id": "0b87268f33f17300f875d8e65c6ead10f051b7f20b70b5ef2f5e389a27c9d099",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "POST"
+          ],
+          [
+            "payload",
+            "d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa"
+          ]
+        ],
+        "content": "",
+        "sig": "5db71cbcc80fec15d309413cef96f2e1ff42f0b52d4b578a7accfd506f641e38d5c720437e990e455c34f1da6911686e1b5e282991b307ede7ccb2c8a4ad316d"
+      }
+    },
+    {
+      "name": "invalid-missing-payload",
+      "valid": false,
+      "expected_error": "missing_payload",
+      "authorization": "Nostr eyJpZCI6IjBlNDI1OWMyODg0MGQ5ZGM2YTFkZTdkZmUzZjYwZGE3MDcwYjM1YjRmY2EzZmNjMDQ4ZmY5NjBhZTBiZDIzNzciLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJQT1NUIl1dLCJjb250ZW50IjoiIiwic2lnIjoiMTYzODI3MTc4NDgxNmUyOTIyYmM1NTQzMTkxMzFkMjI1OWIxMmNkOTRlM2RjMjRkMGYxMjU4OWE1Yzk0MmQ5ZGNkYzE5MjcyZWE1YTI3ZmU3MTI3N2JlZmNjODVlMWEzOWM2OTYzY2MzYmYxZDNhMjgyZmE4YjkyYzBlMjdlMWEifQ==",
+      "server_time": 1800000000,
+      "request": {
+        "method": "POST",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": "7b22736c7567223a227175616b652d696969222c227469746c65223a225175616b6520494949227d"
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "0e4259c28840d9dc6a1de7dfe3f60da7070b35b4fca3fcc048ff960ae0bd2377",
+      "event": {
+        "id": "0e4259c28840d9dc6a1de7dfe3f60da7070b35b4fca3fcc048ff960ae0bd2377",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "POST"
+          ]
+        ],
+        "content": "",
+        "sig": "1638271784816e2922bc554319131d2259b12cd94e3dc24d0f12589a5c942d9dcdc19272ea5a27fe71277befcc85e1a39c6963cc3bf1d3a282fa8b92c0e27e1a"
+      }
+    },
+    {
+      "name": "invalid-unexpected-payload",
+      "valid": false,
+      "expected_error": "unexpected_payload",
+      "authorization": "Nostr eyJpZCI6ImQwMjIzZWY1ZThkZGRhZGQ1MmQ3YmFiYWRkY2QzZTM3Nzg4ZjM1NjUxYzkxNTMxNTFiODA0ZTVkYzViN2U2MzYiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXSxbInBheWxvYWQiLCJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1Il1dLCJjb250ZW50IjoiIiwic2lnIjoiMGRlNTNkOWNkYTg1OWI2ZTliY2FmYmFkOGQ4MTFjOGFkYTU3ZGFjZThjZTk2NDBmNjAyZjAyMDM1ZmI2MDNhNDA5NDZmNWM4NDEyYjc2ODg1NDI4NTgwNzlmOWQ0MmMwMThhZGI2MGQ2MzViMDVlOWU3NTE2ZThmMGE4ZGU4ODIifQ==",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "d0223ef5e8dddadd52d7babaddcd3e37788f35651c9153151b804e5dc5b7e636",
+      "event": {
+        "id": "d0223ef5e8dddadd52d7babaddcd3e37788f35651c9153151b804e5dc5b7e636",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ],
+          [
+            "payload",
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          ]
+        ],
+        "content": "",
+        "sig": "0de53d9cda859b6e9bcafbad8d811c8ada57dace8ce9640f602f02035fb603a40946f5c8412b7688542858079f9d42c018adb60d635b05e9e7516e8f0a8de882"
+      }
+    },
+    {
+      "name": "invalid-unexpected-tag",
+      "valid": false,
+      "expected_error": "unexpected_tag",
+      "authorization": "Nostr eyJpZCI6ImE4ODE4MmYyNmU5NGIzN2UxZGNiZmRiOTgyYjU2OGI0Mjg0MmU4MDYzYWIzOWJhMTI5YTczMzAxNDY1YmY2MTUiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXSxbImNsaWVudCIsInZlY3Rvci1nZW5lcmF0b3IiXV0sImNvbnRlbnQiOiIiLCJzaWciOiIwM2ZkYzY0ZTI4NzVmYTdkNjFiOTY5ZTUxOTBiNTJmYzQ4NGRmMTNhZDg5YjA5YzIxYTIwNmFlZDczYjkzYTZjMTMzZjgxYTAyZGUxM2EwY2M5NzUyMTRjMWFhOWZiNWNmNzNhM2VjMWRjYmExY2Q2N2U2MDliODdmNTIxYTI0ZCJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "a88182f26e94b37e1dcbfdb982b568b42842e8063ab39ba129a73301465bf615",
+      "event": {
+        "id": "a88182f26e94b37e1dcbfdb982b568b42842e8063ab39ba129a73301465bf615",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ],
+          [
+            "client",
+            "vector-generator"
+          ]
+        ],
+        "content": "",
+        "sig": "03fdc64e2875fa7d61b969e5190b52fc484df13ad89b09c21a206aed73b93a6c133f81a02de13a0cc975214c1aa9fb5cf73a3ec1dcba1cd67e609b87f521a24d"
+      }
+    },
+    {
+      "name": "valid-nonce",
+      "valid": true,
+      "expected_error": null,
+      "authorization": "Nostr eyJpZCI6ImJlNmY0MGNhNTIwZDk2ZDgxZGI2OGE0YmIwN2E2NmQ3OThmOGM4YzAyNTZiMDcyY2E5ZjIyMTMwYzViOWFlZDciLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXSxbIm5vbmNlIiwiMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEiXV0sImNvbnRlbnQiOiIiLCJzaWciOiJhN2Q2ZjNhMzAxYzU1MWQ1ZTYxZjQ3MTMwN2YyM2IxZWNmZWNjMTBmNDI3ZGE1YWZmMWY0ZGZhOWQxNTdlMWZkNDA1YzE2NDExZTIwNjRjOTNjOWI2NDc0NzNjYjE4ZDBkNjQ3Zjk0ZmEyYzliMWM3N2YxYWQ2NzdlYTA0ZTQ1OSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "be6f40ca520d96d81db68a4bb07a66d798f8c8c0256b072ca9f22130c5b9aed7",
+      "event": {
+        "id": "be6f40ca520d96d81db68a4bb07a66d798f8c8c0256b072ca9f22130c5b9aed7",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ],
+          [
+            "nonce",
+            "11111111111111111111111111111111"
+          ]
+        ],
+        "content": "",
+        "sig": "a7d6f3a301c551d5e61f471307f23b1ecfecc10f427da5aff1f4dfa9d157e1fd405c16411e2064c93c9b647473cb18d0d647f94fa2c9b1c77f1ad677ea04e459"
+      }
+    },
+    {
+      "name": "valid-other-nonce",
+      "valid": true,
+      "expected_error": null,
+      "authorization": "Nostr eyJpZCI6Ijc1YTE3OThhMTQxNGY5YmQ2OTY0YjBjNTRlODA0OGE2Y2I1OWY3NzgwYjY5ODNmMmZhNzYwM2E0MWMzMTBkNDAiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXSxbIm5vbmNlIiwiMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI1YjVlMGJlMjc0NDMwMmMzYmFkOWM1NTdkMzNiZDRlNDQzOGY5M2YwOTBhZDdmZTA1OGNmZGY3NDA1ZGJhMGRiZWRkOWU5NDU5NDEwNDI5N2MzOTQ2NTU3NzBjNjE5MTIxMTVkYzY4NjMwMzI3M2U1NDYxYzcwYjEzMDNiMzY0ZSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "75a1798a1414f9bd6964b0c54e8048a6cb59f7780b6983f2fa7603a41c310d40",
+      "event": {
+        "id": "75a1798a1414f9bd6964b0c54e8048a6cb59f7780b6983f2fa7603a41c310d40",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ],
+          [
+            "nonce",
+            "22222222222222222222222222222222"
+          ]
+        ],
+        "content": "",
+        "sig": "5b5e0be2744302c3bad9c557d33bd4e4438f93f090ad7fe058cfdf7405dba0dbedd9e94594104297c394655770c61912115dc686303273e5461c70b1303b364e"
+      }
+    },
+    {
+      "name": "invalid-duplicate-nonce-tag",
+      "valid": false,
+      "expected_error": "tag_cardinality",
+      "authorization": "Nostr eyJpZCI6IjdmYTFmNTVlYzViNTk5ZjhkZWFhZDgxNWNmZTRmMzY2ODJhZTNjNTdkZjM5OGFiMDU3NGI4YmZmZWQ5NGEwMDAiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXSxbIm5vbmNlIiwiMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEiXSxbIm5vbmNlIiwiMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI3YjlmMWI3MGVjMTgxMjU1ODhhZDMyZDY3YzFjNmI1YWU2NzlkMDdjNzk3MzlmZTM3YzA1NDg5ZWM3ZjA5MTEwODFhY2Q1MmJjZjYwOTA4ZWQzOTFkNGNhOTYxZDA2MTQ5MTAwZDUyZjYzZTRhYTM4YzBhOTQ3N2E2NjhmZTc1NyJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "7fa1f55ec5b599f8deaad815cfe4f36682ae3c57df398ab0574b8bffed94a000",
+      "event": {
+        "id": "7fa1f55ec5b599f8deaad815cfe4f36682ae3c57df398ab0574b8bffed94a000",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ],
+          [
+            "nonce",
+            "11111111111111111111111111111111"
+          ],
+          [
+            "nonce",
+            "22222222222222222222222222222222"
+          ]
+        ],
+        "content": "",
+        "sig": "7b9f1b70ec18125588ad32d67c1c6b5ae679d07c79739fe37c05489ec7f0911081acd52bcf60908ed391d4ca961d06149100d52f63e4aa38c0a9477a668fe757"
+      }
+    },
+    {
+      "name": "invalid-duplicate-url-tag",
+      "valid": false,
+      "expected_error": "tag_cardinality",
+      "authorization": "Nostr eyJpZCI6IjQ1ZjJiNTkwYTA0YzM1MWQxMDRhZmUwODkyZTg3OTc3MzNjYTliYjJiNWE4MGQ4NThiNzFjNzUwNGNmZDc0ZDAiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXSxbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl1dLCJjb250ZW50IjoiIiwic2lnIjoiNDFlNTFiNTVhOGU3MTViYTJhNzkxYTc5YzQzNzZhZjAzM2ZmYjQ5OWU2YTNiNzYyNmM3OTQxZGRjNjMzNDVkYzAyN2NlYmE4NmUwZjVkYzcxYjgyY2IyYzAyYTYzMWNkMGMwYThkYWZkODBhNmU5MDViZTI5MzI1ZWQ4NzlhZDQifQ==",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "45f2b590a04c351d104afe0892e8797733ca9bb2b5a80d858b71c7504cfd74d0",
+      "event": {
+        "id": "45f2b590a04c351d104afe0892e8797733ca9bb2b5a80d858b71c7504cfd74d0",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ],
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ]
+        ],
+        "content": "",
+        "sig": "41e51b55a8e715ba2a791a79c4376af033ffb499e6a3b7626c7941ddc63345dc027ceba86e0f5dc71b82cb2c02a631cd0c0a8dafd80a6e905be29325ed879ad4"
+      }
+    },
+    {
+      "name": "invalid-event-id",
+      "valid": false,
+      "expected_error": "event_id_mismatch",
+      "authorization": "Nostr eyJpZCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI1MmVmMjM1Y2QwZDRkNjNiMTY1ZmQ3ZTY3NTNkYTA4NDhiMzRkMTcwZWZkNjY0NThkMjMwZDEzNDhjZGFiZDM5ZDE2Mzc1ZGMxNjYxMDM1ZTcyZWQ2YmExNmUwNDEwNGYxNWViZGZlODFlMTY1YTE1YTIzZmM1ZDVkZjg5ZjI5YSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+      "event": {
+        "id": "0000000000000000000000000000000000000000000000000000000000000000",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "52ef235cd0d4d63b165fd7e6753da0848b34d170efd66458d230d1348cdabd39d16375dc1661035e72ed6ba16e04104f15ebdfe81e165a15a23fc5d5df89f29a"
+      }
+    },
+    {
+      "name": "invalid-signature",
+      "valid": false,
+      "expected_error": "invalid_signature",
+      "authorization": "Nostr eyJpZCI6IjQxMjA3ZDIyMzk3NTk0ZmZkZDY0MWY0NTRjMjMyYTJjNDNlZjg2NmFmZTg4NDQ1ZjhmNDAwOTk4NjEwN2Y5MmIiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI1MmVmMjM1Y2QwZDRkNjNiMTY1ZmQ3ZTY3NTNkYTA4NDhiMzRkMTcwZWZkNjY0NThkMjMwZDEzNDhjZGFiZDM5ZDE2Mzc1ZGMxNjYxMDM1ZTcyZWQ2YmExNmUwNDEwNGYxNWViZGZlODFlMTY1YTE1YTIzZmM1ZDVkZjg5ZjI5MCJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+      "event": {
+        "id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "52ef235cd0d4d63b165fd7e6753da0848b34d170efd66458d230d1348cdabd39d16375dc1661035e72ed6ba16e04104f15ebdfe81e165a15a23fc5d5df89f290"
+      }
+    },
+    {
+      "name": "invalid-replay",
+      "valid": false,
+      "expected_error": "replay",
+      "authorization": "Nostr eyJpZCI6IjQxMjA3ZDIyMzk3NTk0ZmZkZDY0MWY0NTRjMjMyYTJjNDNlZjg2NmFmZTg4NDQ1ZjhmNDAwOTk4NjEwN2Y5MmIiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI1MmVmMjM1Y2QwZDRkNjNiMTY1ZmQ3ZTY3NTNkYTA4NDhiMzRkMTcwZWZkNjY0NThkMjMwZDEzNDhjZGFiZDM5ZDE2Mzc1ZGMxNjYxMDM1ZTcyZWQ2YmExNmUwNDEwNGYxNWViZGZlODFlMTY1YTE1YTIzZmM1ZDVkZjg5ZjI5YSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [
+        "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b"
+      ],
+      "expected_event_id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+      "event": {
+        "id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "52ef235cd0d4d63b165fd7e6753da0848b34d170efd66458d230d1348cdabd39d16375dc1661035e72ed6ba16e04104f15ebdfe81e165a15a23fc5d5df89f29a"
+      }
+    },
+    {
+      "name": "invalid-revoked-key",
+      "valid": false,
+      "expected_error": "key_not_active",
+      "authorization": "Nostr eyJpZCI6IjQxMjA3ZDIyMzk3NTk0ZmZkZDY0MWY0NTRjMjMyYTJjNDNlZjg2NmFmZTg4NDQ1ZjhmNDAwOTk4NjEwN2Y5MmIiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI1MmVmMjM1Y2QwZDRkNjNiMTY1ZmQ3ZTY3NTNkYTA4NDhiMzRkMTcwZWZkNjY0NThkMjMwZDEzNDhjZGFiZDM5ZDE2Mzc1ZGMxNjYxMDM1ZTcyZWQ2YmExNmUwNDEwNGYxNWViZGZlODFlMTY1YTE1YTIzZmM1ZDVkZjg5ZjI5YSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "revoked",
+      "seen_event_ids": [],
+      "expected_event_id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+      "event": {
+        "id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "52ef235cd0d4d63b165fd7e6753da0848b34d170efd66458d230d1348cdabd39d16375dc1661035e72ed6ba16e04104f15ebdfe81e165a15a23fc5d5df89f29a"
+      }
+    },
+    {
+      "name": "invalid-unknown-member-key",
+      "valid": false,
+      "expected_error": "key_not_active",
+      "authorization": "Nostr eyJpZCI6IjQxMjA3ZDIyMzk3NTk0ZmZkZDY0MWY0NTRjMjMyYTJjNDNlZjg2NmFmZTg4NDQ1ZjhmNDAwOTk4NjEwN2Y5MmIiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiI1MmVmMjM1Y2QwZDRkNjNiMTY1ZmQ3ZTY3NTNkYTA4NDhiMzRkMTcwZWZkNjY0NThkMjMwZDEzNDhjZGFiZDM5ZDE2Mzc1ZGMxNjYxMDM1ZTcyZWQ2YmExNmUwNDEwNGYxNWViZGZlODFlMTY1YTE1YTIzZmM1ZDVkZjg5ZjI5YSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "unknown",
+      "seen_event_ids": [],
+      "expected_event_id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+      "event": {
+        "id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "52ef235cd0d4d63b165fd7e6753da0848b34d170efd66458d230d1348cdabd39d16375dc1661035e72ed6ba16e04104f15ebdfe81e165a15a23fc5d5df89f29a"
+      }
+    },
+    {
+      "name": "invalid-base64",
+      "valid": false,
+      "expected_error": "invalid_base64",
+      "authorization": "Nostr !!!not-base64!!!",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": null,
+      "event": null
+    },
+    {
+      "name": "invalid-duplicate-json-key",
+      "valid": false,
+      "expected_error": "duplicate_key",
+      "authorization": "Nostr eyJpZCI6IjQxMjA3ZDIyMzk3NTk0ZmZkZDY0MWY0NTRjMjMyYTJjNDNlZjg2NmFmZTg4NDQ1ZjhmNDAwOTk4NjEwN2Y5MmIiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzUsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJjb250ZW50IjoiIiwic2lnIjoiNTJlZjIzNWNkMGQ0ZDYzYjE2NWZkN2U2NzUzZGEwODQ4YjM0ZDE3MGVmZDY2NDU4ZDIzMGQxMzQ4Y2RhYmQzOWQxNjM3NWRjMTY2MTAzNWU3MmVkNmJhMTZlMDQxMDRmMTVlYmRmZTgxZTE2NWExNWEyM2ZjNWQ1ZGY4OWYyOWEifQ==",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+      "event": {
+        "id": "41207d22397594ffdd641f454c232a2c43ef866afe88445f8f4009986107f92b",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27235,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "52ef235cd0d4d63b165fd7e6753da0848b34d170efd66458d230d1348cdabd39d16375dc1661035e72ed6ba16e04104f15ebdfe81e165a15a23fc5d5df89f29a"
+      }
+    },
+    {
+      "name": "invalid-event-kind",
+      "valid": false,
+      "expected_error": "schema_invalid",
+      "authorization": "Nostr eyJpZCI6ImU1OTljZmYxMmI5ODRlNzI2YWI0MmZiYmNlM2EyYjBkZGYwMWQwODRlOTRhMWIwNjBkZGY3NzQ5ZmRjNTkxYmYiLCJwdWJrZXkiOiIzYzcyYWRkYjRmZGYwOWFmOTRmMGM5NGQ3ZmU5MmEzODZhN2U3MGNmOGExZDg1OTE2Mzg2YmIyNTM1YzdiMWIxIiwiY3JlYXRlZF9hdCI6MTgwMDAwMDAwMCwia2luZCI6MjcyMzQsInRhZ3MiOltbInUiLCJodHRwOi8vbGFuYm94LmxvY2FsOjgwODAvYXBpL3YxL2dhbWVzP3RhZz1tb2RwYWNrJnE9Zm9vJTIwYmFyIl0sWyJtZXRob2QiLCJHRVQiXV0sImNvbnRlbnQiOiIiLCJzaWciOiIxZGFlNGE2MTQzYjMxMjFkNmE1ZjQyMTYyOGUyZWI0NWVjZTNkYzllMjI2Nzg4Mjg1MTMxZjBjNTA3ZWM2ZjIzOGNmYTBjYzQ3NTkzN2YxNGNlMzlmMjBhNDVmOTA1YjFiZWMyZDE2OTNhOGM0YjA0YzY1MjliNjQ3OGE1OTU0MSJ9",
+      "server_time": 1800000000,
+      "request": {
+        "method": "GET",
+        "url": "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar",
+        "body_hex": null
+      },
+      "endpoint_policy": "member",
+      "key_status": "active",
+      "seen_event_ids": [],
+      "expected_event_id": "e599cff12b984e726ab42fbbce3a2b0ddf01d084e94a1b060ddf7749fdc591bf",
+      "event": {
+        "id": "e599cff12b984e726ab42fbbce3a2b0ddf01d084e94a1b060ddf7749fdc591bf",
+        "pubkey": "3c72addb4fdf09af94f0c94d7fe92a386a7e70cf8a1d85916386bb2535c7b1b1",
+        "created_at": 1800000000,
+        "kind": 27234,
+        "tags": [
+          [
+            "u",
+            "http://lanbox.local:8080/api/v1/games?tag=modpack&q=foo%20bar"
+          ],
+          [
+            "method",
+            "GET"
+          ]
+        ],
+        "content": "",
+        "sig": "1dae4a6143b3121d6a5f421628e2eb45ece3dc9e226788285131f0c507ec6f238cfa0cc475937f14ce39f20a45f905b1bec2d1693a8c4b04c6529b6478a59541"
+      }
+    }
+  ]
+}

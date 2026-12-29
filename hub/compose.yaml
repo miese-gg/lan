@@ -1,0 +1,30 @@
+# Starts the hub on the LAN laptop. See deploy/README.md. Settings go into a file named .env.
+name: miese
+
+services:
+  hub:
+    build: .
+    image: miese-hub
+    restart: unless-stopped
+    ports:
+      - "${MIESE_PORT:-8080}:8080"
+    # The owner of the data folder. "id -u" and "id -g" print the numbers.
+    user: "${MIESE_USER:-1000:1000}"
+    environment:
+      MIESE_PUBLIC_URL: "${MIESE_PUBLIC_URL:-http://lanbox.local:8080}"
+    volumes:
+      - type: bind
+        source: "${MIESE_DATA:-./data/hub}"
+        target: /data
+        bind:
+          # Docker would create a missing folder for root, and the hub couldn't write to it.
+          create_host_path: false
+    # The hub only writes to its data folder and needs no special rights.
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }

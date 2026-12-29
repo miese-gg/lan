@@ -1,0 +1,96 @@
+# Setting up the LAN laptop
+
+For Ubuntu Desktop. Do this **before** the party: building the hub needs the internet, running it does not.
+
+## 1. Prepare the laptop
+
+```bash
+sudo apt update
+sudo apt install docker.io docker-buildx docker-compose-v2
+sudo usermod -aG docker $USER
+sudo hostnamectl set-hostname lanbox
+sudo reboot
+```
+
+- Members of the `docker` group can do everything on this computer, like root.
+- The name makes the laptop reachable as `lanbox.local`. Ubuntu Desktop announces it by itself.
+- Use a network cable. Wi-Fi often keeps computers from seeing each other.
+
+Keep the laptop awake while it is plugged in:
+
+```bash
+gsettings set org.gnome.desktop.session idle-delay 0
+gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type nothing
+```
+
+It still sleeps when you close the lid, so leave it open.
+
+## 2. Start the hub
+
+Copy the `hub` folder to the laptop, without its `data` folder if there is one. Then, in that folder:
+
+```bash
+mkdir -p data/hub
+docker compose up -d --build
+docker compose exec hub hub create-admin <your nickname>
+```
+
+Enter the printed code in the client, with `lanbox.local:8080` as the hub. The hub starts again by itself after a
+reboot.
+
+The defaults fit a laptop named `lanbox`. To change them, create a file named `.env` next to `compose.yaml`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `MIESE_PUBLIC_URL` | `http://lanbox.local:8080` | Exact address that players use. Accounts only work with this address |
+| `MIESE_PORT` | `8080` | Port on the laptop; it must match the address above |
+| `MIESE_USER` | `1000:1000` | Owner of the data folder: the output of `id -u` and `id -g` |
+| `MIESE_DATA` | `./data/hub` | Folder for the database and all games |
+
+## 3. Show the kiosk screen
+
+```bash
+deploy/kiosk.sh install
+deploy/kiosk.sh
+```
+
+It shows the address, an invite code, and the newest games. As soon as somebody uses the code, the next one
+appears. Leave it with Alt+F4. Every start makes a new secret link, and the old one stops working.
+
+For the screen to come back after a reboot, turn on automatic login in the settings of Ubuntu under Users.
+
+Whoever can use the keyboard of this laptop can close the screen and control the hub. If you don't know everyone
+at the party, put the keyboard away.
+
+## Everyday tasks
+
+| Task | Command |
+|---|---|
+| See what the hub is doing | `docker compose logs -f` |
+| Stop, start | `docker compose stop`, `docker compose start` |
+| Another admin | `docker compose exec hub hub create-admin <nickname>` |
+| Update | Replace the files of the hub folder, keep `data` and `.env`, then `docker compose up -d --build` |
+
+If you install `make`, the same tasks have short names: `make up`, `make down`, `make logs`,
+`make docker-admin NAME=<nickname>`, and `make docker-kiosk`.
+
+## Backup
+
+Stop the hub first; copies of a running database can be damaged.
+
+```bash
+docker compose stop
+cp -a data "backup-$(date +%F)"
+docker compose start
+```
+
+Keep a copy on another computer. It contains accounts and open invite codes, so don't share it. To restore, stop
+the hub, put the copy back as `data`, and start the hub.
+
+## If something doesn't work
+
+- **`lanbox.local` isn't found:** try `ping lanbox.local` on the laptop and on another computer. Both must be in
+  the same network. Some guest networks and routers keep computers apart.
+- **"bind source path does not exist":** create the data folder with `mkdir -p data/hub`.
+- **"permission denied" in the log:** the data folder belongs to someone else. Set `MIESE_USER`.
+- **"wrong clock" in the client:** the clocks of the laptop and the player differ by more than a minute.
