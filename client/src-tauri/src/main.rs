@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod account;
+mod admin;
 mod commands;
 mod games;
 mod hub;
@@ -45,6 +46,12 @@ fn main() {
             commands::publish,
             commands::check_update,
             commands::restart_update,
+            commands::list_invites,
+            commands::create_invite,
+            commands::revoke_invite,
+            commands::withdraw_game,
+            commands::withdraw_release,
+            commands::choose_version,
         ])
         .run(tauri::generate_context!())
         .expect("the app window could not be opened");

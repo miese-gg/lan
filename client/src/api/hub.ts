@@ -89,7 +89,7 @@ export function describeError(error: unknown): string {
     case "release_sequence_conflict":
       return "Another release was published at the same moment. Try again.";
     case "release_state_rejected":
-      return "This game was withdrawn, so nothing can be published to it.";
+      return "This game or version was withdrawn.";
     case "release_ownership_rejected":
       return "Only the owner can publish to this game.";
     case "game_ownership_rejected":
@@ -99,6 +99,10 @@ export function describeError(error: unknown): string {
     case "picture_too_large":
     case "picture_invalid":
       return "The hub didn't accept this picture. Choose another one.";
+    case "admin_required":
+      return "Only admins can do this, and you are not an admin anymore.";
+    case "code_already_used":
+      return "Somebody has just used this invite, so it can't be revoked.";
     case "invalid_request":
       return "Something in the form isn't allowed. Check what you entered.";
     case "game_not_found":

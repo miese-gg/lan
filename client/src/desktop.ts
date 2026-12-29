@@ -1,5 +1,6 @@
 // The connection to the desktop app. It holds the key and talks to the hub; this side never sees either.
 import { Channel, invoke } from "@tauri-apps/api/core";
+import type { Admin } from "./admin.svelte";
 import { HubError, type Hub } from "./api/hub";
 import type { AuthIdentity } from "./frame";
 import { offeredRelease, type InstalledGame, type Installer, type Platform } from "./library.svelte";
@@ -26,6 +27,7 @@ export interface Desktop {
   installer: Installer;
   publisher: Publisher;
   updater: Updater;
+  admin: Admin;
   /** `ononline` hears after every request whether the hub could be reached. */
   hub(ononline: (online: boolean) => void): Hub;
 }
@@ -67,6 +69,14 @@ export const desktop: Desktop = {
   updater: {
     check: () => call("check_update"),
     restart: () => call("restart_update"),
+  },
+  admin: {
+    listInvites: (after) => call("list_invites", { after }),
+    createInvite: (role, seconds) => call("create_invite", { role, seconds }),
+    revokeInvite: (inviteId) => call("revoke_invite", { inviteId }),
+    withdrawGame: (gameId, reason) => call("withdraw_game", { gameId, reason }),
+    withdrawRelease: (releaseId, reason) => call("withdraw_release", { releaseId, reason }),
+    chooseVersion: (gameId, releaseId, required) => call("choose_version", { gameId, releaseId, required }),
   },
   hub(ononline) {
     async function ask<T>(command: string, args: Record<string, unknown>): Promise<T> {

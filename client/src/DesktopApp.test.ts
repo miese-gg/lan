@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { describe, expect, test, vi } from "vitest";
 import App from "./App.svelte";
-import { HubError } from "./api/hub";
+import { inviteLink, type Admin, type Invite } from "./admin.svelte";
+import { HubError, type Game } from "./api/hub";
 import { parseInvite, type Desktop, type SessionState } from "./desktop";
 import { parseTags, suggestId, type Publisher, type PublishStep } from "./publisher";
 import { crop, preparePicture } from "./picture";
@@ -23,6 +24,16 @@ const publisherWith = (changes: Partial<Publisher>): Publisher => ({
   ...changes,
 });
 
+const adminWith = (changes: Partial<Admin>): Admin => ({
+  listInvites: async () => ({ invites: [], next_after: null }),
+  createInvite: vi.fn(),
+  revokeInvite: vi.fn(),
+  withdrawGame: vi.fn(),
+  withdrawRelease: vi.fn(),
+  chooseVersion: vi.fn(),
+  ...changes,
+});
+
 function start(session: SessionState, changes: Partial<Desktop> = {}) {
   const backend: Desktop = {
     session: async () => session,
@@ -32,6 +43,7 @@ function start(session: SessionState, changes: Partial<Desktop> = {}) {
     installer: { install: async (_game, size, onprogress) => onprogress(size), play: async () => {}, uninstall: async () => true },
     publisher: publisherWith({}),
     updater: { check: async () => null, restart: async () => {} },
+    admin: adminWith({}),
     hub: () => sampleHub(sampleGames, sampleReleases),
     ...changes,
   };
@@ -173,6 +185,128 @@ describe("updating the client", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("admin", () => {
+  const boss = { status: "ready", hub: "http://lanbox.local:8080", user: { ...user, role: "admin" } } as SessionState;
+  const invite = (id: number, changes: Partial<Invite>): Invite => ({
+    invite_id: `invite_0000000${id}`, role: "member", status: "open", code: `CODE-000${id}`, created_by: user.user_id, created_at: "2026-12-29T10:00:00Z",
+    expires_at: "2026-12-30T10:00:00Z", used_at: null, used_by: null, revoked_at: null, ...changes,
+  });
+  const game = async (title: string) => within(await screen.findByRole("listitem", { name: title }));
+
+  test("members don't see the page", async () => {
+    start(ready);
+    await screen.findByRole("heading", { level: 1, name: "Library" });
+    expect(screen.queryByRole("button", { name: "Admin" })).toBeNull();
+  });
+
+  test("creates, lists, and revokes invites", async () => {
+    let invites = [invite(1, { created_by: null })];
+    const old = invite(2, { status: "used", code: null, used_at: "2026-12-29T11:00:00Z" });
+    const admin = adminWith({
+      listInvites: async (after) => (after ? { invites: [old], next_after: null } : { invites, next_after: "invite_00000001" }),
+      createInvite: vi.fn(async (role) => {
+        invites = [invite(3, { role, code: null }), ...invites];
+        return invite(3, { role, code: "BOSS-0003" });
+      }),
+      revokeInvite: vi.fn(async () => {
+        invites = invites.slice(1);
+        return old;
+      }),
+    });
+    start(boss, { admin });
+    await press("Admin");
+    expect(await screen.findByRole("button", { name: "Copy CODE-0001" })).toBeTruthy();
+    expect(screen.getByText(/created by the hub/)).toBeTruthy();
+    expect(screen.getByText("Earlier (1)")).toBeTruthy();
+    await fireEvent.change(screen.getByLabelText("Invite for"), { target: { value: "admin" } });
+    await press("Create invite");
+    expect(await screen.findByText("BOSS-0003")).toBeTruthy();
+    expect(screen.getByText(/shown only now/)).toBeTruthy();
+    expect(admin.createInvite).toHaveBeenCalledWith("admin", 86400);
+    expect((screen.getByLabelText("Invite for") as HTMLSelectElement).value).toBe("member");
+    await press("Revoke admin invite");
+    await expect.poll(() => screen.queryByText("BOSS-0003")).toBeNull();
+    expect(admin.revokeInvite).toHaveBeenCalledWith("invite_00000003");
+  });
+
+  test("an invite link can be pasted into the client", () => {
+    expect(parseInvite(inviteLink("http://lanbox.local:8080", "7K2Q-9FXM-3BCD"))).toEqual({ hub: "lanbox.local:8080", code: "7K2Q-9FXM-3BCD" });
+  });
+
+  test("withdraws a version with a reason and brings it back", async () => {
+    const before = sampleGames.find((candidate) => candidate.game_id === "openarena")!;
+    const { release_id, version, version_seq } = before.latest_release!;
+    const after: Game = { ...before, latest_release: null, yanked_releases: [{ release_id, version, version_seq, yanked_at: "2026-12-29T10:00:00Z", yank_reason: "Crashes" }] };
+    const withdrawRelease = vi.fn(async (_id: string, reason: string | null) => (reason ? after : before));
+    start(boss, { admin: adminWith({ withdrawRelease }) });
+    await press("Admin");
+    await press("Games");
+    const row = await game("OpenArena");
+    await fireEvent.click(row.getByRole("button", { name: "Withdraw…" }));
+    await fireEvent.input(row.getByLabelText(/^Reason/), { target: { value: " Crashes " } });
+    await fireEvent.click(row.getByRole("button", { name: "Withdraw" }));
+    expect(await row.findByText(/0\.8\.8-miese withdrawn/)).toBeTruthy();
+    expect(withdrawRelease).toHaveBeenLastCalledWith(release_id, "Crashes");
+    await fireEvent.click(row.getByRole("button", { name: /^Bring back/ }));
+    expect(await row.findByText(/Newest: 0\.8\.8-miese/)).toBeTruthy();
+    expect(withdrawRelease).toHaveBeenLastCalledWith(release_id, null);
+  });
+
+  test("a withdrawn game can be brought back after leaving the page", async () => {
+    const before = sampleGames.find((candidate) => candidate.game_id === "openarena")!;
+    let games = sampleGames;
+    const withdrawGame = vi.fn(async (_id: string, reason: string | null) => {
+      const changed = { ...before, yanked_at: reason && "2026-12-29T10:00:00Z", yank_reason: reason };
+      games = games.map((candidate) => (candidate.game_id === "openarena" ? changed : candidate));
+      return changed;
+    });
+    const live = { ...sampleHub([], []), listGames: (query: object) => sampleHub(games, []).listGames(query), getGame: (id: string) => sampleHub(games, []).getGame(id) };
+    start(boss, { admin: adminWith({ withdrawGame }), hub: () => live });
+    await press("Admin");
+    await press("Games");
+    const row = await game("OpenArena");
+    await fireEvent.click(row.getByRole("button", { name: "Withdraw…" }));
+    await fireEvent.change(row.getByLabelText("Withdraw"), { target: { value: "game" } });
+    await fireEvent.input(row.getByLabelText(/^Reason/), { target: { value: "Broken" } });
+    await fireEvent.click(row.getByRole("button", { name: "Withdraw" }));
+    expect(await row.findByText("Withdrawn: Broken")).toBeTruthy();
+    await press("Library");
+    await press("Admin");
+    await press("Games");
+    await fireEvent.click(await (await game("OpenArena")).findByRole("button", { name: "Bring back" }));
+    await expect.poll(() => withdrawGame.mock.calls.at(-1)).toEqual(["openarena", null]);
+  });
+
+  test("chooses a version, and shows the real one after a problem", async () => {
+    const before = sampleGames.find((candidate) => candidate.game_id === "openarena")!;
+    const release = before.latest_release!;
+    const chooseVersion = vi.fn<Admin["chooseVersion"]>().mockResolvedValueOnce({ ...before, version_rule: "required", selected_release: release }).mockRejectedValue(new HubError("admin_required"));
+    start(boss, { admin: adminWith({ chooseVersion }) });
+    await press("Admin");
+    await press("Games");
+    const menu = (await game("OpenArena")).getByLabelText("Version for everyone") as HTMLSelectElement;
+    await fireEvent.change(menu, { target: { value: `required ${release.release_id}` } });
+    await expect.poll(() => menu.disabled).toBe(false);
+    expect(chooseVersion).toHaveBeenLastCalledWith("openarena", release.release_id, true);
+    expect(menu.value).toBe(`required ${release.release_id}`);
+    await fireEvent.change(menu, { target: { value: "newest" } });
+    expect(await screen.findByText(/not an admin anymore/)).toBeTruthy();
+    expect(chooseVersion).toHaveBeenLastCalledWith("openarena", null, false);
+    await expect.poll(() => menu.value).toBe(`required ${release.release_id}`);
+  });
+
+  test("single versions of the client can be withdrawn, but not all of it", async () => {
+    const app = { ...sampleGames.find((candidate) => candidate.game_id === "openarena")!, game_id: "@miese-client", title: "miese.gg" };
+    start(boss, { hub: () => sampleHub([app], []) });
+    await press("Admin");
+    await press("Games");
+    const row = await game("miese.gg LAN client");
+    expect(row.queryByLabelText("Version for everyone")).toBeNull();
+    await fireEvent.click(row.getByRole("button", { name: "Withdraw…" }));
+    expect([...(row.getByLabelText("Withdraw") as HTMLSelectElement).options].map((option) => option.text)).toEqual(["version 0.8.8-miese"]);
   });
 });
 

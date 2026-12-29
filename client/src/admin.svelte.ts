@@ -1,0 +1,61 @@
+import type { components } from "./api/schema";
+import { CLIENT_ID, type Game, type Hub } from "./api/hub";
+
+export type Invite = components["schemas"]["Invite"];
+export type InviteList = components["schemas"]["InviteList"];
+export type Role = Invite["role"];
+
+/** What only admins can do. The hub checks that; hiding the page is not enough. */
+export interface Admin {
+  listInvites(after?: string): Promise<InviteList>;
+  /** Only this answer contains the code of an admin invite. */
+  createInvite(role: Role, seconds: number): Promise<Invite>;
+  revokeInvite(inviteId: string): Promise<Invite>;
+  /** Without a reason, these make the game or release available again. */
+  withdrawGame(gameId: string, reason: string | null): Promise<Game>;
+  withdrawRelease(releaseId: string, reason: string | null): Promise<Game>;
+  /** Without a release, everyone is offered the newest one. */
+  chooseVersion(gameId: string, releaseId: string | null, required: boolean): Promise<Game>;
+}
+
+/** The games as admins see them. Stays while the admin looks at other pages. */
+export class ManagedGames {
+  games = $state.raw<Game[] | undefined>();
+
+  async load(hub: Hub): Promise<void> {
+    const games: Game[] = [];
+    const client = await hub.getGame(CLIENT_ID).catch(() => undefined); // Missing on an older hub.
+    if (client) games.push({ ...client, title: "miese.gg LAN client" });
+    let after: string | null = null;
+    do {
+      const page = await hub.listGames({ limit: 100, ...(after && { after }) });
+      games.push(...page.games);
+      after = page.next_after;
+    } while (after);
+    // The hub no longer lists withdrawn games. The ones known here can still be brought back.
+    const missing = (this.games ?? []).filter((game) => !games.some((other) => other.game_id === game.game_id));
+    const answers = await Promise.allSettled(missing.map((game) => hub.getGame(game.game_id)));
+    this.games = [...games, ...answers.flatMap((answer) => (answer.status === "fulfilled" ? [answer.value] : []))];
+  }
+
+  replace(changed: Game): void {
+    this.games = this.games?.map((game) => (game.game_id === changed.game_id ? { ...changed, title: game.title } : game));
+  }
+}
+
+/** Every invite, the newest first. */
+export async function allInvites(admin: Admin): Promise<Invite[]> {
+  const invites: Invite[] = [];
+  let after: string | null = null;
+  do {
+    const page: InviteList = await admin.listInvites(after ?? undefined);
+    invites.push(...page.invites);
+    after = page.next_after;
+  } while (after);
+  return invites;
+}
+
+/** A link that fills in both fields when somebody pastes it into the client. */
+export function inviteLink(hub: string, code: string): string {
+  return `miesegg://join?${new URLSearchParams({ code, hub })}`;
+}

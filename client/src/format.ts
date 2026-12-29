@@ -10,6 +10,11 @@ export function formatDate(timestamp: string): string {
   return new Date(timestamp).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** Day and time in this computer's time zone, such as "29 Dec, 14:05". */
+export function formatTime(timestamp: string): string {
+  return new Date(timestamp).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
 export function formatPlatform(platform: { os: string; arch: string }): string {
   return `${OS_NAMES[platform.os] ?? platform.os} ${platform.arch}`;
 }

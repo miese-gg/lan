@@ -9,12 +9,13 @@
     library: Library;
     view: View;
     canPublish: boolean;
+    canManage: boolean;
     /** Only with sample data. */
     scenario?: Scenario;
     onnavigate: (view: View) => void;
     onscenario?: (scenario: Scenario) => void;
   }
-  let { user, library, view, canPublish, scenario, onnavigate, onscenario }: Props = $props();
+  let { user, library, view, canPublish, canManage, scenario, onnavigate, onscenario }: Props = $props();
 
   // The pages of a game belong to the library.
   const current = $derived(view.page === "game" || view.page === "edit" ? "library" : view.page);
@@ -29,6 +30,9 @@
     </button>
     {#if canPublish}
       <button aria-current={current === "publish" ? "page" : undefined} onclick={() => onnavigate({ page: "publish" })}>Publish</button>
+    {/if}
+    {#if canManage}
+      <button aria-current={current === "admin" ? "page" : undefined} onclick={() => onnavigate({ page: "admin" })}>Admin</button>
     {/if}
   </nav>
   <div class="bottom">

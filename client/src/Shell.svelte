@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
+  import { ManagedGames, type Admin } from "./admin.svelte";
   import { describeError, type Game, type Hub } from "./api/hub";
   import ActivityStrip from "./components/ActivityStrip.svelte";
   import Sidebar from "./components/Sidebar.svelte";
@@ -7,6 +8,7 @@
   import UpdateStrip from "./components/UpdateStrip.svelte";
   import type { Session, View } from "./frame";
   import type { InstalledGame, Library } from "./library.svelte";
+  import AdminPage from "./pages/AdminPage.svelte";
   import DownloadsPage from "./pages/DownloadsPage.svelte";
   import EditPage from "./pages/EditPage.svelte";
   import GamePage from "./pages/GamePage.svelte";
@@ -27,14 +29,17 @@
     /** Only in the desktop app. */
     publisher?: Publisher;
     updater?: Updater;
+    admin?: Admin;
     scenario?: Scenario;
     onscenario?: (scenario: Scenario) => void;
   }
-  let { session, hub, library, publisher, updater, scenario, onscenario }: Props = $props();
+  let { session, hub, library, publisher, updater, admin, scenario, onscenario }: Props = $props();
 
   // A Shell belongs to one account, so its publisher and updater never change.
   const publishing = untrack(() => publisher && new Publishing(publisher));
   const updating = untrack(() => updater && new Updating(updater));
+
+  const managed = new ManagedGames();
 
   let view = $state.raw<View>({ page: "library" });
   let filter = $state({ q: "", tag: "" });
@@ -83,7 +88,7 @@
 <div class="app">
   <TitleBar online={session.online} address={session.address} />
   <div class="workspace">
-    <Sidebar user={session.user} {library} {view} canPublish={publisher !== undefined} {scenario} {onscenario} onnavigate={(next) => (view = next)} />
+    <Sidebar user={session.user} {library} {view} canPublish={publisher !== undefined} canManage={admin !== undefined && session.user.role === "admin"} {scenario} {onscenario} onnavigate={(next) => (view = next)} />
     <main>
       {#if view.page === "library"}
         <LibraryPage {hub} {library} bind:filter onopen={open} onplay={play} />
@@ -91,6 +96,8 @@
         <DownloadsPage {library} onopen={open} />
       {:else if view.page === "publish" && publisher && publishing}
         <PublishPage {hub} {publisher} {publishing} user={session.user} onopen={open} onedit={edit} />
+      {:else if view.page === "admin" && admin}
+        <AdminPage {hub} {admin} {managed} address={session.address} onchange={(game) => library.remember([game])} />
       {:else if view.page === "edit" && publisher}
         {const gameId = $derived(view.gameId)}
         <EditPage {hub} {publisher} {gameId} onclose={(saved) => finishEditing(gameId, saved)} />

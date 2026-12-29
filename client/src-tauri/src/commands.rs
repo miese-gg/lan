@@ -15,7 +15,8 @@ use tokio::sync::{Mutex, OnceCell};
 use url::form_urlencoded;
 use zeroize::Zeroizing;
 
-use crate::account::{Account, Session, SystemStore, blocking};
+use crate::account::{Account, Connection, Session, SystemStore, blocking};
+use crate::admin;
 use crate::games::{Games, InstalledGame, PLATFORM, Platform};
 use crate::hub::{Body, Failure};
 use crate::publish::{Build, BuildSummary, NewRelease, Progress, System};
@@ -293,6 +294,49 @@ pub async fn restart_update(app: AppHandle, state: State<'_, App>) -> Result<()>
     blocking(move || client.restart(&next)).await?;
     app.exit(0);
     Ok(())
+}
+
+async fn connection(app: &AppHandle, state: &App) -> Result<Connection> {
+    opened(app, &mut *state.account.lock().await).await?.connection()
+}
+
+#[tauri::command]
+pub async fn list_invites(app: AppHandle, state: State<'_, App>, after: Option<String>) -> Result<Value> {
+    let after = after.as_deref().map(segment).transpose()?;
+    admin::invites(&connection(&app, &state).await?, after).await
+}
+
+#[tauri::command]
+pub async fn create_invite(app: AppHandle, state: State<'_, App>, role: String, seconds: u32) -> Result<Value> {
+    admin::create_invite(&connection(&app, &state).await?, &role, seconds).await
+}
+
+#[tauri::command]
+pub async fn revoke_invite(app: AppHandle, state: State<'_, App>, invite_id: String) -> Result<Value> {
+    admin::revoke_invite(&connection(&app, &state).await?, segment(&invite_id)?).await
+}
+
+#[tauri::command]
+pub async fn withdraw_game(app: AppHandle, state: State<'_, App>, game_id: String, reason: Option<String>) -> Result<Value> {
+    let target = format!("/api/v1/games/{}", segment(&game_id)?);
+    admin::withdraw(&connection(&app, &state).await?, &target, reason.as_deref()).await
+}
+
+#[tauri::command]
+pub async fn withdraw_release(app: AppHandle, state: State<'_, App>, release_id: String, reason: Option<String>) -> Result<Value> {
+    let target = format!("/api/v1/releases/{}", segment(&release_id)?);
+    admin::withdraw(&connection(&app, &state).await?, &target, reason.as_deref()).await
+}
+
+#[tauri::command]
+pub async fn choose_version(
+    app: AppHandle,
+    state: State<'_, App>,
+    game_id: String,
+    release_id: Option<String>,
+    required: bool,
+) -> Result<Value> {
+    admin::choose_version(&connection(&app, &state).await?, segment(&game_id)?, release_id.as_deref(), required).await
 }
 
 /// IDs become part of an address, so they must not contain anything with a meaning there.
