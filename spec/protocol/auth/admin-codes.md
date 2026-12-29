@@ -1,7 +1,7 @@
 # Admin Users, Invites, and Recovery Codes v1
 
 This document covers how admins find users and how they create, list, and revoke invite and
-recovery codes. It supplements these operations in `openapi/hub-v1.yaml`:
+recovery codes. It supplements these operations in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml):
 
 - `GET /api/v1/admin/users`
 - `POST /api/v1/admin/invites`

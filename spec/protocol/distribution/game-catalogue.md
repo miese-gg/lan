@@ -1,7 +1,7 @@
 # Game Creation and Catalogue v1
 
 This document supplements `POST /api/v1/games`, `GET /api/v1/games`, and
-`GET /api/v1/games/{game_id}` in `openapi/hub-v1.yaml`. A game must exist before
+`GET /api/v1/games/{game_id}` in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml). A game must exist before
 [its first release](./release-publication.md) can be published.
 
 All three endpoints require strict NIP-98 with an active key. Withdrawing (yanking) and choosing versions

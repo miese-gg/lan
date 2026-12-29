@@ -1,10 +1,9 @@
 # If your user may not use Docker directly: make up DOCKER="sudo docker"
 DOCKER ?= docker
 URL ?= http://localhost:8080
-SPEC ?= ../spec
 
 .DEFAULT_GOAL := help
-.PHONY: help run test check build admin kiosk up down logs docker-admin docker-kiosk update-spec
+.PHONY: help run test check build admin kiosk up down logs docker-admin docker-kiosk licenses
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-18s %s\n", $$1, $$2 }'
@@ -22,9 +21,10 @@ kiosk: ## Print the link to the kiosk screen of that hub
 test: check ## Run all tests
 	go test -race ./...
 
-check: ## Check formatting and code
+check: ## Check formatting, code, and licenses
 	@test -z "$$(gofmt -l .)" || { echo "Run gofmt -w on:"; gofmt -l .; exit 1; }
 	go vet ./...
+	go run ./licenses check
 
 build: ## Build the program ./hub
 	CGO_ENABLED=0 go build -o hub .
@@ -46,5 +46,5 @@ docker-admin: ## Print an invite for an admin of the hub in Docker: make docker-
 docker-kiosk: ## Print the link to the kiosk screen of the hub in Docker
 	@$(DOCKER) compose exec hub hub kiosk
 
-update-spec: ## Copy the committed test cases from the spec repository
-	go run ./protocol/update $(SPEC)
+licenses: ## Collect the licenses of all packages again
+	go run ./licenses

@@ -74,7 +74,10 @@ for (const phrase of ["Permission is hereby granted, free of charge", "Apache Li
 }
 
 const line = "=".repeat(80);
-console.log(`The miese.gg LAN client contains the following software by others. Parts under the Mozilla Public
+console.log(`The miese.gg LAN client is free software under the GNU Affero General Public License, version 3 or later;
+see LICENSE.txt. Source code: https://github.com/miese-gg/lan
+
+It contains the following software by others. Parts under the Mozilla Public
 License 2.0 (MPL-2.0) are used unchanged; their source code is at the given address.\n`);
 for (const { name, license, authors, source, numbers } of parts.sort((a, b) => a.name.localeCompare(b.name))) {
   console.log(`${name}\n  License: ${license}${numbers.length ? ` (texts ${numbers.join(", ")})` : ""}`);

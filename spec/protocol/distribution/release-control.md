@@ -1,7 +1,7 @@
 # Withdrawing Releases and Choosing Versions v1
 
 This document covers withdrawing ("yanking") releases and games, and choosing the version of a game that
-players should use. It supplements these operations in `openapi/hub-v1.yaml`:
+players should use. It supplements these operations in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml):
 
 - `POST` and `DELETE /api/v1/releases/{release_id}/yank`
 - `POST` and `DELETE /api/v1/games/{game_id}/yank`

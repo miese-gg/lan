@@ -1,6 +1,6 @@
 # Editing Games and Pictures v1
 
-This document supplements these operations in `openapi/hub-v1.yaml`:
+This document supplements these operations in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml):
 
 - `PUT /api/v1/games/{game_id}`: change title, description, and tags.
 - `PUT` and `DELETE /api/v1/games/{game_id}/picture`: set or remove the picture.

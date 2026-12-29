@@ -1,6 +1,6 @@
 # Backup Fetch and Lost-Key Recovery v1
 
-This document supplements `openapi/hub-v1.yaml` for:
+This document supplements [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml) for:
 
 - `POST /api/v1/auth/recovery/fetch`
 - `POST /api/v1/auth/recovery/replace-key`

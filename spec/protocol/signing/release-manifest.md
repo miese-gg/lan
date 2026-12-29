@@ -31,7 +31,7 @@ Verifiers MUST:
 1. Decode the submitted manifest as UTF-8 JSON without a byte-order mark.
 2. Reject malformed JSON, non-finite numbers, and duplicate object keys at every depth.
 3. Validate the resulting object against `release-manifest-v1.schema.json` and the cross-field
-   rules in `validation/release-manifest.md`.
+   rules in [`validation/release-manifest.md`](../validation/release-manifest.md).
 4. Require `signer_pubkey` to contain exactly 32 bytes encoded as 64 lowercase hexadecimal
    characters.
 

@@ -4,7 +4,7 @@ A LAN-only distribution platform for the miese.gg gaming clan: a desktop client 
 self-hosted hub that hands out self-made games, hosts voice and text chat, and keeps a
 shared knowledge base.
 
-Status: **v1 scope frozen; technical contracts open to targeted correction in the `spec` repository**.
+Status: **v1 scope frozen; technical contracts open to targeted correction in [`spec/protocol`](../protocol/README.md)**.
 Online play / hosted VPS deployment is explicitly out of scope for v1, but the design keeps
 deployment-specific URLs and secrets in configuration so a later VPS move does not require
 redesigning the client or hub.
@@ -27,7 +27,7 @@ backup behaviour.
 | Text chat | Hub WebSocket + SQLite (no Nostr relay) |
 | Shared notes for *all* games, not just miese games | Knowledge base with collections, structured fields, full-text search |
 | Zero-config on the LAN | `lanbox.local`, invite links and codes |
-| Independent hub and client releases | Versioned protocol contracts and shared golden test vectors |
+| Hub and client that always fit together | One repository and one version for both, versioned contracts, and shared golden test vectors |
 | Survive the move to a VPS | Canonical public URL from env, HTTPS in front, nothing machine-specific |
 
 ## 2. Scope decisions
@@ -54,21 +54,34 @@ backup behaviour.
 | Secrets in KB | **Hash only** (argon2id) | Plaintext secret-field values are never stored, indexed, exported, or logged |
 | Registration | Invite codes only; registration can also be disabled | Works on LAN and VPS |
 | Admin surface | Admin page in the desktop client, separate kiosk screen for the laptop; a web panel may follow | The client already proves who the admin is, so no second login is needed |
-| Specification source of truth | Dedicated **`spec` repository** | Go and Rust implementations verify identical contracts and test vectors |
+| Specification source of truth | [`spec/`](../README.md) in the same repository | Go and Rust implementations verify identical contracts and test vectors |
 
-### Repositories
+### Repository
 
-All four repositories are private and independently versioned.
+Everything is in one public repository, [`miese-gg/lan`](https://github.com/miese-gg/lan), under the
+[AGPL-3.0](../../LICENSE) or a later version.
 
-| Repository | Contents |
+| Folder | Contents |
 |---|---|
-| `miesegg/spec` | Versioned protocol contracts under `protocol/`, plus accepted design documents and golden test vectors; no implementation libraries |
-| `miesegg/hub` | Go backend, migrations, embedded htmx UI, voicebridge, Dockerfiles, Compose deployment, and hub-side protocol tests |
-| `miesegg/client` | Tauri/Rust shell, Svelte/TypeScript UI, OS keychain integration, self-update, and client-side protocol tests |
-| `miesegg/docs` | MkDocs sources, architecture overviews, user/operator/developer guides, and release/recovery runbooks |
+| [`spec/`](../README.md) | Versioned protocol contracts under [`protocol/`](../protocol/README.md), this concept, and golden test vectors; no implementation libraries |
+| [`hub/`](../../hub/README.md) | Go backend, migrations, web pages, Docker files, the [setup guide](../../hub/deploy/README.md), and hub-side protocol tests; later also the voicebridge |
+| [`client/`](../../client/README.md) | Tauri/Rust shell, Svelte/TypeScript UI, OS keychain integration, self-update, and client-side protocol tests |
 
-The runtime knowledge base is hub application data, not content in the docs repository.
-MkDocs is built locally and in CI; GitHub Pages remains disabled initially.
+The guides are Markdown files next to the code. The runtime knowledge base is hub application data and not part
+of the repository.
+
+### Releases (planned)
+
+Hub and client are released together. A tag such as `v0.1.0` stands for one hub with exactly its client:
+
+1. GitHub runs all tests and builds the client for Windows, Linux, and macOS.
+2. It signs the client files with the project key, whose public part is built into the client.
+3. It builds the hub image with these clients inside, publishes it, and creates a GitHub release.
+
+At the start, the hub offers the client from its own image on the [start page](#11-landing-page--administration), and
+installed clients [update themselves](#7-client-self-update) to it. They accept only files signed with the
+project key, so that a false hub on the network can't replace them. Admins then no longer publish the
+client by hand. Updating the hub also updates everyone's client, without internet at the party.
 
 ## 3. Architecture
 
@@ -117,7 +130,8 @@ visible scheme, host, port, path, and query.
 
 ### Protocol compatibility
 
-- Canonical contracts live in `miesegg/spec/protocol`; hub and client pin a protocol release.
+- Canonical contracts live in [`spec/protocol`](../protocol/README.md); hub and client are tested against them
+  in the same repository.
 - REST routes are under `/api/v1`; WebSocket uses `/ws/v1`; manifests carry their own integer
   schema version.
 - `GET /api/meta` is public and returns hub version, supported protocol versions, canonical
@@ -471,7 +485,7 @@ Client state, device ID, key history, local database, and download cache live in
 
 The client is a reserved game (`@miese-client`) that the hub creates itself. Only admins publish
 to it. It uses the same uploads, signed manifests, and checks as every other game; there is no
-separate updater, update feed, or signing key.
+separate updater, update feed, or signing key. This will change with the [planned releases](#releases-planned).
 
 - **First install:** download a zip (Windows) or tar.gz (Linux) from the landing page, unpack it
   into a folder the user can write to, and start the client. There is no installer. On macOS, one line in the
@@ -840,12 +854,13 @@ WS     /ws/v1                            NIP-98 upgrade or same-origin browser s
 ```
 
 Request/response bodies, errors, rate limits, and WebSocket events are defined normatively
-in `miesegg/spec/protocol`, not by this summary alone.
+in [`spec/protocol`](../protocol/README.md), not by this summary alone.
 
 ## 14. Deployment, backup & restore
 
-The hub repository contains the `Dockerfile`, `compose.yaml`, and the guide `deploy/README.md`. The laptop builds
-the image itself; nothing needs to be published. Voice adds two optional services later:
+The [`hub/`](../../hub/README.md) folder contains the [`Dockerfile`](../../hub/Dockerfile),
+[`compose.yaml`](../../hub/compose.yaml), and the [setup guide](../../hub/deploy/README.md). For now, the laptop builds the
+image itself; the [planned releases](#releases-planned) will contain it ready to run. Voice adds two optional services later:
 
 - `murmur`, a pinned Mumble server with `64738/tcp` and `64738/udp`, its data in `data/mumble`, and Ice on port
   6502 that is **not** published.
@@ -908,7 +923,7 @@ expectations, not guarantees that unsigned/ad-hoc binaries bypass every OS secur
   not treated as a universal clean-launch guarantee.
 - Delivery is the hub's `install.sh`. Files loaded with `curl` carry no quarantine mark, so Gatekeeper normally does
   not block the client. The script checks the archive against the hash in the release.
-- The build runs on a member's Mac and makes one client for Apple and Intel processors.
+- The build runs on a member's Mac, later on GitHub, and makes one client for Apple and Intel processors.
 - Self-update must keep the app bundle's signature valid; this is tested before macOS is offered.
 - Notarization requires a proper **Developer ID** signing/notarization pipeline, not ad-hoc
   signing. If a clan member provides that identity, the project must define a controlled build,
@@ -957,7 +972,7 @@ HTTP deployment becomes safe merely by changing one environment variable.
    client releases, status, and the audit log.
 9. **Client self-update** — `@miese-client` on the hub, swap and restart, going back after a broken
    update, and zip/tar.gz for the first install.
-10. **Release hardening** — cross-repository compatibility matrix, malicious-archive tests,
+10. **Release hardening** — compatibility tests, malicious-archive tests,
     interrupted upload/update tests, voice-outage tests, platform test matrix, and backup
     restore drill.
 
@@ -1000,19 +1015,12 @@ start with the first vertical slice rather than being deferred to step 10.
 
 ## 20. Normative references
 
-The protocol repository pins exact versions and test vectors for these external contracts:
+[`spec/protocol`](../protocol/README.md) defines exact profiles and test vectors for these external contracts:
 
-- NIP-49 — Private Key Encryption (`ncryptsec`):
-  https://github.com/nostr-protocol/nips/blob/master/49.md
-- NIP-98 — HTTP Auth:
-  https://github.com/nostr-protocol/nips/blob/master/98.md
-- RFC 8785 — JSON Canonicalization Scheme:
-  https://www.rfc-editor.org/rfc/rfc8785
-- BIP-340 — Schnorr Signatures for secp256k1:
-  https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki
-- HTTP cookie prefix requirements:
-  https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies#cookie_prefixes
-- Apple notarization requirements:
-  https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution
-- Microsoft SmartScreen reputation guidance:
-  https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation
+- [NIP-49 — Private Key Encryption (`ncryptsec`)](https://github.com/nostr-protocol/nips/blob/master/49.md)
+- [NIP-98 — HTTP Auth](https://github.com/nostr-protocol/nips/blob/master/98.md)
+- [RFC 8785 — JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785)
+- [BIP-340 — Schnorr Signatures for secp256k1](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki)
+- [HTTP cookie prefix requirements](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies#cookie_prefixes)
+- [Apple notarization requirements](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+- [Microsoft SmartScreen reputation guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)

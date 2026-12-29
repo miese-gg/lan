@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/miesegg/hub/internal/nickname"
-	"github.com/miesegg/hub/internal/nip49"
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/nickname"
+	"github.com/miese-gg/lan/hub/internal/nip49"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 const (
@@ -24,7 +24,7 @@ const (
 
 func readVectors(t *testing.T, name string, target any) {
 	t.Helper()
-	data, err := os.ReadFile("../../protocol/test-vectors/" + name)
+	data, err := os.ReadFile("../../../spec/protocol/test-vectors/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

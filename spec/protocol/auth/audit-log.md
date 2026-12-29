@@ -1,7 +1,7 @@
 # Audit Log v1
 
 The audit log shows admins who did what and when. This document defines its entries and supplements
-`GET /api/v1/admin/audit` in `openapi/hub-v1.yaml`. The other contracts say when an entry is written.
+`GET /api/v1/admin/audit` in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml). The other contracts say when an entry is written.
 
 The log is a plain, append-only record. It cannot be changed through the API or the panel. Someone who
 controls the hub computer could still edit the database; that person is trusted. Releases are protected

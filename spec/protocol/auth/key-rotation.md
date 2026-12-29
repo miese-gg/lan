@@ -1,6 +1,6 @@
 # Key Rotation and Key History v1
 
-This document supplements these operations in `openapi/hub-v1.yaml`:
+This document supplements these operations in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml):
 
 - `POST /api/v1/auth/keys/rotate`: a user who still has their key replaces it with a new one.
 - `GET /api/v1/users/{user_id}/keys`: members read a user's current and earlier keys.

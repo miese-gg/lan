@@ -23,7 +23,7 @@ type vector struct {
 
 func vectors(t *testing.T, name string) []vector {
 	t.Helper()
-	data, err := os.ReadFile("../../protocol/test-vectors/" + name)
+	data, err := os.ReadFile("../../../spec/protocol/test-vectors/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

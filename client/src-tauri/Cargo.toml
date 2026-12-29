@@ -3,6 +3,7 @@ name = "miesegg"
 version = "0.1.0-dev.0"
 description = "miese.gg LAN desktop client"
 edition = "2024"
+license = "AGPL-3.0-or-later"
 publish = false
 
 [build-dependencies]

@@ -14,12 +14,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/miesegg/hub/internal/nip98"
+	"github.com/miese-gg/lan/hub/internal/nip98"
 )
 
 func readVectors(t *testing.T, name string, target any) {
 	t.Helper()
-	data, err := os.ReadFile("../../protocol/test-vectors/" + name)
+	data, err := os.ReadFile("../../../spec/protocol/test-vectors/" + name)
 	if err != nil {
 		t.Fatal(err)
 	}

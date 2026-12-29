@@ -10,7 +10,7 @@ the audit log will follow.
 
 ## Getting started
 
-You need Go 1.27 or newer.
+You need [Go](https://go.dev/dl/) 1.27 or newer.
 
 ```bash
 MIESE_PUBLIC_URL=http://localhost:8080 go run . serve
@@ -56,8 +56,8 @@ Signed requests contain the public address. If it differs from what clients use,
 | `internal/manifest/` | Checks of signed release manifests |
 | `internal/nickname/`, `internal/strictjson/` | Nickname rules and strict JSON reading |
 | `internal/api/` | HTTP API, and the start page and kiosk screen in `pages/` |
-| `Dockerfile`, `compose.yaml`, `deploy/` | Running the hub on the LAN laptop |
-| `protocol/` | Pinned test vectors from the `spec` repository |
+| `Dockerfile`, `compose.yaml`, [`deploy/`](deploy/README.md) | Running the hub on the LAN laptop |
+| `licenses/` | Tool that collects the licenses of all included software |
 
 In the data folder, `hub.db` is the database, `artifacts/` holds complete files named by their SHA-256, and
 `uploads/` holds unfinished ones. Only one running hub may use a data folder.
@@ -66,15 +66,18 @@ Never change a migration that has been released; add a new one instead.
 
 ## Font
 
-The pages include [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) under the SIL Open Font License. The
-license text is in `internal/api/pages/assets/`.
+The pages include [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) under the
+[SIL Open Font License](internal/api/pages/assets/JetBrainsMono-OFL.txt).
 
 ## Protocol
 
-The API is defined in the separate `spec` repository, and the hub must follow it exactly. `protocol/` holds
-pinned copies of the shared test vectors; `source.json` records the commit they came from. Do not edit them by
-hand. To move to a newer committed version:
+The API is defined in [`spec/protocol`](../spec/protocol/README.md), and the hub must follow it exactly. The tests read
+the shared [test vectors](../spec/protocol/test-vectors/README.md) from there.
 
-```bash
-go run ./protocol/update <path to the spec repository>
-```
+## License
+
+[AGPL-3.0 or later](../LICENSE), like the whole project. The start page links to the source code. If you let others use a
+changed hub, change that link in [`start.html`](internal/api/pages/start.html) to your own source code.
+
+Everything included in the hub is listed in [licenses.txt](internal/api/pages/assets/licenses.txt). After changing a
+package, run `make licenses`; `make test` fails if the file is out of date.

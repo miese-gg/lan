@@ -125,7 +125,7 @@ fn publishes_to_a_real_hub_and_installs_from_it() {
     run(author.change(Method::POST, "/api/v1/games", Body::Json(&game))).unwrap();
 
     // Editing and pictures
-    let vectors: Value = serde_json::from_str(include_str!("../../../protocol/game-editing-v1.json")).unwrap();
+    let vectors: Value = serde_json::from_str(include_str!("../../../../spec/protocol/test-vectors/game-editing-v1.json")).unwrap();
     let picture = |name: &str| {
         let text = vectors["pictures"][name]["hex"].as_str().unwrap();
         (0..text.len()).step_by(2).map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap()).collect::<Vec<u8>>()

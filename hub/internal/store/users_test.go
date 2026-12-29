@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/miesegg/hub/internal/nickname"
+	"github.com/miese-gg/lan/hub/internal/nickname"
 )
 
 // TestSharedUserListVectors ignores how a request arrives, because the list is the same.

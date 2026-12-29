@@ -1,4 +1,4 @@
-// Package api serves the hub's HTTP API as defined in the spec repository.
+// Package api serves the hub's HTTP API as defined in spec/protocol.
 package api
 
 import (
@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/miesegg/hub/internal/config"
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/config"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 // protocolVersions lists the wire versions this hub supports.

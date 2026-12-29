@@ -1,6 +1,6 @@
 # Resumable Artifact Uploads v1
 
-This document supplements `openapi/hub-v1.yaml` for resumable artifact upload sessions. It does
+This document supplements [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml) for resumable artifact upload sessions. It does
 not cover release finalization or artifact downloads.
 
 ## Content declaration

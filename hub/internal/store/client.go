@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/miesegg/hub/internal/manifest"
+	"github.com/miese-gg/lan/hub/internal/manifest"
 )
 
 // ClientFile is the client for one system, as it was published.

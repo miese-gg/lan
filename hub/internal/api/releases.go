@@ -7,9 +7,9 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/miesegg/hub/internal/manifest"
-	"github.com/miesegg/hub/internal/store"
-	"github.com/miesegg/hub/internal/strictjson"
+	"github.com/miese-gg/lan/hub/internal/manifest"
+	"github.com/miese-gg/lan/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/strictjson"
 )
 
 // maxManifest is the longest manifest text in characters.

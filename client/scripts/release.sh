@@ -44,6 +44,7 @@ esac
 # One or more words on purpose.
 # shellcheck disable=SC2086
 node scripts/licenses.mjs $targets >"$folder/THIRD-PARTY-LICENSES.txt"
+cp ../LICENSE "$folder/LICENSE.txt"
 echo
 ls -lh "$folder"
 if [ "$system" = macos ]; then

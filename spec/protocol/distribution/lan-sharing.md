@@ -1,7 +1,7 @@
 # LAN Sharing v1
 
 Clients can download a game from other clients on the LAN as well as from the hub. This document
-supplements these operations in `openapi/hub-v1.yaml`:
+supplements these operations in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml):
 
 - `PUT /api/v1/peers/{device_id}`
 - `GET /api/v1/artifacts/{sha256}/peers`

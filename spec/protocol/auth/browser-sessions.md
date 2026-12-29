@@ -1,6 +1,6 @@
 # Browser Login Codes and Sessions v1
 
-This document supplements `openapi/hub-v1.yaml` for browser login-code issuance, exchange,
+This document supplements [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml) for browser login-code issuance, exchange,
 and logout. Desktop API calls continue to use strict NIP-98. Private keys and `ncryptsec`
 decryption never enter the browser.
 

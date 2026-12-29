@@ -1,6 +1,6 @@
 # miese.gg Client
 
-Desktop client for the miese.gg LAN hub, built with Tauri (Rust), Svelte, and TypeScript.
+Desktop client for the miese.gg LAN [hub](../hub/README.md), built with Tauri (Rust), Svelte, and TypeScript.
 
 **Status:** early development. The desktop client can join a hub, and install, play, remove, publish,
 and edit games, and it updates itself. Admins also manage invites and games in it, and see all users. In a browser, the interface only shows sample data; the "Sample data" menu at the bottom left switches
@@ -8,7 +8,7 @@ to special cases such as an offline hub or a failed download.
 
 ## Getting started
 
-You need Node.js 24.15 or newer. For the desktop client you also need Rust and the
+You need [Node.js](https://nodejs.org) 24.15 or newer. For the desktop client you also need [Rust](https://rustup.rs) and the
 [system packages for Tauri](https://tauri.app/start/prerequisites/).
 
 ```bash
@@ -21,9 +21,9 @@ Then open <http://127.0.0.1:5173>.
 | Command | Purpose |
 |---|---|
 | `npm run app` | Start the desktop client; it follows changes to the interface |
-| `scripts/release.sh` | Build the client for everyone, see below |
+| [`scripts/release.sh`](scripts/release.sh) | [Build the client for everyone](#building-a-version-for-everyone) |
 | `npm run dev` | Start only the interface, for a browser |
-| `npm run check` | Check the protocol copy, generated types, and code |
+| `npm run check` | Check the generated types and the code |
 | `npm test` | Run the tests |
 | `npm run build` | Build into `dist/` |
 
@@ -54,7 +54,7 @@ asks for your password at every start. `account.json` holds the rest, including 
 Games are in the folder `games/` next to `state/`. Set `MIESE_DIR` to another folder to try things out with a
 second account and separate games.
 
-`cargo test` in `src-tauri/` runs the tests of this part. `src/account.rs` describes how to also run the one that
+`cargo test` in `src-tauri/` runs the tests of this part. [`src/account.rs`](src-tauri/src/account.rs) describes how to also run the one that
 joins a real hub.
 
 ## Building a version for everyone
@@ -87,22 +87,24 @@ xcode-select --install
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
 ```
 
-Pack the committed source on your computer with `git archive -o client.tar.gz HEAD`, copy the file to the Mac, and
-unpack it there into a new folder. Then run in that folder:
+Then get the source and build:
 
 ```bash
+git clone https://github.com/miese-gg/lan.git
+cd lan/client
 npm ci
 scripts/release.sh macos
 ```
 
-Copy `release/macos.tar.gz` back and unpack it in your own `release/` folder: `tar xf macos.tar.gz`.
+Copy `release/macos.tar.gz` to the computer you publish from, and unpack it there in the folder `client/release/`:
+`tar xf macos.tar.gz`.
 
 The client is not signed by a registered developer, only "ad hoc" as Apple's processors require. It therefore must not
 be downloaded with a browser; the start page shows a line for the Terminal instead.
 
 ## Help with starting
 
-The hub's start page shows the same help.
+The hub's start page shows the same help. To set up a hub, see [its guide](../hub/deploy/README.md).
 
 **Windows**
 
@@ -139,18 +141,16 @@ If macOS asks whether miese.gg may find devices on your local network, allow it.
 
 ## Protocol
 
-The hub API is defined in the separate `spec` repository. `protocol/` holds pinned copies of the API
-and of shared test cases, and `protocol/source.json` records the commit they came from. The client
-therefore builds without that repository. Do not edit the copies or `src/api/schema.d.ts` by hand.
-
-To move to a newer committed version:
-
-```bash
-npm run protocol:update -- <path to the spec repository>
-npm run protocol:types
-```
+The hub's API is defined in [`spec/protocol`](../spec/protocol/README.md). `src/api/schema.d.ts` is generated from it; do
+not edit it by hand. After changing the API, run `make types`. The tests read the shared
+[test vectors](../spec/protocol/test-vectors/README.md) directly.
 
 ## Font
 
 The client includes [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) under the SIL Open Font
-License. The license text is in `public/licenses/`.
+License; see [its text](public/licenses/JetBrainsMono-OFL.txt).
+
+## License
+
+[AGPL-3.0 or later](../LICENSE), like the whole project. Every build in `release/` contains this text and the licenses of
+all included software.

@@ -8,7 +8,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/miesegg/hub/internal/manifest"
+	"github.com/miese-gg/lan/hub/internal/manifest"
 )
 
 var (

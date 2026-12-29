@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"regexp"
 
-	"github.com/miesegg/hub/internal/nickname"
-	"github.com/miesegg/hub/internal/nip49"
-	"github.com/miesegg/hub/internal/store"
-	"github.com/miesegg/hub/internal/strictjson"
+	"github.com/miese-gg/lan/hub/internal/nickname"
+	"github.com/miese-gg/lan/hub/internal/nip49"
+	"github.com/miese-gg/lan/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/strictjson"
 )
 
 var (

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 func (s *server) downloadArtifact(w http.ResponseWriter, r *http.Request, _ store.User, _ []byte) {

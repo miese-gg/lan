@@ -23,8 +23,8 @@ import (
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/btcsuite/btcd/btcec/v2/schnorr"
 
-	"github.com/miesegg/hub/internal/config"
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/config"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 const publicURL = "http://lanbox.local:8080"
@@ -71,7 +71,7 @@ func (h testHub) addUser(pubkey string) {
 }
 
 func TestSharedVectorsWithDatabase(t *testing.T) {
-	data, err := os.ReadFile("../../protocol/test-vectors/nip98-v1.json")
+	data, err := os.ReadFile("../../../spec/protocol/test-vectors/nip98-v1.json")
 	if err != nil {
 		t.Fatal(err)
 	}

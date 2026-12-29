@@ -16,10 +16,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/miesegg/hub/internal/api"
-	"github.com/miesegg/hub/internal/config"
-	"github.com/miesegg/hub/internal/nickname"
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/api"
+	"github.com/miese-gg/lan/hub/internal/config"
+	"github.com/miese-gg/lan/hub/internal/nickname"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 // version is replaced in release builds with -ldflags "-X main.version=...".

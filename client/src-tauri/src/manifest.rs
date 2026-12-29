@@ -298,7 +298,7 @@ mod tests {
 
     #[test]
     fn follows_the_shared_structure_cases() {
-        for case in cases(include_str!("../../protocol/release-manifest-v1.json")) {
+        for case in cases(include_str!("../../../spec/protocol/test-vectors/release-manifest-v1.json")) {
             let parsed = Manifest::from_value(case["manifest"].clone());
             assert_eq!(Value::from(parsed.is_some()), case["valid"], "{}", case["name"]);
         }
@@ -306,7 +306,7 @@ mod tests {
 
     #[test]
     fn follows_the_shared_rules_between_values() {
-        for case in cases(include_str!("../../protocol/release-manifest-semantics-v1.json")) {
+        for case in cases(include_str!("../../../spec/protocol/test-vectors/release-manifest-semantics-v1.json")) {
             let manifest = Manifest::from_value(case["manifest"].clone()).unwrap_or_else(|| panic!("{}", case["name"]));
             assert_eq!(Value::from(manifest.problems()), case["expected_errors"], "{}", case["name"]);
         }
@@ -314,7 +314,7 @@ mod tests {
 
     #[test]
     fn follows_the_shared_signature_cases() {
-        for case in cases(include_str!("../../protocol/release-manifest-signing-v1.json")) {
+        for case in cases(include_str!("../../../spec/protocol/test-vectors/release-manifest-signing-v1.json")) {
             assert_eq!(canonical(&case["manifest"]), case["canonical_json"].as_str().unwrap(), "{}", case["name"]);
             let result = Manifest::verify(case["submitted_json"].as_str().unwrap(), case["signature_hex"].as_str().unwrap());
             // The expected key is an input of these cases; in the app the author check does this.

@@ -113,6 +113,10 @@ ol li::before {
   padding: 2rem 1.2rem;
 }
 
+.start footer a {
+  color: var(--ink);
+}
+
 .start ul {
   display: grid;
   gap: 0.7rem;

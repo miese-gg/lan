@@ -1,11 +1,10 @@
 # If your user may not use Docker directly: make release-linux DOCKER="sudo docker"
 DOCKER ?= docker
-SPEC ?= ../spec
 APP := src-tauri/target/debug/miesegg
 export DOCKER
 
 .DEFAULT_GOAL := help
-.PHONY: help setup run dev web test test-interface test-app check build release-windows release-linux release-macos update-spec
+.PHONY: help setup run dev web test test-interface test-app check build release-windows release-linux release-macos types
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-18s %s\n", $$1, $$2 }'
@@ -46,6 +45,5 @@ release-linux: ## Build release/linux for the hub; needs Docker
 release-macos: ## Build release/macos for the hub; only on a Mac
 	scripts/release.sh macos
 
-update-spec: ## Copy the committed API and test cases from the spec repository
-	npm run protocol:update -- $(SPEC)
-	npm run protocol:types
+types: ## Generate the interface's types from the API in spec/ again
+	npm run types

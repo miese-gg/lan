@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/miesegg/hub/internal/nip98"
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/nip98"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 const (

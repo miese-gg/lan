@@ -1,6 +1,6 @@
 # Invite Registration and Current Identity v1
 
-This document supplements the normative operations and schemas in `openapi/hub-v1.yaml` for:
+This document supplements the normative operations and schemas in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml) for:
 
 - `POST /api/v1/auth/register`
 - `GET /api/v1/auth/me`

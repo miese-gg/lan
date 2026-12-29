@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 // TestClientDownload follows the client from the first admin to someone without an account.

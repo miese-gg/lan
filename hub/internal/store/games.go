@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/miesegg/hub/internal/nickname"
+	"github.com/miese-gg/lan/hub/internal/nickname"
 )
 
 // ClientGameID is the reserved entry for the desktop client itself.

@@ -18,7 +18,7 @@ import (
 	"golang.org/x/text/cases"
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/miesegg/hub/internal/strictjson"
+	"github.com/miese-gg/lan/hub/internal/strictjson"
 )
 
 // Reason says why a manifest was rejected. The values are the labels of the shared vectors.

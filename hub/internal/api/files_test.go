@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 func TestSharedFileAndGameRequests(t *testing.T) {

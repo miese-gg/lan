@@ -1,7 +1,7 @@
 # Signed Release Publication v1
 
 This document supplements `POST /api/v1/games/{game_id}/releases` and
-`GET /api/v1/releases/{release_id}` in `openapi/hub-v1.yaml`. The game must already exist; see
+`GET /api/v1/releases/{release_id}` in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml). The game must already exist; see
 [game-catalogue.md](./game-catalogue.md).
 
 ## Publication input

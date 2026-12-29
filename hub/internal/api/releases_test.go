@@ -15,7 +15,7 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2/schnorr"
 
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 func TestSharedReleaseRequests(t *testing.T) {

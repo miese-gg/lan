@@ -2,6 +2,7 @@
   "name": "miesegg-client",
   "version": "0.1.0-dev.0",
   "description": "miese.gg LAN desktop client",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,13 +12,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "npm run protocol:check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "check": "npm run types -- --check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "app": "tauri dev",
     "app:build": "tauri build",
-    "protocol:types": "openapi-typescript protocol/hub-v1.yaml -o src/api/schema.d.ts",
-    "protocol:check": "node scripts/protocol.mjs check && openapi-typescript protocol/hub-v1.yaml -o src/api/schema.d.ts --check",
-    "protocol:update": "node scripts/protocol.mjs update"
+    "types": "openapi-typescript ../spec/protocol/openapi/hub-v1.yaml -o src/api/schema.d.ts"
   },
   "devDependencies": {
     "@fontsource-variable/jetbrains-mono": "6.0.1",

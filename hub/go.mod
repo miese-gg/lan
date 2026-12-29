@@ -1,4 +1,4 @@
-module github.com/miesegg/hub
+module github.com/miese-gg/lan/hub
 
 go 1.27.5
 

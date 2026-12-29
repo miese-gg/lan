@@ -3,10 +3,11 @@
 Canonical, language-neutral contracts for the miese.gg hub and client.
 
 This directory contains specifications, golden test vectors, and reproducible validation
-tooling. It does not contain Go or Rust implementation libraries. The hub and client implement
-these contracts independently and prove compatible behaviour with the same vectors.
+tooling. It does not contain Go or Rust implementation libraries. The [hub](../../hub/README.md) and
+[client](../../client/README.md) implement these contracts independently and prove compatible behaviour
+with the same vectors.
 
-The product concept is maintained outside this repository. This directory is normative for wire
+The product concept is in [`design/concept.md`](../design/concept.md). This directory is normative for wire
 formats and signature behaviour; where a summary in the concept differs from a versioned
 contract here, the contract must make the change explicit rather than silently diverging.
 
@@ -59,7 +60,7 @@ placeholders.
 
 ## Tooling
 
-The Python environment is managed entirely by uv. `.venv/` and local uv caches are untracked;
+The Python environment is managed entirely by [uv](https://docs.astral.sh/uv/). `.venv/` and local uv caches are untracked;
 `.python-version`, `pyproject.toml`, and `uv.lock` are tracked so another host can recreate the
 same environment:
 
@@ -140,9 +141,9 @@ uv run python tools/validate_lan_sharing.py
 
 ## Consumer workflow
 
-1. Hub and client pin an exact protocol release during development.
+1. Hub and client are in the same repository, and their tests read the vectors directly from
+   [`test-vectors/`](./test-vectors/README.md). A contract and its implementations change together.
 2. Each consumer generates or implements its own types and validation.
-3. Each consumer runs all shared vectors plus its own implementation-specific tests.
-4. Compatibility CI checks supported hub/client combinations before release.
+3. Each consumer runs the shared vectors for everything it implements, plus its own tests.
 
 See [`COMPATIBILITY.md`](./COMPATIBILITY.md) for versioning and change rules.

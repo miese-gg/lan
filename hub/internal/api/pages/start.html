@@ -46,13 +46,14 @@
 </dl></li>
 </ul>
 </section>
-<section>
+{{with index .Client "macos"}}{{if .SHA256}}<section>
 <h1 class="label">Help with macOS</h1>
 <ul>
 <li>The line above puts the client into the folder Applications in your home folder and starts it. Use the same line to install it again.</li>
 <li>If macOS asks whether the client may find devices on your local network, allow it. Otherwise it can't reach the hub.</li>
 </ul>
-</section>
+</section>{{end}}{{end}}
+<footer class="quiet">Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>: <a href="https://github.com/miese-gg/lan">source code</a> and <a href="/assets/licenses.txt">all licenses</a></footer>
 </main>
 </body>
 </html>

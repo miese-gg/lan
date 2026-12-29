@@ -6,7 +6,7 @@ For Ubuntu Desktop. Do this **before** the party: building the hub needs the int
 
 ```bash
 sudo apt update
-sudo apt install docker.io docker-buildx docker-compose-v2
+sudo apt install git docker.io docker-buildx docker-compose-v2
 sudo usermod -aG docker $USER
 sudo hostnamectl set-hostname lanbox
 sudo reboot
@@ -27,16 +27,18 @@ It still sleeps when you close the lid, so leave it open.
 
 ## 2. Start the hub
 
-Copy the `hub` folder to the laptop, without its `data` folder if there is one. Then, in that folder:
-
 ```bash
+git clone https://github.com/miese-gg/lan.git
+cd lan/hub
 mkdir -p data/hub
 docker compose up -d --build
 docker compose exec hub hub create-admin <your nickname>
 ```
 
-Enter the printed code in the client, with `lanbox.local:8080` as the hub. The hub starts again by itself after a
+Enter the printed code in the [client](../../client/README.md#building-a-version-for-everyone), with `lanbox.local:8080` as the hub. The hub starts again by itself after a
 reboot.
+
+Run all commands below in the folder `lan/hub`.
 
 The defaults fit a laptop named `lanbox`. To change them, create a file named `.env` next to `compose.yaml`:
 
@@ -69,7 +71,7 @@ at the party, put the keyboard away.
 | See what the hub is doing | `docker compose logs -f` |
 | Stop, start | `docker compose stop`, `docker compose start` |
 | Another admin | `docker compose exec hub hub create-admin <nickname>` |
-| Update | Replace the files of the hub folder, keep `data` and `.env`, then `docker compose up -d --build` |
+| Update | `git pull`, then `docker compose up -d --build`. Accounts and games stay |
 
 If you install `make`, the same tasks have short names: `make up`, `make down`, `make logs`,
 `make docker-admin NAME=<nickname>`, and `make docker-kiosk`.

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/miesegg/hub/internal/config"
+	"github.com/miese-gg/lan/hub/internal/config"
 )
 
 func TestServeAndStop(t *testing.T) {

@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/miesegg/hub/internal/store"
-	"github.com/miesegg/hub/internal/strictjson"
+	"github.com/miese-gg/lan/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/strictjson"
 )
 
 const (

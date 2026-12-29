@@ -39,6 +39,14 @@ func TestPages(t *testing.T) {
 	if !strings.Contains(start, "lanbox.local:8080") || codes.MatchString(start) || strings.Contains(start, "Kart") {
 		t.Errorf("start page:\n%s", start)
 	}
+	for _, want := range []string{"https://github.com/miese-gg/lan", "/assets/licenses.txt"} {
+		if !strings.Contains(start, want) {
+			t.Errorf("start page has no link to %s", want)
+		}
+	}
+	if licenses := get("/assets/licenses.txt", 200); !strings.Contains(licenses, "GNU AFFERO") || !strings.Contains(licenses, "modernc.org/sqlite") {
+		t.Error("licenses are incomplete")
+	}
 	for _, target := range []string{"/kiosk", "/kiosk?key=", "/kiosk?key=wrong"} {
 		if refused := get(target, 403); codes.MatchString(refused) {
 			t.Errorf("%s shows a code", target)

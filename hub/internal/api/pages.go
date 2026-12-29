@@ -11,7 +11,7 @@ import (
 	texttemplate "text/template"
 	"time"
 
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 //go:embed pages

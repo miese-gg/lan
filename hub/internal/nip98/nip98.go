@@ -15,7 +15,7 @@ import (
 
 	"github.com/btcsuite/btcd/btcec/v2/schnorr"
 
-	"github.com/miesegg/hub/internal/strictjson"
+	"github.com/miese-gg/lan/hub/internal/strictjson"
 )
 
 // Reason says why a request was rejected. It is for logs and tests; clients only learn that

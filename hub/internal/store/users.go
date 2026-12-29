@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	"github.com/miesegg/hub/internal/nickname"
+	"github.com/miese-gg/lan/hub/internal/nickname"
 )
 
 // Member is a user as admins see them. PubKey is empty if the key was revoked without a new one.

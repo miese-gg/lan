@@ -6,8 +6,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/miesegg/hub/internal/nickname"
-	"github.com/miesegg/hub/internal/nip98"
+	"github.com/miese-gg/lan/hub/internal/nickname"
+	"github.com/miese-gg/lan/hub/internal/nip98"
 )
 
 var (

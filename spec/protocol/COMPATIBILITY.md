@@ -8,10 +8,10 @@ Three related versions must not be confused:
 |---|---|---|
 | Protocol package | `0.1.0-dev.0` | Version of the specifications and vectors in this directory |
 | Wire API major | `/api/v1` | Stable REST compatibility boundary once protocol 1.0.0 is released |
-| Hub/client release | `hub 0.1.0`, `client 0.2.3` | Independent implementation releases |
+| Hub and client release | `0.1.0` | One version for both; they are released together |
 
-The protocol package follows Semantic Versioning. Development pre-releases may change while
-consumers pin exact versions. Once `1.0.0` is tagged, the rules below are mandatory.
+The protocol package follows Semantic Versioning. Development pre-releases may change
+at any time, because hub and client in this repository change with them. Once `1.0.0` is tagged, the rules below are mandatory.
 
 ## Stable compatibility rules
 

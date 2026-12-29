@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { releaseNotes, type Game, type Release } from "./api/hub";
-import vectors from "../protocol/release-control-v1.json";
+import vectors from "../../spec/protocol/test-vectors/release-control-v1.json";
 import { formatSize, initials, percent, shortKey } from "./format";
 import { decide, Library, type InstalledGame } from "./library.svelte";
 import { sampleHub, sampleInstaller } from "./sample";

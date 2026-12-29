@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"unicode/utf8"
 
-	"github.com/miesegg/hub/internal/store"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 var userIDPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{8,64}$`)

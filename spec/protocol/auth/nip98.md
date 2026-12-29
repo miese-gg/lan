@@ -8,8 +8,8 @@ must not share serialization code accidentally.
 
 Normative external references:
 
-- NIP-01 event IDs and signatures: https://github.com/nostr-protocol/nips/blob/master/01.md
-- NIP-98 HTTP authentication: https://github.com/nostr-protocol/nips/blob/master/98.md
+- [NIP-01](https://github.com/nostr-protocol/nips/blob/master/01.md): event IDs and signatures
+- [NIP-98](https://github.com/nostr-protocol/nips/blob/master/98.md): HTTP authentication
 
 The miese profile and its vectors define the exact local behaviour even if an upstream draft
 adds optional behaviour later.
