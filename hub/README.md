@@ -3,8 +3,8 @@
 The server of the miese.gg LAN platform, written in Go. It is one program with a SQLite database.
 
 **Status:** early development. Accounts and games work, from uploading and publishing to editing and withdrawing.
-Admins manage invites and games in the desktop client. Recovery, live messages, LAN sharing, the user list, and
-reading the audit log will follow.
+Admins manage invites and games, and see all users, in the desktop client. Recovery, live messages, LAN sharing, and reading
+the audit log will follow.
 
 **Setting up a LAN party?** Follow [deploy/README.md](deploy/README.md), which uses Docker.
 

@@ -34,6 +34,7 @@ func newHandler(s *server) http.Handler {
 	mux.HandleFunc("GET /api/v1/auth/me", s.member("hub_unavailable", smallBody, s.getCurrentIdentity))
 	// Ten attempts at once, then ten per minute from one address.
 	mux.HandleFunc("POST /api/v1/auth/register", s.limited(newLimiter(10, 6*time.Second), s.registerUser))
+	mux.HandleFunc("GET /api/v1/admin/users", s.admin(s.listUsers))
 	mux.HandleFunc("GET /api/v1/admin/invites", s.admin(s.listInvites))
 	mux.HandleFunc("POST /api/v1/admin/invites", s.admin(s.createInvite))
 	mux.HandleFunc("POST /api/v1/admin/invites/{invite_id}/revoke", s.admin(s.revokeInvite))

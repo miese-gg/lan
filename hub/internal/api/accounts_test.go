@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -116,7 +117,7 @@ func TestFromFirstAdminToMember(t *testing.T) {
 	hub := newTestHub(t, now)
 	handler := newHandler(hub.server)
 	anni, flo, ben := newSigner(1), newSigner(2), newSigner(3)
-	const register, invites = "/api/v1/auth/register", "/api/v1/admin/invites"
+	const register, invites, users = "/api/v1/auth/register", "/api/v1/admin/invites", "/api/v1/admin/users"
 	expect := func(step string, status, wantStatus int, answer map[string]any, want map[string]any) {
 		t.Helper()
 		if status != wantStatus {
@@ -167,7 +168,7 @@ func TestFromFirstAdminToMember(t *testing.T) {
 
 	status, answer = call(t, handler, now, flo, "GET", "/api/v1/auth/me", nil)
 	expect("member signs in", status, 200, answer, map[string]any{"user_id": floID, "role": "member"})
-	for _, request := range [][2]string{{"GET", invites}, {"POST", invites}, {"POST", invites + "/" + inviteID + "/revoke"}} {
+	for _, request := range [][2]string{{"GET", users}, {"GET", invites}, {"POST", invites}, {"POST", invites + "/" + inviteID + "/revoke"}} {
 		status, answer = call(t, handler, now, flo, request[0], request[1], nil)
 		expect("member at "+request[1], status, 403, answer, failure("admin_required"))
 		status, answer = call(t, handler, now, ben, request[0], request[1], nil)
@@ -207,6 +208,24 @@ func TestFromFirstAdminToMember(t *testing.T) {
 	}
 	status, answer = call(t, handler, now, anni, "POST", invites+"/"+adminInvite+"/revoke", nil)
 	expect("revoke", status, 200, answer, map[string]any{"status": "revoked", "code": nil, "revoked_at": "2027-01-15T08:00:00Z"})
+
+	status, answer = call(t, handler, now, anni, "GET", users+"?q=FL", nil)
+	expect("find a user", status, 200, answer, map[string]any{"next_after": nil})
+	want := map[string]any{"user_id": floID, "nickname": "Flo", "role": "member", "active_pubkey": flo.pubkey(),
+		"created_at": "2027-01-15T08:00:00Z", "last_seen_at": "2027-01-15T08:00:00Z"}
+	if found := answer["users"].([]any); len(found) != 1 || !maps.Equal(found[0].(map[string]any), want) {
+		t.Errorf("found %v, want %v", found, want)
+	}
+	status, answer = call(t, handler, now, anni, "GET", users+"?limit=1", nil)
+	expect("first page", status, 200, answer, nil)
+	firstID := answer["users"].([]any)[0].(map[string]any)["user_id"]
+	if answer["next_after"] != firstID {
+		t.Errorf("next_after is %v, want %v", answer["next_after"], firstID)
+	}
+	for _, query := range []string{"?limit=0", "?limit=101", "?q=", "?q=a&q=b", "?q=%ff", "?q=" + strings.Repeat("a", 33), "?after=short", "?a=%zz"} {
+		status, answer = call(t, handler, now, anni, "GET", users+query, nil)
+		expect(query, status, 400, answer, failure("invalid_request"))
+	}
 
 	hub.exec("DROP TABLE invites")
 	status, answer = call(t, handler, now, anni, "GET", invites, nil)
