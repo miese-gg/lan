@@ -3,6 +3,7 @@
   import type { Game, Hub } from "../api/hub";
   import AdminGames from "../components/AdminGames.svelte";
   import AdminInvites from "../components/AdminInvites.svelte";
+  import AdminUsers from "../components/AdminUsers.svelte";
 
   interface Props {
     hub: Hub;
@@ -14,7 +15,7 @@
   }
   let { hub, admin, managed, address, onchange }: Props = $props();
 
-  const AREAS = { invites: "Invites", games: "Games" } as const;
+  const AREAS = { invites: "Invites", games: "Games", users: "Users" } as const;
   let area = $state<keyof typeof AREAS>("invites");
 </script>
 
@@ -28,8 +29,10 @@
 
 {#if area === "invites"}
   <AdminInvites {admin} {address} />
-{:else}
+{:else if area === "games"}
   <AdminGames {hub} {admin} {managed} {onchange} />
+{:else}
+  <AdminUsers {admin} />
 {/if}
 
 <style>

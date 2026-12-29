@@ -31,6 +31,10 @@ fn manages_a_real_hub() {
     assert_eq!(run(invites(&admin, Some(&id(&secret)))).unwrap()["invites"][0]["status"], "used");
     let refused = Some(Failure::new("admin_required"));
     assert_eq!(run(invites(&member, None)).err(), refused);
+    assert_eq!(run(users(&member, None)).err(), refused);
+    let people = run(users(&admin, None)).unwrap();
+    let guest = people["users"].as_array().unwrap().iter().find(|user| user["nickname"] == "Guest").unwrap();
+    assert_eq!((&guest["role"], &guest["active_pubkey"]), (&json!("member"), &json!(member.key().public_hex())));
 
     let game = json!({"game_id": "my-game", "title": "My Game", "description_md": "", "tags": []});
     run(member.change(Method::POST, "/api/v1/games", Body::Json(&game))).unwrap();

@@ -8,10 +8,19 @@ use crate::hub::{Body, Failure};
 
 type Result = std::result::Result<Value, Failure>;
 
+/// Returns one page of users in the order of their IDs.
+pub async fn users(hub: &Connection, after: Option<&str>) -> Result {
+    page(hub, "users", after).await
+}
+
 /// Returns one page of invites, the newest first.
 pub async fn invites(hub: &Connection, after: Option<&str>) -> Result {
+    page(hub, "invites", after).await
+}
+
+async fn page(hub: &Connection, list: &str, after: Option<&str>) -> Result {
     let after = after.map(|id| format!("&after={id}")).unwrap_or_default();
-    hub.get(&format!("/api/v1/admin/invites?limit=100{after}")).await
+    hub.get(&format!("/api/v1/admin/{list}?limit=100{after}")).await
 }
 
 /// The answer is the only one that contains the code of an admin invite.

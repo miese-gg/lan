@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { describe, expect, test, vi } from "vitest";
 import App from "./App.svelte";
-import { inviteLink, type Admin, type Invite } from "./admin.svelte";
+import { inviteLink, type Admin, type Invite, type User } from "./admin.svelte";
 import { HubError, type Game } from "./api/hub";
 import { parseInvite, type Desktop, type SessionState } from "./desktop";
 import { parseTags, suggestId, type Publisher, type PublishStep } from "./publisher";
@@ -25,6 +25,7 @@ const publisherWith = (changes: Partial<Publisher>): Publisher => ({
 });
 
 const adminWith = (changes: Partial<Admin>): Admin => ({
+  listUsers: async () => ({ users: [], next_after: null }),
   listInvites: async () => ({ invites: [], next_after: null }),
   createInvite: vi.fn(),
   revokeInvite: vi.fn(),
@@ -196,6 +197,33 @@ describe("admin", () => {
   });
   const game = async (title: string) => within(await screen.findByRole("listitem", { name: title }));
 
+  const person = (nickname: string, changes: Partial<User>): User => ({
+    user_id: `user_${nickname}_1234`, nickname, role: "member", active_pubkey: "cd".repeat(32), created_at: "2026-12-27T10:00:00Z", last_seen_at: null, ...changes,
+  });
+
+  test("lists all users by name", async () => {
+    const listUsers = vi.fn<Admin["listUsers"]>(async (after) =>
+      after
+        ? { users: [person("anni", { role: "admin", last_seen_at: "2026-12-29T11:00:00Z" })], next_after: null }
+        : { users: [person("mia", { active_pubkey: null }), person("Ben", {})], next_after: "user_ben_1234" });
+    start(boss, { admin: adminWith({ listUsers }) });
+    await press("Admin");
+    await press("Users");
+    const rows = await screen.findAllByRole("row");
+    expect(rows.slice(1).map((row) => within(row).getByRole("rowheader").textContent)).toEqual(["anni", "Ben", "mia"]);
+    expect(rows[1]!.textContent).toMatch(/Admin/);
+    expect(rows[2]!.textContent).toMatch(/cdcd…cdcd/);
+    expect(rows[3]!.textContent).toMatch(/no key.*never/);
+  });
+
+  test("explains that an older hub must be updated", async () => {
+    start(boss, { admin: adminWith({ listUsers: () => Promise.reject(new HubError("not_found")) }) });
+    await press("Admin");
+    expect(await screen.findByText("No open invites.")).toBeTruthy();
+    await press("Users");
+    expect(await screen.findByText(/Update the hub/)).toBeTruthy();
+  });
+
   test("members don't see the page", async () => {
     start(ready);
     await screen.findByRole("heading", { level: 1, name: "Library" });
@@ -204,8 +232,9 @@ describe("admin", () => {
 
   test("creates, lists, and revokes invites", async () => {
     let invites = [invite(1, { created_by: null })];
-    const old = invite(2, { status: "used", code: null, used_at: "2026-12-29T11:00:00Z" });
+    const old = invite(2, { status: "used", code: null, used_at: "2026-12-29T11:00:00Z", used_by: "user_mia_1234" });
     const admin = adminWith({
+      listUsers: async () => ({ users: [person("mia", {})], next_after: null }),
       listInvites: async (after) => (after ? { invites: [old], next_after: null } : { invites, next_after: "invite_00000001" }),
       createInvite: vi.fn(async (role) => {
         invites = [invite(3, { role, code: null }), ...invites];
@@ -221,6 +250,7 @@ describe("admin", () => {
     expect(await screen.findByRole("button", { name: "Copy CODE-0001" })).toBeTruthy();
     expect(screen.getByText(/created by the hub/)).toBeTruthy();
     expect(screen.getByText("Earlier (1)")).toBeTruthy();
+    expect(await screen.findByText(/^Used by mia, /)).toBeTruthy();
     await fireEvent.change(screen.getByLabelText("Invite for"), { target: { value: "admin" } });
     await press("Create invite");
     expect(await screen.findByText("BOSS-0003")).toBeTruthy();

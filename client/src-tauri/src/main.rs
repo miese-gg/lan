@@ -46,6 +46,7 @@ fn main() {
             commands::publish,
             commands::check_update,
             commands::restart_update,
+            commands::list_users,
             commands::list_invites,
             commands::create_invite,
             commands::revoke_invite,

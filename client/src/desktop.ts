@@ -71,6 +71,7 @@ export const desktop: Desktop = {
     restart: () => call("restart_update"),
   },
   admin: {
+    listUsers: (after) => call("list_users", { after }),
     listInvites: (after) => call("list_invites", { after }),
     createInvite: (role, seconds) => call("create_invite", { role, seconds }),
     revokeInvite: (inviteId) => call("revoke_invite", { inviteId }),

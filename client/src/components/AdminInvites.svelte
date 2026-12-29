@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { allInvites, inviteLink, type Admin, type Invite, type Role } from "../admin.svelte";
+  import { allInvites, allUsers, inviteLink, type Admin, type Invite, type Role } from "../admin.svelte";
   import { describeError } from "../api/hub";
   import { formatTime } from "../format";
 
@@ -12,6 +12,8 @@
   ] as const;
 
   let invites = $state.raw<Invite[] | undefined>();
+  /** Nicknames by user ID. Without them, the list only says less. */
+  let names = $state.raw(new Map<string, string>());
   let problem = $state("");
   let busy = $state(false);
   let role = $state<Role>("member");
@@ -34,7 +36,13 @@
     }
   }
 
-  const load = () => attempt(async () => void (invites = await allInvites(admin)));
+  async function refresh() {
+    const users = allUsers(admin).catch(() => []);
+    invites = await allInvites(admin);
+    names = new Map((await users).map((user) => [user.user_id, user.nickname]));
+  }
+
+  const load = () => attempt(refresh);
   void load();
 
   const create = () =>
@@ -42,14 +50,14 @@
       created = undefined;
       created = await admin.createInvite(role, seconds);
       role = "member"; // Nobody should create a second admin invite by accident.
-      invites = await allInvites(admin);
+      await refresh();
     });
 
   const revoke = (invite: Invite) =>
     attempt(async () => {
       await admin.revokeInvite(invite.invite_id);
       if (created?.invite_id === invite.invite_id) created = undefined;
-      invites = await allInvites(admin);
+      await refresh();
     });
 
   async function copy(text: string, name: string) {
@@ -61,8 +69,14 @@
     }
   }
 
+  function origin(invite: Invite): string {
+    const name = invite.created_by ? names.get(invite.created_by) : "the hub";
+    return name ? `, created by ${name}` : "";
+  }
+
   function ended(invite: Invite): string {
-    if (invite.used_at) return `Used ${formatTime(invite.used_at)}`;
+    const user = invite.used_by && names.get(invite.used_by);
+    if (invite.used_at) return `Used ${user ? `by ${user}, ` : ""}${formatTime(invite.used_at)}`;
     if (invite.revoked_at) return `Revoked ${formatTime(invite.revoked_at)}`;
     return `Expired ${formatTime(invite.expires_at)}`;
   }
@@ -101,7 +115,7 @@
     {#each open as invite (invite.invite_id)}
       <li>
         <span class="code">{invite.code ?? "code hidden"}</span>
-        <span>{invite.role === "admin" ? "Admin" : "Member"} <span class="quiet">until {formatTime(invite.expires_at)}{invite.created_by ? "" : ", created by the hub"}</span></span>
+        <span>{invite.role === "admin" ? "Admin" : "Member"} <span class="quiet">until {formatTime(invite.expires_at)}{origin(invite)}</span></span>
         <span class="buttons">
           {#if invite.code}<button class="btn" onclick={() => copy(invite.code!, "Code")}>Copy <span class="visually-hidden">{invite.code}</span></button>{/if}
           <button class="btn" disabled={busy} onclick={() => revoke(invite)}>Revoke <span class="visually-hidden">{invite.code ?? "admin invite"}</span></button>

@@ -301,6 +301,12 @@ async fn connection(app: &AppHandle, state: &App) -> Result<Connection> {
 }
 
 #[tauri::command]
+pub async fn list_users(app: AppHandle, state: State<'_, App>, after: Option<String>) -> Result<Value> {
+    let after = after.as_deref().map(segment).transpose()?;
+    admin::users(&connection(&app, &state).await?, after).await
+}
+
+#[tauri::command]
 pub async fn list_invites(app: AppHandle, state: State<'_, App>, after: Option<String>) -> Result<Value> {
     let after = after.as_deref().map(segment).transpose()?;
     admin::invites(&connection(&app, &state).await?, after).await

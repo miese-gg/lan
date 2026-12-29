@@ -3,10 +3,13 @@ import { CLIENT_ID, type Game, type Hub } from "./api/hub";
 
 export type Invite = components["schemas"]["Invite"];
 export type InviteList = components["schemas"]["InviteList"];
+export type User = components["schemas"]["AdminUser"];
+export type UserList = components["schemas"]["AdminUserList"];
 export type Role = Invite["role"];
 
 /** What only admins can do. The hub checks that; hiding the page is not enough. */
 export interface Admin {
+  listUsers(after?: string): Promise<UserList>;
   listInvites(after?: string): Promise<InviteList>;
   /** Only this answer contains the code of an admin invite. */
   createInvite(role: Role, seconds: number): Promise<Invite>;
@@ -53,6 +56,18 @@ export async function allInvites(admin: Admin): Promise<Invite[]> {
     after = page.next_after;
   } while (after);
   return invites;
+}
+
+/** Every user, sorted by nickname. */
+export async function allUsers(admin: Admin): Promise<User[]> {
+  const users: User[] = [];
+  let after: string | null = null;
+  do {
+    const page: UserList = await admin.listUsers(after ?? undefined);
+    users.push(...page.users);
+    after = page.next_after;
+  } while (after);
+  return users.sort((a, b) => a.nickname.localeCompare(b.nickname));
 }
 
 /** A link that fills in both fields when somebody pastes it into the client. */

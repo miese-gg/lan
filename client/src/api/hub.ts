@@ -107,6 +107,8 @@ export function describeError(error: unknown): string {
       return "Something in the form isn't allowed. Check what you entered.";
     case "game_not_found":
       return "This game doesn't exist on the hub.";
+    case "not_found":
+      return "The hub is older than this client and can't do this yet. Update the hub.";
     case "rate_limited":
       return "Too many requests. Wait a moment and try again.";
     default:
