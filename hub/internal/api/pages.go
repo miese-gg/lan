@@ -31,6 +31,8 @@ type page struct {
 	Code     string
 	Overview store.Overview
 	Free     string
+	// Problem tells that the hub has a problem, instead of the link.
+	Problem bool
 }
 
 // startPage is public and tells nothing about members or games.
@@ -137,7 +139,7 @@ func (s *server) kioskPage(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if ctx.Err() == nil {
 			s.log.Error("request failed", "path", r.URL.Path, "error", err)
-			s.writePage(w, http.StatusServiceUnavailable, "kiosk-refused.html", page{})
+			s.writePage(w, http.StatusServiceUnavailable, "kiosk-refused.html", page{Problem: true})
 		}
 		return
 	}

@@ -9,8 +9,11 @@
 <body class="start">
 <header><b>MIESE.GG</b></header>
 <main>
-<h1>This screen can't be shown</h1>
-<p>The link is no longer valid, or the hub has a problem. On the hub's computer, run <b>hub kiosk</b> for a new link. The hub's log explains problems.</p>
+{{if .Problem}}<h1>The hub has a problem</h1>
+<p>The link is fine. The hub's log explains what is wrong.</p>
+{{else}}<h1>This link isn't valid</h1>
+<p>This hub doesn't know the link. Perhaps a newer one was made, or it belongs to another hub.</p>
+<p>For a new link, run <b>hub kiosk</b> on the hub's computer, with the same settings as the running hub.</p>{{end}}
 </main>
 </body>
 </html>

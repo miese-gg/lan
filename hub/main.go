@@ -7,12 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -90,13 +92,27 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	}
 }
 
+// openExisting opens the data of a hub that has been started before, and returns its folder.
+// Creating data here would print a code that no running hub knows.
+func openExisting(ctx context.Context, cfg config.Config) (*store.Store, string, error) {
+	folder, err := filepath.Abs(cfg.DataDir)
+	if err != nil {
+		return nil, "", err
+	}
+	if _, err := os.Stat(filepath.Join(folder, "hub.db")); errors.Is(err, fs.ErrNotExist) {
+		return nil, "", fmt.Errorf("there is no hub in %s. Start the hub first, or set MIESE_DATA_DIR to the same folder as the running hub", folder)
+	}
+	db, err := store.Open(ctx, folder)
+	return db, folder, err
+}
+
 // createAdmin prints a one-time admin invite. It works while the hub is running. The nickname
 // only labels the output; the new admin registers normally with a key of their own.
 func createAdmin(ctx context.Context, cfg config.Config, name string, out io.Writer) error {
 	if !nickname.Valid(name) {
 		return errors.New("a nickname has 1 to 32 characters without spaces, @, or slashes")
 	}
-	db, err := store.Open(ctx, cfg.DataDir)
+	db, folder, err := openExisting(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -108,13 +124,13 @@ func createAdmin(ctx context.Context, cfg config.Config, name string, out io.Wri
 		return err
 	}
 	link := "miesegg://join?" + url.Values{"hub": {cfg.PublicURL}, "code": {invite.Code}}.Encode()
-	_, err = fmt.Fprintf(out, "Admin invite for %s. It works once and expires in 24 hours.\n\n  Code: %s\n  Link: %s\n", name, invite.Code, link)
+	_, err = fmt.Fprintf(out, "Admin invite for %s. It works once and expires in 24 hours.\n\n  Code: %s\n  Link: %s\n\nIt belongs to the hub with its data in %s.\n", name, invite.Code, link, folder)
 	return err
 }
 
 // createKioskLink prints the secret link for the kiosk screen. It works while the hub is running.
 func createKioskLink(ctx context.Context, cfg config.Config, out io.Writer) error {
-	db, err := store.Open(ctx, cfg.DataDir)
+	db, folder, err := openExisting(ctx, cfg)
 	if err != nil {
 		return err
 	}
@@ -123,7 +139,7 @@ func createKioskLink(ctx context.Context, cfg config.Config, out io.Writer) erro
 	if err := db.SetKioskKey(ctx, key); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(out, "Kiosk screen. Whoever has this link can see invite codes. Earlier links no longer work.\n\n  %s/kiosk?key=%s\n", cfg.PublicURL, key)
+	_, err = fmt.Fprintf(out, "Kiosk screen. Whoever has this link can see invite codes. Earlier links no longer work.\n\n  %s/kiosk?key=%s\n\nIt belongs to the hub with its data in %s.\n", cfg.PublicURL, key, folder)
 	return err
 }
 

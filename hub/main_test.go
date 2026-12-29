@@ -9,11 +9,14 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/miese-gg/lan/hub/internal/config"
+	"github.com/miese-gg/lan/hub/internal/store"
 )
 
 func TestServeAndStop(t *testing.T) {
@@ -64,10 +67,33 @@ func TestInvalidCommands(t *testing.T) {
 func TestCreateAdmin(t *testing.T) {
 	cfg := config.Config{PublicURL: "http://lanbox.local:8080", DataDir: t.TempDir()}
 	var out bytes.Buffer
+	// Without a hub, the commands must not create data that no running hub uses.
+	if createAdmin(t.Context(), cfg, "Mia", &out) == nil || createKioskLink(t.Context(), cfg, &out) == nil || out.Len() > 0 {
+		t.Errorf("without a hub: %s", &out)
+	}
+	if files, err := os.ReadDir(cfg.DataDir); err != nil || len(files) > 0 {
+		t.Errorf("created %v, %v", files, err)
+	}
+	hub, err := store.Open(t.Context(), cfg.DataDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hub.Close()
+	if err := createKioskLink(t.Context(), cfg, &out); err != nil {
+		t.Fatal(err)
+	}
+	key := regexp.MustCompile(`/kiosk\?key=(\S+)\n`).FindStringSubmatch(out.String())
+	if key == nil || !strings.Contains(out.String(), cfg.DataDir) {
+		t.Fatalf("unexpected output:\n%s", &out)
+	}
+	if valid, err := hub.IsKioskKey(t.Context(), key[1]); err != nil || !valid {
+		t.Errorf("the running hub refuses the link: %v", err)
+	}
+	out.Reset()
 	if err := createAdmin(t.Context(), cfg, "Mia", &out); err != nil {
 		t.Fatal(err)
 	}
-	pattern := `^Admin invite for Mia\..*\n\n  Code: ([0-9A-Z-]{14})\n  Link: (.*)\n$`
+	pattern := `^Admin invite for Mia\..*\n\n  Code: ([0-9A-Z-]{14})\n  Link: (.*)\n\nIt belongs .*\n$`
 	match := regexp.MustCompile(pattern).FindStringSubmatch(out.String())
 	if match == nil {
 		t.Fatalf("unexpected output:\n%s", &out)
