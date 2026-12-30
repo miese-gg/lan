@@ -63,9 +63,11 @@ deploy/kiosk.sh
 ```
 
 It shows the address, an invite code, and the newest games. As soon as somebody uses the code, the next one
-appears. Leave it with Alt+F4. Every start makes a new secret link, and the old one stops working.
+appears. Close it with Alt+F4 or `deploy/kiosk.sh stop`; the hub keeps running. Every start makes a new secret link,
+and the old one stops working.
 
-For the screen to come back after a reboot, turn on automatic login in the settings of Ubuntu under Users.
+For the screen to come back after a reboot, turn on automatic login in the settings of Ubuntu under Users. To no longer
+show it after login, run `deploy/kiosk.sh uninstall`.
 
 Whoever can use the keyboard of the LAN hub can close the screen and control the hub. If you don't know everyone
 at the party, put the keyboard away.

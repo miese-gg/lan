@@ -8,6 +8,10 @@ client work together, so update the hub first, then the client.
 
 ## [Unreleased]
 
+### Added
+
+- `deploy/kiosk.sh stop` closes the kiosk screen, and `uninstall` no longer shows it after login.
+
 ## [0.1.1] - 2026-12-30
 
 The hub changes its database at the first start. Make a [backup](hub/deploy/README.md#backup) before you update.
