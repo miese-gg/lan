@@ -68,7 +68,7 @@ test("joins a hub and shows its games without sample data", async () => {
   await fillJoinForm();
   await press("Join");
   expect(await screen.findByRole("heading", { level: 3, name: "OpenArena" })).toBeTruthy();
-  expect(backend.join).toHaveBeenCalledWith({ hub: "lanbox.local:8080", inviteCode: "7K2Q-9FXM-3BCD", nickname: "Flo", password: "correct horse" });
+  expect(backend.join).toHaveBeenCalledWith({ hub: "lanbox.local", inviteCode: "7K2Q-9FXM-3BCD", nickname: "Flo", password: "correct horse" });
   expect(screen.queryByLabelText("Sample data")).toBeNull();
 });
 

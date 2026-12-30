@@ -79,7 +79,7 @@ export function createSample(scenario: Scenario, speed: { delay?: number; tick?:
   return {
     session: {
       online: scenario !== "offline",
-      address: "http://lanbox.local:8080",
+      address: "http://lanbox.local",
       user: {
         user_id: "user_01J3MIESE7K2Q9F4",
         active_pubkey: "4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",

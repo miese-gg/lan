@@ -4,7 +4,7 @@
 
   let { onjoin }: { onjoin: (request: JoinRequest) => Promise<void> } = $props();
 
-  let hub = $state("lanbox.local:8080");
+  let hub = $state("lanbox.local");
   let inviteCode = $state("");
   let nickname = $state("");
   let password = $state("");

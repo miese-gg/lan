@@ -86,7 +86,7 @@ the party.
 ```
 ┌────────────────────── lanbox (LAN hub, Linux, docker compose) ──────────────────────┐
 │                                                                                     │
-│  hub  (Go, one container, published :8080)                                          │
+│  hub  (Go, one container, published :80)                                            │
 │    /api/v1/*   NIP-98 authenticated JSON API                                        │
 │                  identity · catalogue · uploads · releases · rooms · KB · admin      │
 │    /ws/v1      WebSocket: notifications · presence · chat push · KB edit pings       │
@@ -108,7 +108,7 @@ the party.
    (Windows / Linux / macOS)                      joined via mumble:// deep link
 ```
 
-Three containers, two published ports (`8080/tcp`, `64738/tcp+udp`), one application
+Three containers, two published ports (`80/tcp`, `64738/tcp+udp`), one application
 database, plus Mumble's own state database. Voice is optional: hub startup and all
 non-voice features continue when murmur or voicebridge is unavailable.
 
@@ -117,9 +117,9 @@ non-voice features continue when murmur or voicebridge is unavailable.
 | Path | Mechanism |
 |---|---|
 | Already installed | Client remembers last canonical hub URL and reconnects |
-| Fresh Windows machine | Type `lanbox.local:8080` |
-| Invite | `miesegg://join?hub=http://lanbox.local:8080&code=XXXX` handled by the client's custom URL scheme |
-| Landing page | `http://lanbox.local:8080/` — plain browser, downloads the client |
+| Fresh Windows machine | Type `lanbox.local` |
+| Invite | `miesegg://join?hub=http://lanbox.local&code=XXXX` handled by the client's custom URL scheme |
+| Landing page | `http://lanbox.local/` — plain browser, downloads the client |
 
 The hub's canonical address comes from `MIESE_PUBLIC_URL`, never a hardcoded client URL.
 The client uses this exact origin in NIP-98 URL tags. The hub redirects or rejects requests
@@ -462,7 +462,7 @@ or one that an admin uploads, and signs it with its own key. It uses the same si
 
 - **First install:** download a zip (Windows) or tar.gz (Linux) from the landing page, unpack it
   into a folder the user can write to, and start the client. There is no installer. On macOS, one line in the
-  Terminal loads and starts the client: `curl -fsSL http://lanbox.local:8080/install.sh | sh`.
+  Terminal loads and starts the client: `curl -fsSL http://lanbox.local/install.sh | sh`.
 - **Update:** the client downloads the offered release in the background, verifies the manifest
   signature and every file, and then shows "Update ready, restart".
 - **Swap:** Windows does not let a running program overwrite its own file, but lets it rename the
@@ -815,7 +815,7 @@ image itself; the [planned releases](#releases-planned) will contain it ready to
 
 The hub never depends on them.
 
-- Host firewall: open `8080/tcp`, `64738/tcp`, `64738/udp`.
+- Host firewall: open `80/tcp`, `64738/tcp`, `64738/udp`.
 - Configure the host's Avahi hostname explicitly as `lanbox`; do not assume it accidentally
   matches. RFC 6762/mDNS must work on the wired network.
 - Containers start again on boot by themselves (`restart: unless-stopped`).

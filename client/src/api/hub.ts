@@ -31,7 +31,7 @@ export function describeError(error: unknown): string {
     case "offline":
       return "The hub can't be reached. Check that you are connected to the LAN by cable.";
     case "invalid_address":
-      return "This is not a valid hub address. It looks like lanbox.local:8080.";
+      return "This is not a valid hub address. It looks like lanbox.local or lanbox.local:8080.";
     case "not_a_hub":
       return "There is no miese.gg hub at this address, or it is too old or too new for this client.";
     case "wrong_clock":

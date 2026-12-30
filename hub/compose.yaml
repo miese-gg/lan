@@ -1,4 +1,4 @@
-# Starts the LAN hub. See deploy/README.md. Settings go into a file named .env.
+# Starts the LAN hub. See deploy/README.md. Settings go into a file named .env; see .env.example.
 name: miese
 
 services:
@@ -7,11 +7,11 @@ services:
     image: miese-hub
     restart: unless-stopped
     ports:
-      - "${MIESE_PORT:-8080}:8080"
+      - "${MIESE_PORT:-80}:8080"
     # The owner of the data folder. "id -u" and "id -g" print the numbers.
     user: "${MIESE_USER:-1000:1000}"
     environment:
-      MIESE_PUBLIC_URL: "${MIESE_PUBLIC_URL:-http://lanbox.local:8080}"
+      MIESE_PUBLIC_URL: "${MIESE_PUBLIC_URL:-http://lanbox.local}"
     volumes:
       - type: bind
         source: "${MIESE_DATA:-./data/hub}"

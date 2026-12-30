@@ -46,7 +46,7 @@ If the window doesn't open, install WebKitGTK 4.1:
 **macOS**
 
 ```bash
-curl -fsSL http://lanbox.local:8080/install.sh | sh
+curl -fsSL http://lanbox.local/install.sh | sh
 ```
 
 If macOS asks whether miese.gg may find devices on your local network, allow it.

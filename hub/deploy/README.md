@@ -36,7 +36,7 @@ docker compose up -d --build
 docker compose exec hub hub create-admin <your nickname>
 ```
 
-Enter the printed code in the client, with `lanbox.local:8080` as the hub. The hub starts again by itself after a
+Enter the printed code in the client, with `lanbox.local` as the hub. The hub starts again by itself after a
 reboot.
 
 This hub doesn't contain the client yet; the [finished releases](../../spec/design/concept.md#releases-planned) will.
@@ -45,12 +45,13 @@ publish it under **Admin → Client**. Then the start page offers it to everyone
 
 Run all commands below in the folder `lan/hub`.
 
-The defaults fit a LAN hub named `lanbox`. To change them, create a file named `.env` next to `compose.yaml`:
+The defaults fit a LAN hub named `lanbox`. To change them, copy the template with
+`cp .env.example .env` and edit the copy:
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `MIESE_PUBLIC_URL` | `http://lanbox.local:8080` | Exact address that players use. Accounts only work with this address |
-| `MIESE_PORT` | `8080` | Port on the LAN hub; it must match the address above |
+| `MIESE_PUBLIC_URL` | `http://lanbox.local` | Exact address that players use. Accounts only work with this address |
+| `MIESE_PORT` | `80` | Port on the LAN hub. Any other port must also be in the address, like `http://lanbox.local:8080` |
 | `MIESE_USER` | `1000:1000` | Owner of the data folder: the output of `id -u` and `id -g` |
 | `MIESE_DATA` | `./data/hub` | Folder for the database and all games |
 
@@ -99,6 +100,8 @@ start the hub.
 
 - **`lanbox.local` isn't found:** try `ping lanbox.local` on the LAN hub and on another computer. Both must be in
   the same network. Some guest networks and routers keep computers apart.
+- **"address already in use":** another program, often a web server, uses port 80. Stop it, or set another
+  `MIESE_PORT` together with `MIESE_PUBLIC_URL`.
 - **"bind source path does not exist":** create the data folder with `mkdir -p data/hub`.
 - **"permission denied" in the log:** the data folder belongs to someone else. Set `MIESE_USER`.
 - **"wrong clock" in the client:** the clocks of the LAN hub and the player differ by more than a minute.

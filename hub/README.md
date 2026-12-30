@@ -41,7 +41,7 @@ use `MIESE_DATA_DIR=/tmp/hub make kiosk`. The commands print the folder they use
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `MIESE_PUBLIC_URL` | required | Exact address that clients use, such as `http://lanbox.local:8080` |
+| `MIESE_PUBLIC_URL` | required | Exact address that clients use, such as `http://lanbox.local`. The default port 80 is left out |
 | `MIESE_MUMBLE_URL` | public host, port 64738 | Host and port of the voice server, which clients don't use yet |
 | `MIESE_LISTEN` | `:8080` | Local address and port |
 | `MIESE_DATA_DIR` | `data/hub` | Folder for the database and game files |

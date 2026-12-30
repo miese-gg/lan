@@ -11,7 +11,7 @@ import (
 )
 
 type Config struct {
-	// PublicURL is the exact origin clients use, such as http://lanbox.local:8080. Signed
+	// PublicURL is the exact origin clients use, such as http://lanbox.local. Signed
 	// requests contain it, so it must match what clients see. It has no trailing slash.
 	PublicURL string
 	// MumbleURL is the voice server's host and port.
@@ -52,7 +52,7 @@ func Load(getenv func(string) string) (Config, error) {
 
 func parseOrigin(value string) (*url.URL, error) {
 	if value == "" {
-		return nil, errors.New("must be set, for example http://lanbox.local:8080")
+		return nil, errors.New("must be set, for example http://lanbox.local")
 	}
 	origin, err := url.Parse(strings.TrimSuffix(value, "/"))
 	if err != nil {
