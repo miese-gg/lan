@@ -25,6 +25,7 @@ var installTemplate = texttemplate.Must(texttemplate.ParseFS(pageFiles, "pages/i
 type page struct {
 	Address string
 	URL     string
+	Hub     string // the hub's own version
 	// Client holds the app by system, and Version its version.
 	Client   map[string]store.ClientFile
 	Version  string
@@ -48,7 +49,7 @@ func (s *server) startPage(w http.ResponseWriter, r *http.Request) {
 // joinPage is what both pages say about joining.
 func (s *server) joinPage(ctx context.Context) (page, error) {
 	client, err := s.store.Client(ctx)
-	shown := page{Address: s.shortAddress(), URL: s.config.PublicURL, Client: client}
+	shown := page{Address: s.shortAddress(), URL: s.config.PublicURL, Hub: s.version, Client: client}
 	for _, file := range client {
 		shown.Version = file.Version
 	}

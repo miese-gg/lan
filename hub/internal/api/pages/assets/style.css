@@ -263,6 +263,10 @@ dd {
   color: var(--muted);
 }
 
+.kiosk .version {
+  margin-left: auto;
+}
+
 .kiosk footer b {
   color: var(--ink);
 }

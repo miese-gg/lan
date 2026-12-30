@@ -11,6 +11,7 @@ import (
 func TestPages(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
 	hub := newTestHub(t, now)
+	hub.version = "1.2.3"
 	handler := newHandler(hub.server)
 	get := func(target string, status int) string {
 		t.Helper()
@@ -39,7 +40,7 @@ func TestPages(t *testing.T) {
 	if !strings.Contains(start, "lanbox.local:8080") || codes.MatchString(start) || strings.Contains(start, "Kart") {
 		t.Errorf("start page:\n%s", start)
 	}
-	for _, want := range []string{"https://github.com/miese-gg/lan", "/assets/licenses.txt"} {
+	for _, want := range []string{"Hub version 1.2.3.", "https://github.com/miese-gg/lan", "/assets/licenses.txt"} {
 		if !strings.Contains(start, want) {
 			t.Errorf("start page has no link to %s", want)
 		}
@@ -57,7 +58,7 @@ func TestPages(t *testing.T) {
 	}
 	screen := get("/kiosk?key=secret", 200)
 	code := codes.FindString(screen)
-	for _, want := range []string{"lanbox.local:8080", "&lt;b&gt;Kart&lt;/b&gt;", "vr2 by Flo", "<b>1</b> member<", "<b>1</b> game<"} {
+	for _, want := range []string{"lanbox.local:8080", "&lt;b&gt;Kart&lt;/b&gt;", "vr2 by Flo", "<b>1</b> member<", "<b>1</b> game<", "Version 1.2.3<"} {
 		if !strings.Contains(screen, want) {
 			t.Errorf("screen has no %s:\n%s", want, screen)
 		}
