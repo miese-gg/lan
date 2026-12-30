@@ -1,0 +1,128 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push makes the result of the older one uninteresting.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST: 1.101.0
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  everything:
+    name: All tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: hub/go.mod
+          cache-dependency-path: hub/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            client/src-tauri/target
+          key: tests-${{ runner.os }}-${{ env.RUST }}-${{ hashFiles('client/src-tauri/Cargo.lock') }}
+      - name: Install tools
+        run: |
+          rustup toolchain install $RUST --profile minimal --component clippy,rustfmt
+          rustup default $RUST
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libdbus-1-dev sqlite3
+          pipx install uv
+      - run: make setup
+      - run: make test
+      - run: make test-together
+
+  other-systems:
+    name: Client on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            client/src-tauri/target
+          key: tests-${{ runner.os }}-${{ env.RUST }}-${{ hashFiles('client/src-tauri/Cargo.lock') }}
+      - name: Install Rust
+        run: |
+          rustup toolchain install $RUST --profile minimal
+          rustup default $RUST
+      - name: Build the interface
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+      - name: Test
+        working-directory: client/src-tauri
+        run: cargo test --locked
+
+  # Builds the client the way it is given to players, so that a release never finds the first problem.
+  package:
+    name: Package for ${{ matrix.system }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, os: ubuntu-24.04, targets: x86_64-unknown-linux-gnu }
+          - { system: windows, os: ubuntu-24.04, targets: x86_64-pc-windows-gnu }
+          - { system: macos, os: macos-latest, targets: "aarch64-apple-darwin x86_64-apple-darwin" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install tools
+        run: |
+          rustup toolchain install $RUST --profile minimal
+          rustup default $RUST
+          rustup target add ${{ matrix.targets }}
+          if [ ${{ matrix.system }} = windows ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+          fi
+      - run: npm ci
+        working-directory: client
+      - run: make -C client release-${{ matrix.system }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: client-${{ matrix.system }}
+          path: client/release/hub/
+          if-no-files-found: error
+          retention-days: 7

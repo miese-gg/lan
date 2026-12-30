@@ -54,8 +54,10 @@ extra("JetBrains Mono", "OFL-1.1", "https://github.com/JetBrains/JetBrainsMono",
 parts.push({ name: "Rust standard library", license: "MIT OR Apache-2.0", authors: "The Rust Project Contributors", source: "https://github.com/rust-lang/rust", texts: [] });
 if (targets.some((target) => target.includes("windows"))) {
   extra("Microsoft WebView2 loader (WebView2Loader.dll)", "BSD-3-Clause", "https://www.nuget.org/packages/Microsoft.Web.WebView2", join(root, "licenses/WebView2.txt"));
-  const runtime = "/usr/share/licenses/mingw-w64-crt/COPYING.MinGW-w64-runtime.txt";
-  if (!existsSync(runtime)) throw new Error(`${runtime} is missing; the client contains parts of the MinGW runtime`);
+  // On Arch, and on Debian and Ubuntu.
+  const places = ["/usr/share/licenses/mingw-w64-crt/COPYING.MinGW-w64-runtime.txt", "/usr/share/doc/mingw-w64-common/copyright"];
+  const runtime = places.find(existsSync);
+  if (!runtime) throw new Error(`None of ${places.join(", ")} exists; the client contains parts of the MinGW runtime`);
   extra("MinGW-w64 runtime", "see below", "https://www.mingw-w64.org", runtime);
 }
 

@@ -1,0 +1,2 @@
+# The same line endings everywhere, because signatures and test cases compare exact bytes.
+* text=auto eol=lf

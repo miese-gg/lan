@@ -156,7 +156,11 @@ impl Client {
     /// The folder in which the path from the manifest leads to the running program.
     fn root(&self, launch: &str) -> Result<PathBuf> {
         let root = self.program.ancestors().nth(launch.split('/').count());
-        let same = |root: &&Path| join(root, launch).as_os_str().eq_ignore_ascii_case(self.program.as_os_str());
+        let same = |root: &&Path| {
+            let expected = join(root, launch);
+            let mut parts = expected.components().zip(self.program.components());
+            parts.all(|(a, b)| a.as_os_str().eq_ignore_ascii_case(b.as_os_str()))
+        };
         root.filter(same).map(Path::to_owned).ok_or_else(|| Failure::new(RENAMED))
     }
 

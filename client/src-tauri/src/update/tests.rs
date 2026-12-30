@@ -1,10 +1,15 @@
+#[cfg(target_os = "linux")]
 use std::sync::Arc;
 
 use serde_json::json;
 
 use super::*;
-use crate::account::Account;
-use crate::account::tests::{Folder, Memory, password, run};
+use crate::account::tests::Folder;
+#[cfg(target_os = "linux")]
+use crate::account::{
+    Account,
+    tests::{Memory, password, run},
+};
 use crate::keys::Key;
 
 fn entries(names: &[&str]) -> BTreeSet<String> {

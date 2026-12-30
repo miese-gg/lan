@@ -52,7 +52,8 @@ make -C hub admin NAME=<nickname> # print the code to join as the first admin
 ```
 
 `make` lists all targets, such as `make test-together`, which tests the client with a real hub. Each folder has its own
-`Makefile` with more.
+`Makefile` with more. GitHub runs the same tests for every push, also builds the client for all three systems, and keeps
+these builds for seven days.
 
 ## License
 

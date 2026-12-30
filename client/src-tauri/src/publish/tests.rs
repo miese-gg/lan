@@ -73,9 +73,12 @@ fn packs_the_same_build_always_the_same_way() {
     assert_eq!(first.sha256, second.sha256);
     assert_eq!(first.sha256, hex(&Sha256::digest(fs::read(&first.archive).unwrap())));
     // Programs stay executable for people who unpack the archive themselves.
-    let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(fs::File::open(&first.archive).unwrap()));
-    let entries = tar.entries().unwrap().map(|entry| entry.unwrap());
-    let entries: Vec<_> = entries.map(|entry| (entry.path().unwrap().display().to_string(), entry.header().mode().unwrap())).collect();
+    let entries: Vec<_> = {
+        // Closed again right away, because Windows can't delete open files.
+        let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(fs::File::open(&first.archive).unwrap()));
+        let entries = tar.entries().unwrap().map(|entry| entry.unwrap());
+        entries.map(|entry| (entry.path().unwrap().display().to_string(), entry.header().mode().unwrap())).collect()
+    };
     assert_eq!(entries, [("data/a".into(), 0o644), ("data/b".into(), 0o644), ("game.sh".into(), 0o755)]);
     write(&folder.0.join("windows"), &[("game.exe", b"MZ")]);
     let windows = Build::read(folder.0.join("windows"), System::Windows).unwrap();
