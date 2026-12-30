@@ -133,6 +133,13 @@ pub async fn get_release(app: AppHandle, state: State<'_, App>, release_id: Stri
     get(&app, &state, &format!("/api/v1/releases/{}", segment(&release_id)?)).await
 }
 
+/// What is new in each version, a few at a time from the newest to the oldest.
+#[tauri::command]
+pub async fn list_releases(app: AppHandle, state: State<'_, App>, game_id: String, before: Option<u64>) -> Result<Value> {
+    let before = before.map(|seq| format!("&before={seq}")).unwrap_or_default();
+    get(&app, &state, &format!("/api/v1/games/{}/releases?limit=5{before}", segment(&game_id)?)).await
+}
+
 #[derive(Serialize)]
 pub struct GamesHere {
     platform: Platform,
@@ -208,8 +215,24 @@ pub async fn edit_game(
 pub async fn set_picture(app: AppHandle, state: State<'_, App>, game_id: String, jpeg: Option<String>) -> Result<Value> {
     let target = format!("/api/v1/games/{}/picture", segment(&game_id)?);
     let Some(jpeg) = jpeg else { return change(&app, &state, Method::DELETE, &target, Body::Nothing).await };
-    let content = BASE64_STANDARD.decode(jpeg).map_err(|_| Failure::new("picture_invalid"))?;
-    change(&app, &state, Method::PUT, &target, Body::Jpeg(content)).await
+    change(&app, &state, Method::PUT, &target, picture(&jpeg)?).await
+}
+
+fn picture(jpeg: &str) -> Result<Body<'static>> {
+    Ok(Body::Jpeg(BASE64_STANDARD.decode(jpeg).map_err(|_| Failure::new("picture_invalid"))?))
+}
+
+/// Takes a JPEG image in base64.
+#[tauri::command]
+pub async fn add_screenshot(app: AppHandle, state: State<'_, App>, game_id: String, jpeg: String) -> Result<Value> {
+    let target = format!("/api/v1/games/{}/screenshots", segment(&game_id)?);
+    change(&app, &state, Method::POST, &target, picture(&jpeg)?).await
+}
+
+#[tauri::command]
+pub async fn remove_screenshot(app: AppHandle, state: State<'_, App>, game_id: String, sha256: String) -> Result<Value> {
+    let target = format!("/api/v1/games/{}/screenshots/{}", segment(&game_id)?, segment(&sha256)?);
+    change(&app, &state, Method::DELETE, &target, Body::Nothing).await
 }
 
 #[tauri::command]

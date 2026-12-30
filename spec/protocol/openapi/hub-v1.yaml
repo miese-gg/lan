@@ -1414,6 +1414,128 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/GameUnavailable"
+  /api/v1/games/{game_id}/screenshots:
+    post:
+      operationId: addGameScreenshot
+      summary: Add a screenshot to a game
+      description: >-
+        The body is a JPEG or PNG image of at most 2 MiB and 1920 by 1080 pixels. Allowed for
+        the owner by NIP-98 and for admins. See distribution/game-editing.md.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameSlug"
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+          image/png:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III Arena
+                description_md: "**ioquake3** with the clan map pack."
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                picture:
+                  sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                  mime: image/jpeg
+                  size: 84213
+                screenshots:
+                  - sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+                    mime: image/jpeg
+                    size: 91377
+                selected_release: null
+                yanked_releases: []
+                next_version_seq: 1
+                latest_release: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/GameEditRejected"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "409":
+          $ref: "#/components/responses/ScreenshotsFull"
+        "413":
+          $ref: "#/components/responses/PictureTooLarge"
+        "422":
+          $ref: "#/components/responses/PictureInvalid"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
+  /api/v1/games/{game_id}/screenshots/{sha256}:
+    delete:
+      operationId: removeGameScreenshot
+      summary: Remove a screenshot from a game
+      description: Repeating this returns the same result. See distribution/game-editing.md.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameSlug"
+        - $ref: "#/components/parameters/ArtifactSha256"
+      responses:
+        "200":
+          description: Resulting game
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: quake-iii
+                title: Quake III Arena
+                description_md: "**ioquake3** with the clan map pack."
+                tags: [arena, shooter]
+                owner:
+                  user_id: user_01J3MIESE7K2Q9F4
+                  nickname: flo
+                  active_pubkey: 4f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa
+                created_at: "2026-12-22T17:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                picture:
+                  sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                  mime: image/jpeg
+                  size: 84213
+                selected_release: null
+                yanked_releases: []
+                next_version_seq: 1
+                latest_release: null
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/GameEditRejected"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
   /api/v1/pictures/{sha256}:
     get:
       operationId: getPicture
@@ -1564,6 +1686,43 @@ paths:
         "503":
           $ref: "#/components/responses/GameUnavailable"
   /api/v1/games/{game_id}/releases:
+    get:
+      operationId: listGameReleases
+      summary: List what is new in each version, from the newest to the oldest
+      description: >-
+        Leaves out withdrawn releases. Unsigned and for display only. See
+        distribution/game-catalogue.md.
+      security:
+        - NIP98: []
+      parameters:
+        - $ref: "#/components/parameters/GameId"
+        - $ref: "#/components/parameters/ReleaseBefore"
+        - $ref: "#/components/parameters/ReleaseLimit"
+      responses:
+        "200":
+          description: One page of the history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReleaseHistory"
+              example:
+                releases:
+                  - release_id: release_01J3RELEASE7K2Q
+                    version: lan-2026.3
+                    version_seq: 3
+                    published_at: "2026-12-23T12:00:00Z"
+                    changelog_md: "- new map"
+                next_before: 3
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "404":
+          $ref: "#/components/responses/GameNotFound"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
     post:
       operationId: publishGameRelease
       summary: Finalize and publish a signed immutable release
@@ -1966,6 +2125,25 @@ components:
         minimum: 1
         maximum: 100
         default: 50
+    ReleaseBefore:
+      name: before
+      in: query
+      required: false
+      description: Return only releases with a lower version_seq
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 9007199254740991
+    ReleaseLimit:
+      name: limit
+      in: query
+      required: false
+      description: Maximum number of releases in this page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
     ReleaseId:
       name: release_id
       in: path
@@ -2121,6 +2299,14 @@ components:
             $ref: "#/components/schemas/ApiError"
           example:
             error: picture_too_large
+    ScreenshotsFull:
+      description: The game already has 6 screenshots
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: screenshots_full
     PictureInvalid:
       description: Not a complete JPEG or PNG image of the declared type, or too many pixels
       content:
@@ -3383,6 +3569,12 @@ components:
             - $ref: "#/components/schemas/GamePicture"
             - type: 'null'
           description: Unsigned picture, or null; clients then show the initials
+        screenshots:
+          type: array
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/GamePicture"
+          description: Unsigned, in the order in which they were added; missing on hubs from before this field
         selected_release:
           oneOf:
             - $ref: "#/components/schemas/LatestRelease"
@@ -3406,6 +3598,41 @@ components:
             - $ref: "#/components/schemas/LatestRelease"
             - type: 'null'
           description: Highest-sequence non-yanked release, or null
+    ReleaseHistory:
+      type: object
+      required:
+        - releases
+        - next_before
+      properties:
+        releases:
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            required: [release_id, version, version_seq, published_at, changelog_md]
+            properties:
+              release_id:
+                type: string
+                pattern: '^[A-Za-z0-9_-]{12,64}$'
+              version:
+                type: string
+                minLength: 1
+                maxLength: 64
+              version_seq:
+                type: integer
+                minimum: 1
+                maximum: 9007199254740991
+              published_at:
+                $ref: "#/components/schemas/UtcTimestamp"
+              changelog_md:
+                type: string
+        next_before:
+          oneOf:
+            - type: integer
+              minimum: 1
+              maximum: 9007199254740991
+            - type: 'null'
+          description: Lowest returned version_seq when older releases exist, otherwise null
     GameList:
       type: object
       required:

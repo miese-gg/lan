@@ -59,6 +59,8 @@ export const desktop: Desktop = {
     createGame: (game) => call("create_game", { ...game }),
     editGame: (game) => call("edit_game", { ...game }),
     setPicture: (gameId, picture) => call("set_picture", { gameId, jpeg: picture && picture.slice(picture.indexOf(",") + 1) }),
+    addScreenshot: (gameId, picture) => call("add_screenshot", { gameId, jpeg: picture.slice(picture.indexOf(",") + 1) }),
+    removeScreenshot: (gameId, sha256) => call("remove_screenshot", { gameId, sha256 }),
     chooseBuild: (os) => call("choose_build", { os }),
     async publish(release, onstep) {
       const onProgress = new Channel<PublishStep>();
@@ -110,6 +112,7 @@ export const desktop: Desktop = {
       listGames: (query) => ask("list_games", { query }),
       getGame: (gameId) => ask("get_game", { gameId }),
       getRelease: (releaseId) => ask("get_release", { releaseId }),
+      listReleases: (gameId, before) => ask("list_releases", { gameId, before }),
     };
   },
 };

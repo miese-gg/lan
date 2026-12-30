@@ -19,6 +19,8 @@ export interface NewGame {
   tags: string[];
 }
 
+export const MAX_SCREENSHOTS = 6;
+
 export interface NewRelease {
   gameId: string;
   version: string;
@@ -34,6 +36,9 @@ export interface Publisher {
   editGame(game: NewGame): Promise<Game>;
   /** Takes the data URL of a JPEG image, or null to remove the picture. */
   setPicture(gameId: string, picture: string | null): Promise<Game>;
+  /** Takes the data URL of a JPEG image and adds it after the others. */
+  addScreenshot(gameId: string, picture: string): Promise<Game>;
+  removeScreenshot(gameId: string, sha256: string): Promise<Game>;
   /** Returns null if the author closed the window without choosing. */
   chooseBuild(system: System): Promise<Build | null>;
   publish(release: NewRelease, onstep: (step: PublishStep) => void): Promise<void>;

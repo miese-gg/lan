@@ -6,7 +6,7 @@ from typing import Any
 
 MAX_CONNECTIONS = 5
 CHANGES = {
-    "game_create", "game_edit", "picture_set", "picture_remove", "release_publish", "release_yank", "release_unyank", "game_yank", "game_unyank",
+    "game_create", "game_edit", "picture_set", "picture_remove", "screenshot_add", "screenshot_remove", "release_publish", "release_yank", "release_unyank", "game_yank", "game_unyank",
     "version_choose",
 }
 

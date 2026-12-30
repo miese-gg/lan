@@ -254,6 +254,28 @@
     {
       "seq": 27,
       "at": "2026-12-27T12:00:00Z",
+      "action": "screenshot_add",
+      "actor_type": "user",
+      "actor_user_id": "user_flo_1234",
+      "details": {
+        "game_id": "quake-iii",
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-27T12:00:00Z",
+      "action": "screenshot_remove",
+      "actor_type": "user",
+      "actor_user_id": "user_anni_1234",
+      "details": {
+        "game_id": "quake-iii",
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-27T12:00:00Z",
       "action": "release_publish",
       "actor_type": "host",
       "actor_user_id": null,
@@ -460,6 +482,8 @@
       "expected": {
         "status": 200,
         "seqs": [
+          29,
+          28,
           27,
           26,
           25,
@@ -498,11 +522,11 @@
       "expected": {
         "status": 200,
         "seqs": [
-          27,
-          26,
-          25
+          29,
+          28,
+          27
         ],
-        "next_before": 25
+        "next_before": 27
       }
     },
     {
@@ -603,7 +627,7 @@
       "expected": {
         "status": 200,
         "seqs": [
-          27,
+          29,
           7
         ],
         "next_before": null
@@ -634,6 +658,7 @@
       "expected": {
         "status": 200,
         "seqs": [
+          27,
           25,
           20,
           19,

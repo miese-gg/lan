@@ -48,6 +48,8 @@ def main() -> None:
         entry("game_edit", FLO, game_id=GAME),
         entry("picture_set", FLO, game_id=GAME, sha256="bb" * 32),
         entry("picture_remove", game_id=GAME),
+        entry("screenshot_add", FLO, game_id=GAME, sha256="cc" * 32),
+        entry("screenshot_remove", game_id=GAME, sha256="cc" * 32),
         entry("release_publish", "host", game_id="@miese-client", release_id=RELEASE, version="0.1.0"),
     ]
     entries = [{"seq": seq, **value} for seq, value in enumerate(log, 1)]
@@ -83,16 +85,16 @@ def main() -> None:
         return {"name": name, "operation": {"user_id": user, "query": {}}, "expected": {"status": status, "error": error}}
 
     reads = [
-        read("newest-first", [27, 26, 25, *range(20, 0, -1)]),
-        read("first-page", [27, 26, 25], 25, limit=3),
+        read("newest-first", [29, 28, 27, 26, 25, *range(20, 0, -1)]),
+        read("first-page", [29, 28, 27], 27, limit=3),
         read("next-page", [18, 17, 16], 16, limit=3, before=19),
         read("last-page-exactly-full", [3, 2, 1], limit=3, before=4),
         read("before-number-in-gap", [20, 19], 19, limit=2, before=23),
         read("before-first-entry", [], before=1),
         read("filter-action", [3, 1], action="invite_create"),
-        read("filter-author-and-hub", [27, 7], action="release_publish"),
+        read("filter-author-and-hub", [29, 7], action="release_publish"),
         read("filter-unused-action", [], action="mumble_rotate"),
-        read("filter-user-acting-or-affected", [25, 20, 19, 15, 14, 10, 7, 6, 5, 4], user_id=FLO),
+        read("filter-user-acting-or-affected", [27, 25, 20, 19, 15, 14, 10, 7, 6, 5, 4], user_id=FLO),
         read("filters-combine", [14], user_id=FLO, action="recovery_create"),
         read("filter-with-paging", [16], 16, action="recovery_create", limit=1),
         read("filter-unknown-user", [], user_id="user_unknown_1"),

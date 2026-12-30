@@ -1,5 +1,5 @@
 // A pretend hub and installer. They contact nothing, download nothing, and start nothing.
-import { HubError, type Game, type Hub, type Release } from "../api/hub";
+import { HubError, releaseNotes, type Game, type Hub, type Release } from "../api/hub";
 import type { Session } from "../frame";
 import { Library, type Installer } from "../library.svelte";
 import { sampleGames, samplePicture, sampleReleases } from "./games";
@@ -45,6 +45,14 @@ export function sampleHub(games: Game[], releases: Release[], delay = 0): Hub {
     },
     getGame: (gameId) => find(games.find((game) => game.game_id === gameId), "game_not_found"),
     getRelease: (releaseId) => find(releases.find((release) => release.release_id === releaseId), "release_not_found"),
+    async listReleases(gameId, before = Infinity) {
+      await wait(delay);
+      const older = releases
+        .filter((release) => release.game_id === gameId && !release.yanked_at && release.version_seq < before)
+        .sort((a, b) => b.version_seq - a.version_seq);
+      const page = older.slice(0, 5).map((release) => ({ ...release, changelog_md: releaseNotes(release) ?? "" }));
+      return { releases: page, next_before: older.length > page.length ? page.at(-1)!.version_seq : null };
+    },
     getPicture: () => find(samplePicture, "picture_not_found"),
   };
 }
@@ -52,7 +60,7 @@ export function sampleHub(games: Game[], releases: Release[], delay = 0): Hub {
 const offline = async (): Promise<never> => {
   throw new HubError("offline");
 };
-const offlineHub: Hub = { listGames: offline, getGame: offline, getRelease: offline, getPicture: offline };
+const offlineHub: Hub = { listGames: offline, getGame: offline, getRelease: offline, listReleases: offline, getPicture: offline };
 
 export function sampleInstaller(fails: boolean, tick = 120): Installer {
   return {

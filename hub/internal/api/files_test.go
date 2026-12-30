@@ -214,7 +214,7 @@ func TestGameUploadAndDownload(t *testing.T) {
 	status, answer := do(flo, "POST", "/api/v1/games", quake)
 	expect("create game", status, answer, 201, "game_id", "quake-iii", "version_rule", "newest", "next_version_seq", 1.0, "latest_release", nil,
 		"selected_release", nil, "picture", nil, "yanked_at", nil, "yank_reason", nil, "created_at", "2027-01-15T08:00:00Z")
-	if fmt.Sprint(answer["tags"], answer["yanked_releases"]) != "[arena shooter] []" || len(answer) != 14 {
+	if fmt.Sprint(answer["tags"], answer["yanked_releases"], answer["screenshots"]) != "[arena shooter] [] []" || len(answer) != 15 {
 		t.Errorf("game: %v", answer)
 	}
 	if owner := answer["owner"].(map[string]any); owner["nickname"] != "Flo" || owner["active_pubkey"] != flo.pubkey() {

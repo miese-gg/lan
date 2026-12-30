@@ -52,7 +52,10 @@ def main() -> None:
         "svg": ("image/svg+xml", b'<svg xmlns="http://www.w3.org/2000/svg"/>', False),
         "svg-called-png": ("image/png", b'<svg xmlns="http://www.w3.org/2000/svg"/>', False),
         "empty": ("image/png", b"", False),
+        **{f"shot-{number}": ("image/png", png(16, number), True) for number in range(1, 8)},
     }
+
+    hashes = {number: sha(png(16, number)) for number in range(1, 8)}
 
     def op(action: str, user: str = OWNER, game_id: str = "quake-iii", commit_ok: bool = True, **values: Any) -> dict[str, Any]:
         return {"action": action, "user_id": user, "game_id": game_id, "commit_ok": commit_ok, **values}
@@ -63,12 +66,18 @@ def main() -> None:
     def picture(name: str, user: str = OWNER, **options: Any) -> dict[str, Any]:
         return op("set_picture", user, picture=name, **options)
 
+    def shot(number: int, user: str = OWNER, **options: Any) -> dict[str, Any]:
+        return op("add_screenshot", user, picture=f"shot-{number}", **options)
+
+    def drop(number: int, user: str = OWNER, **options: Any) -> dict[str, Any]:
+        return op("remove_screenshot", user, sha256=hashes[number], **options)
+
     def load(data: bytes) -> dict[str, Any]:
         return {"action": "get_picture", "sha256": sha(data)}
 
-    def shown(edited: str | None = None, image: bytes | None = None) -> dict[str, Any]:
+    def shown(edited: str | None = None, image: bytes | None = None, shots: tuple[int, ...] = ()) -> dict[str, Any]:
         text = ("Quake III", "Clan maps.", ["arena"]) if edited is None else (edited, "**New**", ["arena", "shooter"])
-        return {"status": 200, "game": {"title": text[0], "description_md": text[1], "tags": text[2], "picture": image and sha(image)}}
+        return {"status": 200, "game": {"title": text[0], "description_md": text[1], "tags": text[2], "picture": image and sha(image), "screenshots": [hashes[number] for number in shots]}}
 
     def no(status: int, error: str) -> dict[str, Any]:
         return {"status": status, "error": error}
@@ -80,10 +89,12 @@ def main() -> None:
         return {"name": name, "operations": operations, "expected": expected, "audit": audit or []}
 
     denied, missing = no(403, "game_ownership_rejected"), no(404, "picture_not_found")
+    added = {number: event("screenshot_add", sha256=digest) for number, digest in hashes.items()}
+    six = (1, 2, 3, 4, 5, 6)
     set_png, set_jpeg = event("picture_set", sha256=sha(small)), event("picture_set", sha256=sha(JPEG))
     other = {"game_id": "other-game", "user": MEMBER}
     other_set = event("picture_set", MEMBER, "other-game", sha256=sha(small))
-    other_shown = {"status": 200, "game": {"title": "Other", "description_md": "", "tags": [], "picture": sha(small)}}
+    other_shown = {"status": 200, "game": {"title": "Other", "description_md": "", "tags": [], "picture": sha(small), "screenshots": []}}
     cases = [
         case("owner-edits", [edit()], [shown("Quake")], [event("game_edit")]),
         case("admin-edits", [edit(ADMIN)], [shown("Quake")], [event("game_edit", ADMIN)]),
@@ -115,6 +126,32 @@ def main() -> None:
         ),
         case("bad-picture-keeps-the-old-one", [picture("png"), picture("svg"), load(small)], [shown(image=small), no(422, "picture_invalid"), {"status": 200}], [set_png]),
         case("editing-keeps-the-picture", [picture("png"), edit()], [shown(image=small), shown("Quake", small)], [set_png, event("game_edit")]),
+        case("screenshots-keep-their-order", [shot(2), shot(1, ADMIN), load(png(16, 2))], [shown(shots=(2,)), shown(shots=(2, 1)), {"status": 200}], [added[2], {**added[1], "actor": ADMIN}]),
+        case("same-screenshot-is-no-change", [shot(1), shot(1)], [shown(shots=(1,))] * 2, [added[1]]),
+        case(
+            "at-most-six-screenshots",
+            [*(shot(number) for number in six), shot(7), shot(6), drop(1), shot(7)],
+            [*(shown(shots=six[:count]) for count in six), no(409, "screenshots_full"), shown(shots=six), shown(shots=six[1:]), shown(shots=(*six[1:], 7))],
+            [*(added[number] for number in six), event("screenshot_remove", sha256=hashes[1]), added[7]],
+        ),
+        case(
+            "screenshot-is-removed-once",
+            [shot(1), drop(1, ADMIN), drop(1), load(png(16, 1))],
+            [shown(shots=(1,)), shown(), shown(), missing],
+            [added[1], event("screenshot_remove", ADMIN, sha256=hashes[1])],
+        ),
+        case(
+            "picture-and-screenshot-can-be-the-same",
+            [picture("shot-1"), shot(1), op("remove_picture"), load(png(16, 1)), drop(1), load(png(16, 1))],
+            [shown(image=png(16, 1)), shown(image=png(16, 1), shots=(1,)), shown(shots=(1,)), {"status": 200}, shown(), missing],
+            [event("picture_set", sha256=hashes[1]), added[1], event("picture_remove"), event("screenshot_remove", sha256=hashes[1])],
+        ),
+        case("other-member-cannot-change-screenshots", [shot(1), shot(2, MEMBER), drop(1, MEMBER)], [shown(shots=(1,)), denied, denied], [added[1]]),
+        case(
+            "failed-screenshot-changes-nothing",
+            [shot(1, commit_ok=False), op("add_screenshot", picture="svg"), shot(1, game_id="missing"), load(png(16, 1))],
+            [no(503, "game_unavailable"), no(422, "picture_invalid"), no(404, "game_not_found"), missing],
+        ),
     ]
 
     valid = {"title": "Quake III", "description_md": "", "tags": ["arena"]}
@@ -130,7 +167,7 @@ def main() -> None:
     ]
 
     def game(owner: str, title: str = "Quake III", description: str = "Clan maps.", tags: tuple[str, ...] = ("arena",)) -> dict[str, Any]:
-        return {"owner": owner, "title": title, "description_md": description, "tags": list(tags), "picture": None}
+        return {"owner": owner, "title": title, "description_md": description, "tags": list(tags), "picture": None, "screenshots": []}
 
     output = {
         "vector_version": 1,

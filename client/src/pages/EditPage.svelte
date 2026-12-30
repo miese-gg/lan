@@ -2,6 +2,7 @@
   import { describeError, type Game, type Hub } from "../api/hub";
   import MarkdownField from "../components/MarkdownField.svelte";
   import PictureField from "../components/PictureField.svelte";
+  import ScreenshotsField, { type Shot } from "../components/ScreenshotsField.svelte";
   import { parseTags, type Publisher } from "../publisher";
 
   interface Props {
@@ -22,6 +23,9 @@
   let picture = $state("");
   /** The picture on the hub, to tell whether it was changed. */
   let before = "";
+  let shots = $state.raw<Shot[]>([]);
+  /** The hashes of the screenshots on the hub. */
+  let shotsBefore: string[] = [];
 
   async function load() {
     problem = "";
@@ -30,6 +34,8 @@
       // A picture that can't be loaded looks like none here. It stays unless another one is chosen.
       before = game.picture ? await hub.getPicture(game.picture.sha256).catch(() => "") : "";
       [title, description, tags, picture] = [game.title, game.description_md, game.tags.join(", "), before];
+      shotsBefore = (game.screenshots ?? []).map(({ sha256 }) => sha256);
+      shots = await Promise.all(shotsBefore.map(async (sha256) => ({ sha256, url: await hub.getPicture(sha256).catch(() => "") })));
       loaded = true;
     } catch (error) {
       problem = describeError(error);
@@ -43,6 +49,11 @@
     try {
       let game = await publisher.editGame({ gameId, title: title.trim(), description: description.trim(), tags: parseTags(tags) });
       if (picture !== before) game = await publisher.setPicture(gameId, picture || null);
+      // Trying again after a problem is harmless: the hub ignores what is already done.
+      for (const sha256 of shotsBefore) {
+        if (!shots.some((shot) => shot.sha256 === sha256)) game = await publisher.removeScreenshot(gameId, sha256);
+      }
+      for (const { sha256, url } of shots) if (!sha256) game = await publisher.addScreenshot(gameId, url);
       onclose(game);
     } catch (error) {
       problem = describeError(error);
@@ -68,6 +79,7 @@
   <form class="form" onsubmit={(event) => { event.preventDefault(); void save(); }}>
     <label>Title <input bind:value={title} required maxlength="80" /></label>
     <PictureField bind:picture />
+    <ScreenshotsField bind:shots />
     <MarkdownField label="Description" help="What the game is, how many can play, and how. Changes in a version belong in What's new." bind:value={description} maxlength={65536} />
     <label>Tags <span class="quiet">separated by commas</span> <input bind:value={tags} placeholder="party, racing" /></label>
     <div class="buttons">

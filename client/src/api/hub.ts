@@ -3,6 +3,7 @@ import type { components, operations } from "./schema";
 export type Game = components["schemas"]["Game"];
 export type GameList = components["schemas"]["GameList"];
 export type Release = components["schemas"]["Release"];
+export type ReleaseHistory = components["schemas"]["ReleaseHistory"];
 export type GameQuery = NonNullable<operations["listGames"]["parameters"]["query"]>;
 
 /** The entry for this client itself. The hub publishes it; it is the only game without an owner. */
@@ -13,6 +14,8 @@ export interface Hub {
   listGames(query: GameQuery): Promise<GameList>;
   getGame(gameId: string): Promise<Game>;
   getRelease(releaseId: string): Promise<Release>;
+  /** What is new in each version, a few at a time from the newest to the oldest. */
+  listReleases(gameId: string, before?: number): Promise<ReleaseHistory>;
   /** Returns a picture as an address that an image can show. */
   getPicture(sha256: string): Promise<string>;
 }
@@ -107,6 +110,8 @@ export function describeError(error: unknown): string {
     case "picture_too_large":
     case "picture_invalid":
       return "The hub didn't accept this picture. Choose another one.";
+    case "screenshots_full":
+      return "The game already has 6 screenshots. Remove one first.";
     case "admin_required":
       return "Only admins can do this, and you are not an admin anymore.";
     case "code_already_used":

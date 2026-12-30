@@ -276,6 +276,54 @@ func TestPublishWithdrawAndChoose(t *testing.T) {
 	do(400, anni, "GET", "/api/v1/releases/short", nil)
 }
 
+func TestVersionHistory(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	hub, flo := newTestHub(t, now), newSigner(1)
+	hub.addUser(flo.pubkey())
+	handler := newHandler(hub.server)
+	const target = "/api/v1/games/quake-iii/releases"
+	hub.exec("INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at) VALUES ('quake-iii', 'Quake', '', '[]', 'user_flo_1234', 1)")
+	hub.exec("INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at) VALUES ('empty', 'Empty', '', '[]', 'user_flo_1234', 1)")
+	for seq := 1; seq <= 5; seq++ {
+		hub.exec("INSERT INTO releases VALUES (?, 'quake-iii', ?, ?, '', ?, '', '[]', 1800000000000, NULL, NULL)",
+			fmt.Sprint("release_", seq), fmt.Sprint("1.", seq), seq, fmt.Sprintf(`{"changelog_md":"- \"ü\" %d"}`, seq))
+	}
+	hub.exec("UPDATE releases SET yanked_at = 1, yank_reason = 'broken' WHERE version_seq = 4")
+	for query, want := range map[string]string{
+		"":                  "[5 3 2 1] <nil>",
+		"?limit=2":          "[5 3] 3",
+		"?limit=2&before=3": "[2 1] <nil>",
+		"?before=1":         "[] <nil>",
+		"?later=x":          "[5 3 2 1] <nil>",
+	} {
+		status, answer := call(t, handler, now, flo, "GET", target+query, nil)
+		seqs := []any{}
+		for _, entry := range answer["releases"].([]any) {
+			release := entry.(map[string]any)
+			seq := release["version_seq"]
+			seqs = append(seqs, seq)
+			if len(release) != 5 || release["changelog_md"] != fmt.Sprintf(`- "ü" %v`, seq) || release["version"] != fmt.Sprint("1.", seq) ||
+				release["release_id"] != fmt.Sprint("release_", seq) || release["published_at"] != "2027-01-15T08:00:00Z" {
+				t.Errorf("%q: %v", query, release)
+			}
+		}
+		if got := fmt.Sprint(seqs, answer["next_before"]); status != 200 || got != want {
+			t.Errorf("%q: got %d %s, want %s", query, status, got, want)
+		}
+	}
+	for bad, want := range map[string]int{
+		target + "?limit=0": 400, target + "?limit=51": 400, target + "?before=0": 400, target + "?before=x": 400, target + "?limit=1&limit=2": 400,
+		"/api/v1/games/empty/releases": 200, "/api/v1/games/missing/releases": 404, "/api/v1/games/Bad/releases": 400,
+	} {
+		if status, answer := call(t, handler, now, flo, "GET", bad, nil); status != want {
+			t.Errorf("%s: got %d %v, want %d", bad, status, answer, want)
+		}
+	}
+	if status, _ := call(t, handler, now, newSigner(2), "GET", target, nil); status != 401 {
+		t.Errorf("stranger: got %d", status)
+	}
+}
+
 func TestSimultaneousPublication(t *testing.T) {
 	now := time.Unix(1_800_000_000, 0)
 	hub, flo := newTestHub(t, now), newSigner(1)

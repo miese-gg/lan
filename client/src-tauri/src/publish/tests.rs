@@ -148,6 +148,13 @@ fn publishes_to_a_real_hub_and_installs_from_it() {
     assert_eq!(run(author.change(Method::DELETE, place, Body::Nothing)).unwrap()["picture"], Value::Null);
     assert_eq!(run(player.get_picture(hash)).err(), Some(Failure::new("picture_not_found")));
 
+    let shots = "/api/v1/games/my-game/screenshots";
+    let shown = run(author.change(Method::POST, shots, Body::Jpeg(picture("jpeg")))).unwrap();
+    assert_eq!(shown["screenshots"][0]["sha256"], hash);
+    assert_eq!(run(player.get_picture(hash)).unwrap(), loaded);
+    let shown = run(author.change(Method::DELETE, &format!("{shots}/{hash}"), Body::Nothing)).unwrap();
+    assert_eq!(shown["screenshots"], json!([]));
+
     // Random data keeps its size, so the upload needs several chunks.
     let big: Vec<u8> = (0..(CHUNK + 1000) / 32).flat_map(|_| crate::keys::random::<32>()).collect();
     let source = folder.0.join("build");

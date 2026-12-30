@@ -130,6 +130,10 @@ func TestSharedEditingCases(t *testing.T) {
 					response = send(t, handler, now, as, "PUT", target+"/picture", picture.MIME, content)
 				case "remove_picture":
 					response = send(t, handler, now, as, "DELETE", target+"/picture", "", nil)
+				case "add_screenshot":
+					response = send(t, handler, now, as, "POST", target+"/screenshots", picture.MIME, content)
+				case "remove_screenshot":
+					response = send(t, handler, now, as, "DELETE", target+"/screenshots/"+o.SHA256, "", nil)
 				case "get_picture":
 					response = send(t, handler, now, signers["user_ben_1234"], "GET", "/api/v1/pictures/"+o.SHA256, "", nil)
 				default:
@@ -159,11 +163,18 @@ func TestSharedEditingCases(t *testing.T) {
 					}
 					continue
 				}
-				got := map[string]any{"title": answer["title"], "description_md": answer["description_md"], "tags": answer["tags"], "picture": nil}
+				got := map[string]any{"title": answer["title"], "description_md": answer["description_md"], "tags": answer["tags"], "picture": nil, "screenshots": []any{}}
 				if shown, ok := answer["picture"].(map[string]any); ok {
 					got["picture"] = shown["sha256"]
 					if len(shown) != 3 || shown["size"] == 0.0 || shown["mime"] == "" {
 						t.Errorf("operation %d: picture %v", index+1, shown)
+					}
+				}
+				for _, entry := range answer["screenshots"].([]any) {
+					shot := entry.(map[string]any)
+					got["screenshots"] = append(got["screenshots"].([]any), shot["sha256"])
+					if len(shot) != 3 || shot["size"] == 0.0 || shot["mime"] != "image/png" {
+						t.Errorf("operation %d: screenshot %v", index+1, shot)
 					}
 				}
 				if !reflect.DeepEqual(got, want.Game) {
@@ -192,7 +203,7 @@ func TestSharedEditingCases(t *testing.T) {
 				t.Errorf("audit %v (%v), want %v", audit, err, test.Audit)
 			}
 			var unused int
-			if err := hub.db.QueryRow("SELECT count(*) FROM pictures WHERE sha256 NOT IN (SELECT picture_sha256 FROM games WHERE picture_sha256 IS NOT NULL)").Scan(&unused); err != nil || unused != 0 {
+			if err := hub.db.QueryRow("SELECT count(*) FROM pictures WHERE sha256 NOT IN (SELECT picture_sha256 FROM games WHERE picture_sha256 IS NOT NULL UNION SELECT sha256 FROM screenshots)").Scan(&unused); err != nil || unused != 0 {
 				t.Errorf("%d unused pictures, %v", unused, err)
 			}
 		})
@@ -220,6 +231,9 @@ func TestPictureLimits(t *testing.T) {
 		if response := send(t, handler, now, test.as, "PUT", test.target, "image/png", make([]byte, test.size)); response.Code != test.status {
 			t.Errorf("%s: got %d %s, want %d", name, response.Code, response.Body, test.status)
 		}
+	}
+	if response := send(t, handler, now, flo, "DELETE", "/api/v1/games/quake-iii/screenshots/other", "", nil); response.Code != 400 {
+		t.Errorf("wrong screenshot hash: got %d", response.Code)
 	}
 	if response := send(t, handler, now, flo, "GET", "/api/v1/pictures/other", "", nil); response.Code != 400 {
 		t.Errorf("wrong hash: got %d", response.Code)

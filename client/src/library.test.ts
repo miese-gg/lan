@@ -103,7 +103,7 @@ describe("sample hub follows the catalogue rules", () => {
 });
 
 test("reads release notes and survives broken manifests", () => {
-  const release = sampleReleases.find((candidate) => candidate.game_id === "kellerkart")!;
+  const release = sampleReleases.findLast((candidate) => candidate.game_id === "kellerkart")!;
   const withText = (manifest_json: string): Release => ({ ...release, manifest_json });
   expect(releaseNotes(release)).toContain("laundry room");
   for (const text of ["not json", "null", "[]", '{"changelog_md":5}']) expect(releaseNotes(withText(text))).toBeNull();

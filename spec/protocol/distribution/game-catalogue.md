@@ -60,12 +60,22 @@ about existing installs. It also serves `@miese-client`.
 - `latest_release` is the highest-sequence release that is not yanked, or `null`.
 - `version_rule` and `selected_release` say which release clients offer. A new game starts with `newest`.
 - `picture` describes the game's picture, or is `null`.
+- `screenshots` lists the game's [screenshots](./game-editing.md#screenshots).
 - `yanked_releases` lists withdrawn releases with their reasons.
 - `owner` is `null` only for `@miese-client`. `owner.active_pubkey` is the owner's current key. Older releases may have another signer.
 
 This response is **unsigned**, and `latest_release` is for display only. Before installing,
 clients fetch the release and verify its manifest, signature, and signer against the author's
 [key history](../auth/key-rotation.md#trusting-an-authors-key).
+
+### Version history
+
+`GET /api/v1/games/{game_id}/releases` returns what is new in each version: name, time, and the `changelog_md` of its
+manifest, from the highest `version_seq` to the lowest. Withdrawn releases are missing. It also serves
+`@miese-client`.
+
+`limit` defaults to 20 and is at most 50. `next_before` is the lowest returned `version_seq` if there are older
+releases, otherwise `null`; `before` returns only releases below its value. The answer is unsigned and for display only.
 
 ### Version names and sequence
 

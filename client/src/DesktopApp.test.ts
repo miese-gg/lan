@@ -19,6 +19,8 @@ const publisherWith = (changes: Partial<Publisher>): Publisher => ({
   createGame: vi.fn(),
   editGame: vi.fn(),
   setPicture: vi.fn(),
+  addScreenshot: vi.fn(),
+  removeScreenshot: vi.fn(),
   chooseBuild: vi.fn(),
   publish: vi.fn(),
   ...changes,
@@ -523,6 +525,28 @@ describe("editing", () => {
     expect(await screen.findByText("Kellerkart 2 was saved.")).toBeTruthy();
     expect(publisher.editGame).toHaveBeenCalledWith({ gameId: "kellerkart", title: "Kellerkart 2", description: kart.description_md, tags: ["racing", "new"] });
     expect(publisher.setPicture).toHaveBeenCalledWith("kellerkart", NEW_PICTURE);
+  });
+
+  test("the owner removes and adds screenshots, but not more than six", async () => {
+    const calls: string[] = [];
+    const publisher = publisherWith({
+      editGame: vi.fn(async () => kart),
+      addScreenshot: async (_id, url) => (calls.push(`add ${url}`), kart),
+      removeScreenshot: async (_id, sha256) => (calls.push(`remove ${sha256[0]}`), kart),
+    });
+    vi.mocked(preparePicture).mockImplementation(async (file) => `data:${(file as File).name}`);
+    start(as("member"), { publisher });
+    await press("Kellerkart");
+    await press("Edit game");
+    await press("Remove screenshot 2");
+    const files = ["a", "b", "c", "d"].map((name) => new File(["x"], name));
+    await fireEvent.change(screen.getByLabelText("Screenshot files"), { target: { files } });
+    expect(await screen.findByAltText("Screenshot 6")).toBeTruthy();
+    expect(screen.getByText(/some were left out/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add screenshots" })).toBeNull();
+    await press("Save");
+    expect(await screen.findByText("Kellerkart was saved.")).toBeTruthy();
+    expect(calls).toEqual(["remove 1", "add data:a", "add data:b", "add data:c"]);
   });
 
   test("an admin removes a picture, and an unchanged one is not sent again", async () => {

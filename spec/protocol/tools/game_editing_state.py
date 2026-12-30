@@ -7,6 +7,7 @@ import struct
 import zlib
 from typing import Any
 
+MAX_SCREENSHOTS = 6
 MAX_BYTES, MAX_WIDTH, MAX_HEIGHT = 2097152, 1920, 1080
 
 
@@ -65,7 +66,7 @@ def rejection(status: int, error: str) -> dict[str, Any]:
 def evaluate(state: dict[str, Any], operation: dict[str, Any], pictures: dict[str, dict[str, str]]) -> dict[str, Any]:
     action = operation["action"]
     if action == "get_picture":
-        used = {game["picture"] for game in state["games"].values()}
+        used = {digest for game in state["games"].values() for digest in (game["picture"], *game["screenshots"])}
         return {"status": 200} if operation["sha256"] in used else rejection(404, "picture_not_found")
     game = state["games"].get(operation["game_id"])
     if game is None:
@@ -77,15 +78,25 @@ def evaluate(state: dict[str, Any], operation: dict[str, Any], pictures: dict[st
         request = operation["request"]
         changes = {"title": request["title"], "description_md": request["description_md"], "tags": sorted(request["tags"])}
         event: dict[str, Any] = {"action": "game_edit"}
-    elif action == "set_picture":
+    elif action in {"set_picture", "add_screenshot"}:
         source = pictures[operation["picture"]]
         data = bytes.fromhex(source["hex"])
         problem = picture_problem(data, source["mime"])
         if problem:
             return rejection(*problem)
         digest = hashlib.sha256(data).hexdigest()
-        changes = {"picture": digest}
-        event = {"action": "picture_set", "sha256": digest}
+        if action == "set_picture":
+            changes = {"picture": digest}
+            event = {"action": "picture_set", "sha256": digest}
+        else:
+            known = game["screenshots"]
+            if digest not in known and len(known) == MAX_SCREENSHOTS:
+                return rejection(409, "screenshots_full")
+            changes = {"screenshots": known if digest in known else [*known, digest]}
+            event = {"action": "screenshot_add", "sha256": digest}
+    elif action == "remove_screenshot":
+        changes = {"screenshots": [digest for digest in game["screenshots"] if digest != operation["sha256"]]}
+        event = {"action": "screenshot_remove", "sha256": operation["sha256"]}
     else:
         assert action == "remove_picture"
         changes = {"picture": None}
@@ -95,4 +106,4 @@ def evaluate(state: dict[str, Any], operation: dict[str, Any], pictures: dict[st
             return rejection(503, "game_unavailable")
         game.update(changes)
         state["audit"].append({**event, "actor": operation["user_id"], "game_id": operation["game_id"]})
-    return {"status": 200, "game": {name: game[name] for name in ("title", "description_md", "tags", "picture")}}
+    return {"status": 200, "game": {name: game[name] for name in ("title", "description_md", "tags", "picture", "screenshots")}}

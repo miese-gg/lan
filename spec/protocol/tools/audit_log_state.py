@@ -19,6 +19,8 @@ ACTIONS: dict[str, tuple[set[str], set[str]]] = {
     "game_edit": ({USER}, {"game_id"}),
     "picture_set": ({USER}, {"game_id", "sha256"}),
     "picture_remove": ({USER}, {"game_id"}),
+    "screenshot_add": ({USER}, {"game_id", "sha256"}),
+    "screenshot_remove": ({USER}, {"game_id", "sha256"}),
     "release_publish": ({USER, HOST}, {"game_id", "release_id", "version"}),
     "release_yank": ({USER}, {"game_id", "release_id", "reason"}),
     "release_unyank": ({USER}, {"game_id", "release_id"}),

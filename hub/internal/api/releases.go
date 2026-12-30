@@ -123,6 +123,7 @@ func (s *server) releaseFailed(w http.ResponseWriter, r *http.Request, unavailab
 		{store.ErrGameNotFound, http.StatusNotFound, "game_not_found"},
 		{store.ErrReleaseNotFound, http.StatusNotFound, "release_not_found"},
 		{store.ErrGameMismatch, http.StatusConflict, "release_game_mismatch"},
+		{store.ErrScreenshotsFull, http.StatusConflict, "screenshots_full"},
 		{store.ErrWithdrawn, http.StatusConflict, "release_state_rejected"},
 		{store.ErrClientVersion, http.StatusConflict, "client_version_rejected"},
 		{store.ErrClientInvalid, http.StatusUnprocessableEntity, "client_invalid"},

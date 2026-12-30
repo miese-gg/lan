@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -11,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/miese-gg/lan/hub/internal/nip98"
 	"github.com/miese-gg/lan/hub/internal/store"
@@ -64,9 +66,19 @@ func validPicture(mime string, content []byte) bool {
 	return err == nil
 }
 
-// setPicture signs in before it reads the picture, like memberFirst, but has its own answer for
-// one that is too large.
+type pictureChange func(ctx context.Context, user store.User, id string, picture store.Picture, now time.Time) (store.Game, error)
+
 func (s *server) setPicture(w http.ResponseWriter, r *http.Request) {
+	s.receivePicture(w, r, s.store.SetPicture)
+}
+
+func (s *server) addScreenshot(w http.ResponseWriter, r *http.Request) {
+	s.receivePicture(w, r, s.store.AddScreenshot)
+}
+
+// receivePicture signs in before it reads the picture, like memberFirst, but has its own answer
+// for one that is too large.
+func (s *server) receivePicture(w http.ResponseWriter, r *http.Request, save pictureChange) {
 	user, signedHash, err := s.authenticateTarget(r)
 	var content []byte
 	if err == nil {
@@ -95,7 +107,7 @@ func (s *server) setPicture(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.changeGame(w, r, func() (store.Game, error) {
-		return s.store.SetPicture(r.Context(), user, id, store.Picture{SHA256: hash, MIME: mime, Content: content}, s.now())
+		return save(r.Context(), user, id, store.Picture{SHA256: hash, MIME: mime, Content: content}, s.now())
 	})
 }
 
@@ -107,6 +119,17 @@ func (s *server) removePicture(w http.ResponseWriter, r *http.Request, user stor
 	}
 	s.changeGame(w, r, func() (store.Game, error) {
 		return s.store.RemovePicture(r.Context(), user, id, s.now())
+	})
+}
+
+func (s *server) removeScreenshot(w http.ResponseWriter, r *http.Request, user store.User, _ []byte) {
+	id, hash := r.PathValue("game_id"), r.PathValue("sha256")
+	if !validSlug(id, 64) || !pubkeyPattern.MatchString(hash) {
+		s.writeError(w, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	s.changeGame(w, r, func() (store.Game, error) {
+		return s.store.RemoveScreenshot(r.Context(), user, id, hash, s.now())
 	})
 }
 

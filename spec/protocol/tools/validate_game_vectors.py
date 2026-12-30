@@ -32,17 +32,19 @@ def main() -> None:
     collection = document["paths"]["/api/v1/games"]
     create, listing = collection["post"], collection["get"]
     lookup = document["paths"]["/api/v1/games/{game_id}"]["get"]
-    for operation in (create, listing, lookup):
+    history = document["paths"]["/api/v1/games/{game_id}/releases"]["get"]
+    for operation in (create, listing, lookup, history):
         assert operation["security"] == [{"NIP98": []}]
         for response in operation["responses"].values():
             if "$ref" in response:
                 assert response["$ref"].rsplit("/", 1)[1] in components["responses"], response
-    for parameter in listing["parameters"] + lookup["parameters"]:
+    for parameter in listing["parameters"] + lookup["parameters"] + history["parameters"]:
         assert parameter["$ref"].rsplit("/", 1)[1] in components["parameters"], parameter
 
     request, created = example(create["requestBody"]), example(create["responses"]["201"])
     assert_valid("CreateGameRequest", request, "OpenAPI create request")
     assert_valid("Game", created, "OpenAPI create response")
+    assert_valid("ReleaseHistory", example(history["responses"]["200"]), "OpenAPI version history")
     assert_valid("GameList", example(listing["responses"]["200"]), "OpenAPI list response")
     assert_valid("Game", example(lookup["responses"]["200"]), "OpenAPI lookup response")
     assert {key: created[key] for key in request} == request

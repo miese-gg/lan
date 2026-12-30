@@ -10,7 +10,10 @@ import (
 var (
 	ErrEditRejected    = errors.New("user is neither the owner nor an admin")
 	ErrPictureNotFound = errors.New("picture not found")
+	ErrScreenshotsFull = errors.New("the game already has the most screenshots allowed")
 )
+
+const maxScreenshots = 6
 
 // Picture is an image whose content has already been checked.
 type Picture struct {
@@ -55,9 +58,15 @@ func (s *Store) EditGame(ctx context.Context, user User, game NewGame, now time.
 	})
 }
 
-// deleteUnusedPicture removes a picture unless another game still shows it.
+// deleteUnusedPicture removes a picture unless something still shows it.
 func deleteUnusedPicture(hash string) change {
-	return change{"DELETE FROM pictures WHERE sha256 = ? AND NOT EXISTS (SELECT 1 FROM games WHERE picture_sha256 = pictures.sha256)", []any{hash}}
+	return change{`DELETE FROM pictures WHERE sha256 = ?
+		AND NOT EXISTS (SELECT 1 FROM games WHERE picture_sha256 = pictures.sha256)
+		AND NOT EXISTS (SELECT 1 FROM screenshots WHERE screenshots.sha256 = pictures.sha256)`, []any{hash}}
+}
+
+func insertPicture(picture Picture) change {
+	return change{"INSERT INTO pictures (sha256, mime, content) VALUES (?, ?, ?) ON CONFLICT DO NOTHING", []any{picture.SHA256, picture.MIME, picture.Content}}
 }
 
 // SetPicture sets or replaces a game's picture.
@@ -68,7 +77,7 @@ func (s *Store) SetPicture(ctx context.Context, user User, id string, picture Pi
 			return id, nil, nil, err
 		}
 		return id, []change{
-			{"INSERT INTO pictures (sha256, mime, content) VALUES (?, ?, ?) ON CONFLICT DO NOTHING", []any{picture.SHA256, picture.MIME, picture.Content}},
+			insertPicture(picture),
 			{"UPDATE games SET picture_sha256 = ? WHERE id = ?", []any{picture.SHA256, id}},
 			deleteUnusedPicture(current.picture),
 		}, details{"game_id": id, "sha256": picture.SHA256}, nil
@@ -86,6 +95,48 @@ func (s *Store) RemovePicture(ctx context.Context, user User, id string, now tim
 			{"UPDATE games SET picture_sha256 = NULL WHERE id = ?", []any{id}},
 			deleteUnusedPicture(current.picture),
 		}, details{"game_id": id}, nil
+	})
+}
+
+// screenshots tells how many screenshots a game has, and whether this is one of them.
+func screenshots(ctx context.Context, tx *sql.Tx, id, hash string) (count int, known bool, err error) {
+	err = tx.QueryRowContext(ctx, "SELECT count(*), coalesce(max(sha256 = ?), 0) FROM screenshots WHERE game_id = ?", hash, id).Scan(&count, &known)
+	return count, known, err
+}
+
+// AddScreenshot adds a picture after the game's other screenshots.
+func (s *Store) AddScreenshot(ctx context.Context, user User, id string, picture Picture, now time.Time) (Game, error) {
+	return s.controlGame(ctx, user, "screenshot_add", now, func(tx *sql.Tx) (string, []change, details, error) {
+		if _, err := editable(ctx, tx, user, id); err != nil {
+			return id, nil, nil, err
+		}
+		count, known, err := screenshots(ctx, tx, id, picture.SHA256)
+		if err != nil || known {
+			return id, nil, nil, err
+		}
+		if count >= maxScreenshots {
+			return id, nil, nil, ErrScreenshotsFull
+		}
+		return id, []change{
+			insertPicture(picture),
+			{"INSERT INTO screenshots (game_id, sha256) VALUES (?, ?)", []any{id, picture.SHA256}},
+		}, details{"game_id": id, "sha256": picture.SHA256}, nil
+	})
+}
+
+// RemoveScreenshot removes one screenshot of a game, if it has it.
+func (s *Store) RemoveScreenshot(ctx context.Context, user User, id, hash string, now time.Time) (Game, error) {
+	return s.controlGame(ctx, user, "screenshot_remove", now, func(tx *sql.Tx) (string, []change, details, error) {
+		if _, err := editable(ctx, tx, user, id); err != nil {
+			return id, nil, nil, err
+		}
+		if _, known, err := screenshots(ctx, tx, id, hash); err != nil || !known {
+			return id, nil, nil, err
+		}
+		return id, []change{
+			{"DELETE FROM screenshots WHERE game_id = ? AND sha256 = ?", []any{id, hash}},
+			deleteUnusedPicture(hash),
+		}, details{"game_id": id, "sha256": hash}, nil
 	})
 }
 

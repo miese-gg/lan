@@ -46,8 +46,9 @@ type ReleaseSummary struct {
 
 type Game struct {
 	NewGame
-	Picture    *Picture // without its content
-	Owner      User     // Empty for the client. PubKey is empty if the owner has no active key.
+	Picture    *Picture  // without its content
+	Shots      []Picture // like Picture, in the order in which they were added
+	Owner      User      // Empty for the client. PubKey is empty if the owner has no active key.
 	CreatedAt  int64
 	YankedAt   *int64
 	YankReason string
@@ -144,6 +145,9 @@ func (s *Store) Game(ctx context.Context, id string) (Game, error) {
 	if picture.SHA256 != "" {
 		game.Picture = &picture
 	}
+	if game.Shots, err = s.shots(ctx, id); err != nil {
+		return Game{}, err
+	}
 
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT id, version, version_seq, published_at, targets_json, yanked_at, coalesce(yank_reason, '')
@@ -164,6 +168,64 @@ func (s *Store) Game(ctx context.Context, id string) (Game, error) {
 		game.Releases = append(game.Releases, release)
 	}
 	return game, rows.Err()
+}
+
+func (s *Store) shots(ctx context.Context, id string) ([]Picture, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT sha256, mime, length(content) FROM screenshots JOIN pictures USING (sha256)
+		WHERE game_id = ? ORDER BY number`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var shots []Picture
+	for rows.Next() {
+		var shot Picture
+		if err := rows.Scan(&shot.SHA256, &shot.MIME, &shot.Size); err != nil {
+			return nil, err
+		}
+		shots = append(shots, shot)
+	}
+	return shots, rows.Err()
+}
+
+// Notes is what is new in one release.
+type Notes struct {
+	ID          string
+	Version     string
+	Seq         int64
+	PublishedAt int64
+	ChangelogMD string
+}
+
+// History returns what is new in the releases below before, from the newest to the oldest and
+// without withdrawn ones, and whether there are more.
+func (s *Store) History(ctx context.Context, id string, before int64, limit int) (history []Notes, more bool, err error) {
+	var exists bool
+	if err := s.db.QueryRowContext(ctx, "SELECT EXISTS (SELECT 1 FROM games WHERE id = ?)", id).Scan(&exists); err != nil {
+		return nil, false, err
+	}
+	if !exists {
+		return nil, false, ErrGameNotFound
+	}
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id, version, version_seq, published_at, manifest_json ->> 'changelog_md' FROM releases
+		WHERE game_id = ? AND version_seq < ? AND yanked_at IS NULL ORDER BY version_seq DESC LIMIT ?`, id, before, limit+1)
+	if err != nil {
+		return nil, false, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var notes Notes
+		if err := rows.Scan(&notes.ID, &notes.Version, &notes.Seq, &notes.PublishedAt, &notes.ChangelogMD); err != nil {
+			return nil, false, err
+		}
+		history = append(history, notes)
+	}
+	if len(history) > limit {
+		history, more = history[:limit], true
+	}
+	return history, more, rows.Err()
 }
 
 // Games returns one page of the catalogue by ID, and the ID to continue after or "".

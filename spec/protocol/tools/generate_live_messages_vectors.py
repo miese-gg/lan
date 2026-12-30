@@ -42,7 +42,7 @@ def case(name: str, operations: list[Any], statuses: list[Any], **final: Any) ->
 def main() -> None:
     opened = {"status": 101}
     unauthenticated = {"status": 401, "error": "authentication_required"}
-    kinds = ["game_create", "game_edit", "picture_set", "picture_remove", "release_publish", "release_yank", "release_unyank", "game_yank", "game_unyank", "version_choose"]
+    kinds = ["game_create", "game_edit", "picture_set", "picture_remove", "screenshot_add", "screenshot_remove", "release_publish", "release_yank", "release_unyank", "game_yank", "game_unyank", "version_choose"]
     new_key = {"action": "replace_key", "user_id": FLO, "new_key": "key-flo-2"}
     cases = [
         case("everyone-gets-game-changes", [client(), client(LAPTOP), client(OTHER, "key-anni-1"), change()], [opened] * 3, flo_desktop=end([message()]), flo_laptop=end([message()]), anni_desktop=end([message()])),

@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import App from "./App.svelte";
-import type { Scenario } from "./sample";
+import { HubError, type Hub } from "./api/hub";
+import VersionHistory from "./components/VersionHistory.svelte";
+import { sampleHub, type Scenario } from "./sample";
+import { sampleReleases } from "./sample/games";
 
 const start = (initialScenario: Scenario = "normal") => render(App, { initialScenario, speed: { delay: 0, tick: 0 } });
 const click = async (role: "button", name: string | RegExp) => fireEvent.click(await screen.findByRole(role, { name }));
@@ -79,6 +82,38 @@ test("opens a game, shows its notes, and installs it", async () => {
   expect(await screen.findByText("Simulated: SuperTuxKart would start now.")).toBeTruthy();
   await click("button", /Downloads/);
   expect(await screen.findByRole("button", { name: "SuperTuxKart lan-2026.3" })).toBeTruthy();
+});
+
+test("shows screenshots large and the notes of all versions", async () => {
+  // jsdom has no layout, so it doesn't open dialogs.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
+  start();
+  await click("button", "Kellerkart");
+  await click("button", "Screenshot 4, show large");
+  const dialog = screen.getByRole("dialog", { name: "Screenshot" });
+  expect(await screen.findByAltText("Screenshot 4 of 4")).toBeTruthy();
+  await fireEvent.keyDown(dialog, { key: "ArrowRight" });
+  expect(await screen.findByAltText("Screenshot 1 of 4")).toBeTruthy();
+  await click("button", "← Previous");
+  expect(await screen.findByAltText("Screenshot 4 of 4")).toBeTruthy();
+  await fireEvent(dialog, new Event("close"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect((await screen.findAllByRole("heading", { level: 3 })).map((heading) => heading.textContent?.split(" ")[0])).toEqual(["0.4", "0.3", "0.2", "0.1"]);
+});
+
+test("loads older versions on request, and works with an older hub", async () => {
+  const release = (seq: number) => ({ release_id: `release_${seq}`, version: `1.${seq}`, version_seq: seq, published_at: "2026-12-20T12:00:00Z", changelog_md: `- change ${seq}` });
+  const hub = sampleHub([], sampleReleases);
+  const listReleases = vi.fn<Hub["listReleases"]>().mockResolvedValueOnce({ releases: [release(3), release(2)], next_before: 2 }).mockResolvedValueOnce({ releases: [release(1)], next_before: null });
+  const { unmount } = render(VersionHistory, { hub: { ...hub, listReleases }, gameId: "x", offered: "release_3" });
+  await click("button", "Show older versions");
+  expect(await screen.findByText("change 1")).toBeTruthy();
+  expect(listReleases.mock.calls).toEqual([["x", undefined], ["x", 2]]);
+  expect(screen.queryByRole("button", { name: "Show older versions" })).toBeNull();
+  unmount();
+  const old = { ...hub, listReleases: () => Promise.reject(new HubError("not_found")) };
+  render(VersionHistory, { hub: old, gameId: "supertuxkart", offered: "release_supertuxkart_3" });
+  expect(await screen.findByText(/all extra tracks included/)).toBeTruthy();
 });
 
 test("explains a failed update and keeps the old version playable", async () => {

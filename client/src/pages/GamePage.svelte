@@ -1,8 +1,10 @@
 <script lang="ts">
-  import { describeError, releaseNotes, type Hub } from "../api/hub";
+  import { describeError, type Hub } from "../api/hub";
   import GameActions from "../components/GameActions.svelte";
   import GameNote from "../components/GameNote.svelte";
   import Markdown from "../components/Markdown.svelte";
+  import Screenshots from "../components/Screenshots.svelte";
+  import VersionHistory from "../components/VersionHistory.svelte";
   import { formatDate, formatPlatform, formatSize, initials, shortKey } from "../format";
   import type { AuthIdentity } from "../frame";
   import { offeredRelease, type InstalledGame, type Library } from "../library.svelte";
@@ -34,6 +36,7 @@
   const title = $derived(library.known[gameId]?.title ?? library.installed[gameId]?.title ?? gameId);
   const installed = $derived(library.installed[gameId]);
   let removing = $state(false);
+  const shots = $derived(library.known[gameId]?.screenshots ?? []);
   const picture = new ShownPicture(() => hub, () => library.known[gameId]);
 </script>
 
@@ -82,23 +85,14 @@
       <div class="actions"><GameActions {library} {gameId} {onplay} /></div>
     {/await}
   </div>
+  {#if shots.length > 0}<div class="shots"><Screenshots {hub} {shots} /></div>{/if}
 </div>
 
 {#await request then game}
   <h2 class="label">Description</h2>
   {#if game.description_md}<Markdown text={game.description_md} />{:else}<p class="quiet">No description.</p>{/if}
   {const release = $derived(offeredRelease(game))}
-  {#if release}
-    <h2 class="label">What's new in {release.version}</h2>
-    {#await hub.getRelease(release.release_id)}
-      <p role="status">Loading release notes…</p>
-    {:then loaded}
-      {const notes = $derived(releaseNotes(loaded))}
-      {#if notes}<Markdown text={notes} />{:else}<p class="quiet">No release notes.</p>{/if}
-    {:catch}
-      <p>The release notes couldn't be loaded.</p>
-    {/await}
-  {/if}
+  {#if release}<VersionHistory {hub} {gameId} offered={release.release_id} />{/if}
 {:catch error}
   <div class="notice error" role="alert">
     <p>{describeError(error)}</p>
@@ -135,7 +129,7 @@
   .hero.pictured {
     grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
   }
-  .hero img {
+  .hero > img {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -146,6 +140,9 @@
     width: 72px;
     height: 72px;
     font-size: var(--title);
+  }
+  .shots {
+    grid-column: 1 / -1;
   }
   .actions {
     margin: 14px 0 20px;
@@ -177,6 +174,17 @@
   }
   .tags button {
     color: var(--amber-soft);
+  }
+  @media (min-width: 1180px) {
+    .hero:has(.shots) {
+      grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .hero.pictured:has(.shots) {
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr) minmax(0, 290px);
+    }
+    .shots {
+      grid-column: auto;
+    }
   }
   @media (max-width: 720px) {
     .hero,

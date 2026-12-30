@@ -4,7 +4,9 @@ This document supplements these operations in [`openapi/hub-v1.yaml`](../openapi
 
 - `PUT /api/v1/games/{game_id}`: change title, description, and tags.
 - `PUT` and `DELETE /api/v1/games/{game_id}/picture`: set or remove the picture.
-- `GET /api/v1/pictures/{sha256}`: load a picture.
+- `POST /api/v1/games/{game_id}/screenshots` and `DELETE /api/v1/games/{game_id}/screenshots/{sha256}`: add or remove
+  a screenshot.
+- `GET /api/v1/pictures/{sha256}`: load a picture or screenshot.
 
 None of this is part of a signed release. A hub could therefore show another title or picture, but never
 another game. The `game_id`, the owner, and published releases cannot be edited.
@@ -34,11 +36,20 @@ The request body is the image itself:
   programs.
 
 The hub decodes the image completely before it stores it. Setting the same picture again returns `200` without an
-audit event. A picture that no game uses any longer is deleted.
+audit event. A picture that no game uses any longer, also not as a screenshot, is deleted.
 
 `GET /api/v1/pictures/{sha256}` returns the exact bytes with their type, `Cache-Control: private, immutable`, and
 `X-Content-Type-Options: nosniff`. Clients compare the hash before they show a picture, and may keep it. If a
 picture cannot be loaded, they show the game's initials instead.
+
+## Screenshots
+
+A game also has up to 6 screenshots. `screenshots` in the game response lists them like `picture`, in the order in
+which they were added. Hubs from before this rule leave the field out, which means none.
+
+The same rules apply as for the picture. One request adds one screenshot at the end; adding one that the game
+already has changes nothing. A seventh receives `409 screenshots_full`. Removing one that the game doesn't have returns
+`200` without an audit event.
 
 ## Transactions
 
@@ -53,6 +64,7 @@ Every change commits with its [audit entry](../auth/audit-log.md) in one transac
 | `401` | `authentication_required` | Missing or invalid NIP-98 key |
 | `403` | `game_ownership_rejected` | Neither the owner nor an admin |
 | `404` | `game_not_found`, `picture_not_found` | Unknown ID or hash |
+| `409` | `screenshots_full` | The game already has 6 screenshots |
 | `413` | `picture_too_large` | More than 2 MiB |
 | `422` | `picture_invalid` | Not a complete JPEG or PNG image, wrong type, or too many pixels |
 | `429` | `rate_limited` | Request rate limit |

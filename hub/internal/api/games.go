@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"math"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -55,6 +56,7 @@ type game struct {
 	YankReason      *string         `json:"yank_reason"`
 	VersionRule     string          `json:"version_rule"`
 	Picture         *gamePicture    `json:"picture"`
+	Screenshots     []gamePicture   `json:"screenshots"`
 	SelectedRelease *releaseSummary `json:"selected_release"`
 	YankedReleases  []yankedRelease `json:"yanked_releases"`
 	NextVersionSeq  int64           `json:"next_version_seq"`
@@ -70,13 +72,16 @@ func gameOf(g store.Game) game {
 	result := game{
 		GameID: g.ID, Title: g.Title, DescriptionMD: g.DescriptionMD, Tags: g.Tags,
 		CreatedAt: timestamp(g.CreatedAt), YankedAt: timestampOrNull(g.YankedAt), YankReason: orNull(g.YankReason),
-		VersionRule: "newest", YankedReleases: []yankedRelease{}, NextVersionSeq: 1,
+		VersionRule: "newest", Screenshots: []gamePicture{}, YankedReleases: []yankedRelease{}, NextVersionSeq: 1,
 	}
 	if g.Owner.ID != "" {
 		result.Owner = &gameOwner{g.Owner.ID, g.Owner.Nickname, orNull(g.Owner.PubKey)}
 	}
 	if g.Picture != nil {
 		result.Picture = &gamePicture{g.Picture.SHA256, g.Picture.MIME, g.Picture.Size}
+	}
+	for _, shot := range g.Shots {
+		result.Screenshots = append(result.Screenshots, gamePicture{shot.SHA256, shot.MIME, shot.Size})
 	}
 	for _, r := range g.Releases {
 		result.NextVersionSeq = r.Seq + 1
@@ -180,6 +185,71 @@ func (s *server) getGame(w http.ResponseWriter, r *http.Request, _ store.User, _
 	default:
 		s.writeJSON(w, http.StatusOK, gameOf(result))
 	}
+}
+
+type releaseNotes struct {
+	ReleaseID   string `json:"release_id"`
+	Version     string `json:"version"`
+	VersionSeq  int64  `json:"version_seq"`
+	PublishedAt string `json:"published_at"`
+	ChangelogMD string `json:"changelog_md"`
+}
+
+type releaseHistory struct {
+	Releases   []releaseNotes `json:"releases"`
+	NextBefore *int64         `json:"next_before"`
+}
+
+func parseHistoryQuery(raw string) (before int64, limit int, ok bool) {
+	before, limit = math.MaxInt64, 20
+	values, err := url.ParseQuery(raw)
+	if err != nil {
+		return 0, 0, false
+	}
+	for name, given := range values {
+		switch {
+		case len(given) != 1:
+			return 0, 0, false
+		case name == "before":
+			before, err = strconv.ParseInt(given[0], 10, 64)
+			ok = err == nil && before >= 1 && before <= 1<<53-1
+		case name == "limit":
+			limit, err = strconv.Atoi(given[0])
+			ok = err == nil && limit >= 1 && limit <= 50
+		default:
+			ok = true // Later versions may add parameters.
+		}
+		if !ok {
+			return 0, 0, false
+		}
+	}
+	return before, limit, true
+}
+
+func (s *server) listReleases(w http.ResponseWriter, r *http.Request, _ store.User, _ []byte) {
+	id := r.PathValue("game_id")
+	before, limit, ok := parseHistoryQuery(r.URL.RawQuery)
+	if !ok || !validGameID(id) {
+		s.writeError(w, http.StatusBadRequest, "invalid_request")
+		return
+	}
+	history, more, err := s.store.History(r.Context(), id, before, limit)
+	switch {
+	case errors.Is(err, store.ErrGameNotFound):
+		s.writeError(w, http.StatusNotFound, "game_not_found")
+		return
+	case err != nil:
+		s.unavailable(w, r, "game_unavailable", err)
+		return
+	}
+	answer := releaseHistory{Releases: []releaseNotes{}}
+	for _, notes := range history {
+		answer.Releases = append(answer.Releases, releaseNotes{notes.ID, notes.Version, notes.Seq, timestamp(notes.PublishedAt), notes.ChangelogMD})
+	}
+	if more {
+		answer.NextBefore = &history[len(history)-1].Seq
+	}
+	s.writeJSON(w, http.StatusOK, answer)
 }
 
 func parseGameQuery(raw string) (query store.GameQuery, ok bool) {

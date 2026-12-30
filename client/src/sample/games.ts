@@ -8,6 +8,9 @@ interface SampleGame {
   description: string;
   tags: string[];
   picture?: boolean;
+  screenshots?: number;
+  /** Notes of older versions, from the first one on. */
+  older?: string[];
   /** The hub requires this older release instead of the newest one. */
   required?: { version: string; seq: number };
   /** The newest release was withdrawn for this reason. */
@@ -38,6 +41,8 @@ const SAMPLES: SampleGame[] = [
     description: "Kart racing through the cellar we actually play in.\n\nUp to 8 players. Gamepad recommended.",
     tags: ["clan-made", "racing"],
     picture: true,
+    screenshots: 4,
+    older: ["- first version", "- a second track", "- gamepads work"],
     release: { version: "0.4", seq: 4, date: "2026-12-19T20:10:00Z", notes: "- new track: laundry room\n- fixed: karts no longer fall through the stairs", targets: [["windows", 214e6]] },
   },
   {
@@ -107,6 +112,7 @@ function release(sample: SampleGame, version: string, seq: number, notes: string
 }
 
 export const sampleReleases: Release[] = SAMPLES.flatMap((sample) => [
+  ...(sample.older ?? []).map((notes, index) => release(sample, `0.${index + 1}`, index + 1, notes)),
   ...(sample.required ? [release(sample, sample.required.version, sample.required.seq, "- the version for the tournament")] : []),
   ...(sample.release ? [release(sample, sample.release.version, sample.release.seq, sample.release.notes)] : []),
 ]);
@@ -134,6 +140,7 @@ export const sampleGames: Game[] = SAMPLES.map((sample) => {
     yanked_at: null,
     yank_reason: null,
     picture: sample.picture ? { sha256: "c".repeat(64), mime: "image/png", size: 1 } : null,
+    screenshots: Array.from({ length: sample.screenshots ?? 0 }, (_, index) => ({ sha256: String(index).repeat(64), mime: "image/png" as const, size: 1 })),
     version_rule: sample.required ? "required" : "newest",
     selected_release: summary(sample.required?.seq),
     yanked_releases: releases.flatMap(({ release_id, version, version_seq, yanked_at, yank_reason }) =>
