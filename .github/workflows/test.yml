@@ -93,13 +93,15 @@ jobs:
   package:
     name: Package for ${{ matrix.system }}
     runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
           - { system: linux, os: ubuntu-24.04, targets: x86_64-unknown-linux-gnu }
-          - { system: windows, os: ubuntu-24.04, targets: x86_64-pc-windows-gnu }
+          # The MinGW of Ubuntu 24.04 makes programs that crash; see client/scripts/check-windows.py.
+          - { system: windows, os: ubuntu-24.04, container: "archlinux:base-devel", targets: x86_64-pc-windows-gnu }
           - { system: macos, os: macos-latest, targets: "aarch64-apple-darwin x86_64-apple-darwin" }
     steps:
       - uses: actions/checkout@v7
@@ -110,13 +112,12 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - name: Install tools
         run: |
+          if [ ${{ matrix.system }} = windows ]; then
+            pacman -Syu --noconfirm --needed git mingw-w64-gcc python rustup
+          fi
           rustup toolchain install $RUST --profile minimal
           rustup default $RUST
           rustup target add ${{ matrix.targets }}
-          if [ ${{ matrix.system }} = windows ]; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
-          fi
       - run: npm ci
         working-directory: client
       - run: make -C client release-${{ matrix.system }}
@@ -126,3 +127,23 @@ jobs:
           path: client/release/hub/
           if-no-files-found: error
           retention-days: 7
+
+  start-on-windows:
+    name: Start the Windows package
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: client-windows
+      - name: The client must still run after 20 seconds
+        shell: pwsh
+        run: |
+          Expand-Archive windows.zip client
+          $client = Start-Process client/miesegg.exe -PassThru
+          if ($client.WaitForExit(20000)) {
+            Write-Error "The client ended by itself with code $($client.ExitCode)"
+            exit 1
+          }
+          Stop-Process $client

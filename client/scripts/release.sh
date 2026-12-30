@@ -13,6 +13,7 @@ case $system in
 windows)
   targets=x86_64-pc-windows-gnu
   npm run app:build -- --no-bundle --target $targets
+  python3 scripts/check-windows.py src-tauri/target/$targets/release/miesegg.exe
   rm -rf "$folder"
   mkdir -p "$folder"
   cp src-tauri/target/$targets/release/{miesegg.exe,WebView2Loader.dll} "$folder/"

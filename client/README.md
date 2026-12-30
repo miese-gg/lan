@@ -109,6 +109,9 @@ offline hub or a failed download.
 
 The Linux version is built on Ubuntu 22.04, because a client built on a newer system doesn't start on older ones.
 
+The MinGW in Ubuntu 24.04 makes Windows programs that crash at their start. The build notices that and stops. GitHub
+therefore builds the Windows client in Arch Linux, and then starts it on Windows.
+
 The archives land in `release/hub/`. `make run-hub` in the main folder starts a hub that signs them with its own key and
 offers them on its start page. For any other hub, an admin opens **Admin → Client** in the client and chooses this
 folder, or a single file for each system; the hub then signs and offers the new version for everyone.
