@@ -1,4 +1,4 @@
-# miese.gg LAN
+# miese.gg LAN platform
 
 A platform for the games at a LAN party: one computer runs the **hub**, and everyone else uses the **client** to
 install, play, and publish games. It needs no internet during the party.
