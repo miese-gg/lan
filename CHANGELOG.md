@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes for people who play, publish, or run a hub. Hub and client share one version number.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before 1.0.0, every version may change how hub and
+client work together, so update the hub first, then the client.
+
+## [Unreleased]
+
+## [0.1.1] - 2026-12-30
+
+The hub changes its database at the first start. Make a [backup](hub/deploy/README.md#backup) before you update.
+
+### Added
+
+- Games can have up to six screenshots, which open large with a click.
+- The game page shows what is new in all versions, from the newest to the oldest.
+- Admins can choose the client for Windows, Linux, and macOS one by one. Systems that they leave out keep their
+  current file.
+- The hub's start page also offers the macOS client as a download.
+
+### Changed
+
+- The game page shows the details next to the picture. Description and release notes use the full width below.
+- Every new or edited game needs a description, and every new version needs release notes.
+
+### Fixed
+
+- Invite codes can be typed in small letters.
+
+## [0.1.0] - 2026-12-30
+
+First version.
+
+### Added
+
+- Hub: runs with Docker on a computer in the LAN, without internet. It has a start page with the client and a kiosk
+  screen that shows an invite code and the newest games.
+- Accounts: join with an invite code. Your key stays on your computer, protected by your password.
+- Games: find, install, update, play, and remove them. Every download is checked against its author's signature.
+- Publishing: offer your own games for Windows, Linux, and macOS, with a picture, a description, and release notes.
+- Administration in the client: invites, users, withdrawing games and versions, and choosing the version for everyone.
+- Client for Windows, Linux, and macOS that updates itself from the hub.
+
+[Unreleased]: https://github.com/miese-gg/lan/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/miese-gg/lan/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/miese-gg/lan/releases/tag/v0.1.0

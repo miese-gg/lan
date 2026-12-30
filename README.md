@@ -22,6 +22,7 @@ is used on Linux; Windows and macOS still have to be tried on real computers.
 | Work on the hub | [hub/README.md](hub/README.md) |
 | Work on the client, or build it for everyone | [client/README.md](client/README.md) |
 | Know how hub and client talk to each other | [spec/protocol/README.md](spec/protocol/README.md) |
+| Know what has changed | [Changelog](CHANGELOG.md) |
 | Know what is planned and why | [Concept](spec/design/concept.md) |
 
 ## Structure
@@ -54,6 +55,9 @@ make -C hub admin NAME=<nickname> # print the code to join as the first admin
 `make` lists all targets, such as `make test-together`, which tests the client with a real hub. Each folder has its own
 `Makefile` with more. GitHub runs the same tests for every push, also builds the client for all three systems, and keeps
 these builds for seven days.
+
+Changes that players, authors, or hosts notice also get a line under "Unreleased" in the [changelog](CHANGELOG.md). For a
+new version, that section gets the version's number and date before the commit is tagged.
 
 ## License
 

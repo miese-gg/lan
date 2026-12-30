@@ -54,8 +54,7 @@ carry their own `manifest_version`.
 ## Release checklist
 
 1. Update `VERSION` and the OpenAPI `info.version` consistently.
-2. Record the change and consumer impact in the protocol changelog (introduced with the first
-   tagged release).
+2. Record the change and its effect on hub and client in the [changelog](../../CHANGELOG.md).
 3. Run every valid vector and require every invalid vector to be rejected.
 4. Run the compatibility tests in both hub and client.
 5. Tag the protocol release only after both implementations have reviewed contract changes.
