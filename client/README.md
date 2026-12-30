@@ -116,9 +116,9 @@ The archives land in `release/hub/`. `make run-hub` in the main folder starts a 
 offers them on its start page. For any other hub, an admin opens **Admin → Client** in the client and chooses this
 folder, or a single file for each system; the hub then signs and offers the new version for everyone.
 
-**Every further build needs a higher version**, because a hub ignores the ones it already knows:
-`VERSION=0.1.0-dev.1 make release-linux`. Without `VERSION`, the one in `package.json` is used. A folder
-contains only one version: a build with another one clears it first. When an admin publishes only some systems, the
+The version comes from the newest Git tag: `0.1.2` for exactly that commit, and `0.1.3-dev.5` five commits later. **Every
+further build needs a higher version**, because a hub ignores the ones it already knows. Commit first, or choose one
+yourself: `VERSION=0.1.3-dev.6 make release-linux`. A folder contains only one version: a build with another one clears it first. When an admin publishes only some systems, the
 others keep their current file.
 
 ### How clients update

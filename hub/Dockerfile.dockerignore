@@ -1,0 +1,9 @@
+# Docker gets only what the hub needs, and never its data.
+*
+!.git
+!scripts
+!hub
+hub/.env
+hub/data
+hub/hub
+hub/backup*

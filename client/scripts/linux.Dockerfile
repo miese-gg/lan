@@ -17,7 +17,8 @@ COPY package.json ./
 COPY src-tauri src-tauri
 COPY --from=interface /app/dist dist
 # The feature makes the client use the interface built above instead of a development server.
-RUN cd src-tauri && cargo build --release --locked --features tauri/custom-protocol
+ARG VERSION
+RUN cd src-tauri && TAURI_CONFIG="{\"version\":\"$VERSION\"}" cargo build --release --locked --features tauri/custom-protocol
 
 FROM scratch
 COPY --from=app /app/src-tauri/target/release/miesegg /miesegg

@@ -1,10 +1,17 @@
+# Built from the main folder of the repository, because the version comes from Git: docker compose build
+FROM alpine:3.25 AS version
+RUN apk add --no-cache git
+COPY .git /src/.git
+COPY scripts /src/scripts
+RUN /src/scripts/version.sh --committed >/version
+
 FROM golang:1.27.5-alpine3.25 AS build
 WORKDIR /src
-COPY go.mod go.sum ./
+COPY hub/go.mod hub/go.sum ./
 RUN go mod download
-COPY . .
-ARG VERSION=0.0.0-dev
-RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o /hub .
+COPY hub .
+COPY --from=version /version /version
+RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$(cat /version)" -o /hub .
 
 # The hub needs nothing but its own file: no shell, no other programs.
 FROM scratch

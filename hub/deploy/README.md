@@ -31,7 +31,8 @@ A laptop still sleeps when you close the lid, so leave it open.
 ```bash
 git clone https://github.com/miese-gg/lan.git
 cd lan/hub
-make up
+mkdir -p data/hub
+docker compose up -d --build
 make docker-admin NAME=<your nickname>
 ```
 
@@ -45,7 +46,7 @@ publish it under **Admin → Client**. Then the start page offers it to everyone
 Run all commands below in the folder `lan/hub`.
 
 The defaults fit a LAN hub named `lanbox`. To change them, copy the template with
-`cp .env.example .env` and edit the copy:
+`cp .env.example .env`, edit the copy, and run `docker compose up -d`:
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -78,26 +79,23 @@ at the party, put the keyboard away.
 | See what the hub is doing | `docker compose logs -f` |
 | Stop, start | `docker compose stop`, `docker compose start` |
 | Another admin | `docker compose exec hub hub create-admin <nickname>` |
-| Update | Make a [backup](#backup), then `git pull --tags` and `make up`. Accounts and games stay |
+| Update | `make backup`, `git pull --tags`, then `docker compose up -d --build`. Accounts and games stay |
 | See the version | `docker compose exec hub hub version` |
 
-Some tasks also have short names: `make down`, `make logs`, `make docker-admin NAME=<nickname>`, and
-`make docker-kiosk`. Build only with `make`: it takes the version from Git and tags the image with it, such as
-`miese-hub:0.1.1`.
+Some tasks also have short names: `make logs`, `make docker-admin NAME=<nickname>`, and `make docker-kiosk`.
 
 ## Backup
 
-Stop the hub first; copies of a running database can be damaged.
-
 ```bash
-docker compose stop
-cp -a data "backup-$(date +%F)"
-docker compose start
+make backup
 ```
 
+This stops the hub for a moment, because copies of a running database can be damaged, and copies its data folder with
+all games into `backups/<date and time>`. Old copies are not deleted.
+
 Keep a copy on another computer. It contains accounts, open invite codes, and the hub's own key, so don't share it. If
-the data and all copies are lost, everyone has to join again. To restore, stop the hub, put the copy back as `data`, and
-start the hub.
+the data and all copies are lost, everyone has to join again. To restore, stop the hub, put the copy back as `data/hub`,
+and start the hub.
 
 ## If something doesn't work
 

@@ -3,6 +3,7 @@ name: Test
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -29,6 +30,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The version comes from the newest tag.
       - uses: actions/setup-go@v7
         with:
           go-version-file: hub/go.mod
@@ -54,6 +57,16 @@ jobs:
       - run: make setup
       - run: make test
       - run: make test-together
+      - name: The hub in Docker must start and know its version
+        working-directory: hub
+        run: |
+          mkdir -p data/hub
+          sudo chown 1000:1000 data/hub
+          docker compose up -d --build
+          curl --retry 10 --retry-all-errors --retry-delay 1 -sf http://localhost/api/meta
+          docker compose exec hub hub version | grep -Fx "$(../scripts/version.sh --committed)"
+          sudo make backup
+          docker compose down
 
   other-systems:
     name: Client on ${{ matrix.os }}
@@ -104,17 +117,22 @@ jobs:
           - { system: windows, os: ubuntu-24.04, container: "archlinux:base-devel", targets: x86_64-pc-windows-gnu }
           - { system: macos, os: macos-latest, targets: "aarch64-apple-darwin x86_64-apple-darwin" }
     steps:
+      # Before the checkout, which needs Git to get the tags.
+      - name: Install MinGW
+        if: matrix.system == 'windows'
+        run: |
+          pacman -Syu --noconfirm --needed git mingw-w64-gcc python rustup
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The version comes from the newest tag.
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: client/package-lock.json
-      - name: Install tools
+      - name: Install Rust
         run: |
-          if [ ${{ matrix.system }} = windows ]; then
-            pacman -Syu --noconfirm --needed git mingw-w64-gcc python rustup
-          fi
           rustup toolchain install $RUST --profile minimal
           rustup default $RUST
           rustup target add ${{ matrix.targets }}

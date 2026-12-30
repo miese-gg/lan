@@ -14,10 +14,16 @@ client work together, so update the hub first, then the client.
 
 - `deploy/kiosk.sh stop` closes the kiosk screen, and `uninstall` no longer shows it after login.
 - The kiosk screen and the start page show the version of the hub.
+- `make backup` copies the hub's data.
+
+### Removed
+
+- `make up` and `make down`. Use `docker compose up -d --build` and `docker compose stop`.
 
 ### Fixed
 
-- The hub shows its real version instead of `0.1.0-dev.0`, and `make up` tags the Docker image with it.
+- The hub shows its real version instead of `0.1.0-dev.0`.
+- Built clients contain their real version, too. It comes from the newest Git tag.
 - The Windows client built by GitHub no longer crashes at its start.
 
 ## [0.1.1] - 2026-12-30

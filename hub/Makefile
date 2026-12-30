@@ -1,14 +1,16 @@
-# If your user may not use Docker directly: make up DOCKER="sudo docker"
+# If your user may not use Docker directly: make backup DOCKER="sudo docker"
+# Settings such as MIESE_DATA; see .env.example
+-include .env
 DOCKER ?= docker
 URL ?= http://localhost:8080
 # The client that "make run" offers, if it has been built
 CLIENT ?= ../client/release/hub
-# The newest tag, such as 0.1.1. Later commits add their number and ID: 0.1.1-3-g1a2b3c4
-VERSION := $(or $(patsubst v%,%,$(shell git describe --tags --match 'v*' --dirty 2>/dev/null)),0.0.0-dev)
-LDFLAGS := -X main.version=$(VERSION)
+MIESE_DATA ?= ./data/hub
+VERSION ?= $(shell ../scripts/version.sh)
+LDFLAGS = -X main.version=$(VERSION)
 
 .DEFAULT_GOAL := help
-.PHONY: help run test check build admin kiosk image up down logs docker-admin docker-kiosk licenses
+.PHONY: help run test check build admin kiosk backup logs docker-admin docker-kiosk licenses
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-18s %s\n", $$1, $$2 }'
@@ -34,16 +36,8 @@ check: ## Check formatting, code, and licenses
 build: ## Build the program ./hub
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o hub .
 
-image: ## Build the Docker image and tag it with the version
-	$(DOCKER) compose build --build-arg VERSION=$(VERSION)
-	$(DOCKER) tag miese-hub miese-hub:$(VERSION)
-
-up: image ## Build and start the hub with Docker
-	mkdir -p data/hub
-	$(DOCKER) compose up -d
-
-down: ## Stop the hub in Docker; its data stays
-	$(DOCKER) compose down
+backup: ## Copy the data of the hub in Docker into backups/; the hub stops for a moment
+	@DOCKER="$(DOCKER)" deploy/backup.sh "$(MIESE_DATA)"
 
 logs: ## Follow the log of the hub in Docker
 	$(DOCKER) compose logs -f

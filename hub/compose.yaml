@@ -3,7 +3,9 @@ name: miese
 
 services:
   hub:
-    build: .
+    build:
+      context: ..
+      dockerfile: hub/Dockerfile
     image: miese-hub
     restart: unless-stopped
     ports:

@@ -3,16 +3,18 @@
 #   scripts/release.sh windows   needs MinGW, Python, and the Rust target x86_64-pc-windows-gnu
 #   scripts/release.sh linux     needs Docker; builds on an old Ubuntu, so that it runs on most systems
 #   scripts/release.sh macos     needs a Mac; builds one client for Apple and Intel processors
-# A hub publishes only versions higher than before: VERSION=0.1.0-dev.1 scripts/release.sh linux
+# The version comes from the newest Git tag. To choose another one: VERSION=0.2.0-dev.1 scripts/release.sh linux
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")/.."
 
+version=${VERSION:-$(../scripts/version.sh)}
+settings="{\"version\":\"$version\"}"
 system=${1:-}
 folder=release/$system
 case $system in
 windows)
   targets=x86_64-pc-windows-gnu
-  npm run app:build -- --no-bundle --target $targets
+  npm run app:build -- --config "$settings" --no-bundle --target $targets
   python3 scripts/check-windows.py src-tauri/target/$targets/release/miesegg.exe
   rm -rf "$folder"
   mkdir -p "$folder"
@@ -23,7 +25,7 @@ linux)
   rm -rf "$folder"
   mkdir -p "$folder"
   # Unpacked here, so that the file belongs to you even if DOCKER is "sudo docker".
-  ${DOCKER:-docker} build --file scripts/linux.Dockerfile --output type=tar,dest=- . | tar -x -C "$folder"
+  ${DOCKER:-docker} build --file scripts/linux.Dockerfile --build-arg "VERSION=$version" --output type=tar,dest=- . | tar -x -C "$folder"
   test -x "$folder/miesegg"
   ;;
 macos)
@@ -32,7 +34,7 @@ macos)
     exit 1
   fi
   targets="aarch64-apple-darwin x86_64-apple-darwin"
-  npm run app:build -- --bundles app --target universal-apple-darwin
+  npm run app:build -- --config "$settings" --bundles app --target universal-apple-darwin
   rm -rf "$folder"
   mkdir -p "$folder"
   cp -R "src-tauri/target/universal-apple-darwin/release/bundle/macos/miese.gg LAN client.app" "$folder/"
@@ -48,7 +50,6 @@ esac
 node scripts/licenses.mjs $targets >"$folder/THIRD-PARTY-LICENSES.txt"
 cp ../LICENSE "$folder/LICENSE.txt"
 echo
-version=${VERSION:-$(node -p 'require("./package.json").version')}
 hub=release/hub
 # Archives of different versions must never be mixed.
 [ "$(cat $hub/VERSION 2>/dev/null)" = "$version" ] || rm -rf $hub
