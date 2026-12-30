@@ -61,7 +61,7 @@ Signed requests contain the public address. If it differs from what clients use,
 | `internal/builtin/`, `internal/semver/` | Reading the client that a hub contains, and comparing its version |
 | `internal/nickname/`, `internal/strictjson/` | Nickname rules and strict JSON reading |
 | `internal/api/` | HTTP API, and the start page and kiosk screen in `pages/` |
-| `Dockerfile`, `compose.yaml`, [`deploy/`](deploy/README.md) | Running the hub on the LAN laptop |
+| `Dockerfile`, `compose.yaml`, [`deploy/`](deploy/README.md) | Running the hub with Docker as the LAN hub |
 | `licenses/` | Tool that collects the licenses of all included software |
 
 In the data folder, `hub.db` is the database, `artifacts/` holds complete files named by their SHA-256, and

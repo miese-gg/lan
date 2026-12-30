@@ -1,8 +1,8 @@
-# Setting up the LAN laptop
+# Setting up the LAN hub
 
 For Ubuntu Desktop. Do this **before** the party: building the hub needs the internet, running it does not.
 
-## 1. Prepare the laptop
+## 1. Prepare the computer
 
 ```bash
 sudo apt update
@@ -13,18 +13,18 @@ sudo reboot
 ```
 
 - Members of the `docker` group can do everything on this computer, like root.
-- The name makes the laptop reachable as `lanbox.local`. Ubuntu Desktop announces it by itself.
+- The name makes the LAN hub reachable as `lanbox.local`. Ubuntu Desktop announces it by itself.
 - Use a network cable. Wi-Fi often keeps computers from seeing each other.
 - The hub is only made for the local network and doesn't encrypt anything. Don't make it reachable from the internet.
 
-Keep the laptop awake while it is plugged in:
+Keep the LAN hub awake while it is plugged in:
 
 ```bash
 gsettings set org.gnome.desktop.session idle-delay 0
 gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type nothing
 ```
 
-It still sleeps when you close the lid, so leave it open.
+A laptop still sleeps when you close the lid, so leave it open.
 
 ## 2. Start the hub
 
@@ -45,12 +45,12 @@ This hub doesn't contain the client yet, so its start page can't offer it. Until
 
 Run all commands below in the folder `lan/hub`.
 
-The defaults fit a laptop named `lanbox`. To change them, create a file named `.env` next to `compose.yaml`:
+The defaults fit a LAN hub named `lanbox`. To change them, create a file named `.env` next to `compose.yaml`:
 
 | Setting | Default | Meaning |
 |---|---|---|
 | `MIESE_PUBLIC_URL` | `http://lanbox.local:8080` | Exact address that players use. Accounts only work with this address |
-| `MIESE_PORT` | `8080` | Port on the laptop; it must match the address above |
+| `MIESE_PORT` | `8080` | Port on the LAN hub; it must match the address above |
 | `MIESE_USER` | `1000:1000` | Owner of the data folder: the output of `id -u` and `id -g` |
 | `MIESE_DATA` | `./data/hub` | Folder for the database and all games |
 
@@ -66,7 +66,7 @@ appears. Leave it with Alt+F4. Every start makes a new secret link, and the old 
 
 For the screen to come back after a reboot, turn on automatic login in the settings of Ubuntu under Users.
 
-Whoever can use the keyboard of this laptop can close the screen and control the hub. If you don't know everyone
+Whoever can use the keyboard of the LAN hub can close the screen and control the hub. If you don't know everyone
 at the party, put the keyboard away.
 
 ## Everyday tasks
@@ -97,8 +97,8 @@ start the hub.
 
 ## If something doesn't work
 
-- **`lanbox.local` isn't found:** try `ping lanbox.local` on the laptop and on another computer. Both must be in
+- **`lanbox.local` isn't found:** try `ping lanbox.local` on the LAN hub and on another computer. Both must be in
   the same network. Some guest networks and routers keep computers apart.
 - **"bind source path does not exist":** create the data folder with `mkdir -p data/hub`.
 - **"permission denied" in the log:** the data folder belongs to someone else. Set `MIESE_USER`.
-- **"wrong clock" in the client:** the clocks of the laptop and the player differ by more than a minute.
+- **"wrong clock" in the client:** the clocks of the LAN hub and the player differ by more than a minute.

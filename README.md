@@ -17,7 +17,7 @@ is used on Linux; Windows and macOS still have to be tried on real computers.
 
 | You want to | Read |
 |---|---|
-| Set up the hub for a party | [Setting up the LAN laptop](hub/deploy/README.md) |
+| Set up the hub for a party | [Setting up the LAN hub](hub/deploy/README.md) |
 | Get help with starting the client | [Help with starting](client/README.md#help-with-starting) |
 | Work on the hub | [hub/README.md](hub/README.md) |
 | Work on the client, or build it for everyone | [client/README.md](client/README.md) |

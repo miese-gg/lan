@@ -1,4 +1,4 @@
-# Starts the hub on the LAN laptop. See deploy/README.md. Settings go into a file named .env.
+# Starts the LAN hub. See deploy/README.md. Settings go into a file named .env.
 name: miese
 
 services:

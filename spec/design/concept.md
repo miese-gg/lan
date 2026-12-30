@@ -31,7 +31,7 @@ backup behaviour.
 
 | Decision | Choice | Rationale |
 |---|---|---|
-| Platform of hub | Linux laptop, **Docker Compose** | Reproducible, and the laptop needs nothing but Docker |
+| Platform of hub | A Linux computer, the LAN hub, with **Docker Compose** | Reproducible, and it needs nothing but Docker |
 | Hub language | **Go**, single static hub binary, one hub container | One build, no cgo, fits the Tauri/Rust-adjacent skillset |
 | Client framework | **Tauri 2 + Svelte + TypeScript** | Small shell, straightforward UI |
 | Client targets | Windows (zip), Linux (tar.gz), macOS (install script) | Unpack once; after that the client updates itself |
@@ -84,7 +84,7 @@ the party.
 ## 3. Architecture
 
 ```
-┌─────────────────────── lanbox (Linux laptop, docker compose) ───────────────────────┐
+┌────────────────────── lanbox (LAN hub, Linux, docker compose) ──────────────────────┐
 │                                                                                     │
 │  hub  (Go, one container, published :8080)                                          │
 │    /api/v1/*   NIP-98 authenticated JSON API                                        │
@@ -657,7 +657,7 @@ The hub serves only a few HTML pages of its own; no Node toolchain in the hub im
 
 ### Kiosk screen
 
-`/kiosk` with a secret link from `hub kiosk`, shown in full screen on the laptop. It has no login, so it
+`/kiosk` with a secret link from `hub kiosk`, shown in full screen on the LAN hub. It has no login, so it
 runs all weekend, and nothing can be changed there.
 
 - Hub address and three steps to join
@@ -805,7 +805,7 @@ in [`spec/protocol`](../protocol/README.md), not by this summary alone.
 ## 14. Deployment, backup & restore
 
 The [`hub/`](../../hub/README.md) folder contains the [`Dockerfile`](../../hub/Dockerfile),
-[`compose.yaml`](../../hub/compose.yaml), and the [setup guide](../../hub/deploy/README.md). For now, the laptop builds the
+[`compose.yaml`](../../hub/compose.yaml), and the [setup guide](../../hub/deploy/README.md). For now, the LAN hub builds the
 image itself; the [planned releases](#releases-planned) will contain it ready to run. Voice adds two optional services later:
 
 - `murmur`, a pinned Mumble server with `64738/tcp` and `64738/udp`, its data in `data/mumble`, and Ice on port
