@@ -16,6 +16,12 @@
     if (invite) ({ hub, code: inviteCode } = invite);
   }
 
+  /** Codes have only capital letters, but people type them in small ones. */
+  function readCode() {
+    readLink(inviteCode);
+    if (!inviteCode.includes(":")) inviteCode = inviteCode.toUpperCase();
+  }
+
   function check(): string {
     if (Array.from(password).length < 8) return "The password needs at least 8 characters.";
     if (password !== repeated) return "The two passwords are different.";
@@ -28,7 +34,7 @@
   <label>Hub <input bind:value={hub} oninput={() => readLink(hub)} required spellcheck="false" autocomplete="off" /></label>
   <label>
     Invite code or link
-    <input bind:value={inviteCode} oninput={() => readLink(inviteCode)} required spellcheck="false" autocomplete="off" />
+    <input bind:value={inviteCode} oninput={readCode} required spellcheck="false" autocomplete="off" />
   </label>
   <label>Nickname <input bind:value={nickname} required maxlength="32" spellcheck="false" autocomplete="off" /></label>
   <label>Password <input type="password" bind:value={password} required autocomplete="new-password" /></label>

@@ -18,8 +18,9 @@
 {{if .Client}}<p class="buttons">
 {{with index .Client "windows"}}{{if .SHA256}}<a href="/download/windows">Windows <small>zip, {{size .Size}}</small></a>{{end}}{{end}}
 {{with index .Client "linux"}}{{if .SHA256}}<a href="/download/linux">Linux <small>tar.gz, {{size .Size}}</small></a>{{end}}{{end}}
+{{with index .Client "macos"}}{{if .SHA256}}<a href="/download/macos">macOS <small>tar.gz, {{size .Size}}</small></a>{{end}}{{end}}
 </p><p class="quiet">Version {{.Version}}. Unpack it and start miesegg. There is nothing to install.</p>
-{{with index .Client "macos"}}{{if .SHA256}}<p><b>macOS:</b> open Terminal, paste this line, and press Enter:</p>
+{{with index .Client "macos"}}{{if .SHA256}}<p><b>Easier on macOS:</b> open Terminal, paste this line, and press Enter. macOS blocks the client if a browser downloaded it.</p>
 <p><code>curl -fsSL {{$.URL}}/install.sh | sh</code></p>{{end}}{{end}}
 {{else}}<p>Ask the host for it. It runs on Windows, Linux, and macOS.</p>{{end}}</li>
 <li><h2>Enter this hub</h2><p class="big">{{.Address}}</p></li>
@@ -50,6 +51,7 @@
 <h1 class="label">Help with macOS</h1>
 <ul>
 <li>The line above puts the client into the folder Applications in your home folder and starts it. Use the same line to install it again.</li>
+<li>If you downloaded the client instead: double-click the file, move the client to Applications, and open it. macOS refuses. Then choose "Open Anyway" in System Settings, Privacy &amp; Security.</li>
 <li>If macOS asks whether the client may find devices on your local network, allow it. Otherwise it can't reach the hub.</li>
 </ul>
 </section>{{end}}{{end}}

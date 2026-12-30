@@ -255,15 +255,28 @@ fn updates_itself_from_a_real_hub() {
     hub.contains("0.4.0-dev.1", &program(4));
     fs::copy(hub.folder.join("client/linux.tar.gz"), bundle.join("linux.tar.gz")).unwrap();
     hub.contains("0.1.0", &program(1));
-    let publish = |version: &str| {
-        fs::write(bundle.join("VERSION"), version).unwrap();
-        run(crate::deploy::Bundle::read(&bundle).unwrap().publish(&connection, |_| {}))
-    };
+    let publish =
+        |version: &str| run(crate::deploy::Bundle::read(&bundle).unwrap().publish(version, &["linux".into()], &connection, |_| {}));
     assert_eq!(publish("0.2.0").err(), Some(Failure::new("client_version_rejected")));
     let entry = publish("0.5.0-dev.1").unwrap();
     assert_eq!((&entry["latest_release"]["version"], &entry["owner"]), (&json!("0.5.0-dev.1"), &Value::Null));
     client.restart(&prepare(&key, None).unwrap().unwrap()).unwrap();
     assert_eq!(read(&root.join("miesegg")), program(4));
+
+    // Systems that the admin leaves out keep their file, so their clients have nothing to update.
+    fs::remove_file(bundle.join("linux.tar.gz")).unwrap();
+    let zip = std::process::Command::new("python3")
+        .args(["-c", "import sys, zipfile; zipfile.ZipFile(sys.argv[1], 'w').writestr('miesegg.exe', 'windows')"])
+        .arg(bundle.join("mine.zip"))
+        .status();
+    assert!(zip.unwrap().success());
+    let windows = crate::deploy::Bundle::single("windows", bundle.join("mine.zip")).unwrap();
+    let entry = run(windows.publish("0.5.0-dev.2", &["windows".into()], &connection, |_| {})).unwrap();
+    let release = &entry["latest_release"];
+    let systems: Vec<_> = release["targets"].as_array().unwrap().iter().map(|target| target["os"].as_str().unwrap()).collect();
+    assert_eq!((&release["version"], systems), (&json!("0.5.0-dev.2"), vec!["windows", "linux"]));
+    assert!(prepare(&key, None).unwrap().is_none(), "the Linux client is still the same");
+    assert_eq!(Some(client.known().unwrap().0.version_seq), release["version_seq"].as_u64());
 
     // An account from before hubs had a key remembers it at the next connection, once.
     let file = folder.0.join("account/account.json");

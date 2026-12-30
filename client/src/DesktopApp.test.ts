@@ -92,8 +92,10 @@ test("explains a taken nickname and keeps what was typed", async () => {
   expect((screen.getByLabelText("Invite code or link") as HTMLInputElement).value).toBe("7K2Q-9FXM-3BCD");
 });
 
-test("accepts a pasted invite link", async () => {
+test("accepts a pasted invite link, and codes in small letters", async () => {
   start({ status: "none" });
+  await fill("Invite code or link", "7k2q-9fxm");
+  expect((screen.getByLabelText("Invite code or link") as HTMLInputElement).value).toBe("7K2Q-9FXM");
   await fill("Invite code or link", "miesegg://join?code=7K2Q-9FXM-3BCD&hub=http%3A%2F%2Fbox.local%3A8080");
   expect((screen.getByLabelText("Invite code or link") as HTMLInputElement).value).toBe("7K2Q-9FXM-3BCD");
   expect((screen.getByLabelText("Hub") as HTMLInputElement).value).toBe("box.local:8080");
@@ -334,15 +336,22 @@ describe("admin", () => {
     const app = { ...sampleGames[0]!, game_id: "@miese-client", title: "miese.gg", owner: null, selected_release: null, latest_release: { ...sampleGames[0]!.latest_release!, version: "0.1.0" } };
     let report: (step: PublishStep) => void = () => {};
     let finish: () => void = () => {};
-    const chooseClient = vi.fn(async () => ({ version: "0.1.1-dev.1", systems: ["windows", "linux"] }));
-    const publishClient: Admin["publishClient"] = (onstep) => new Promise((resolve) => ([report, finish] = [onstep, resolve]));
+    const chooseClient = vi.fn<Admin["chooseClient"]>(async (system) => (system ? { version: "", files: { [system]: `${system}.new` } } : { version: "0.1.1-dev.1", files: { windows: "windows.zip", linux: "linux.tar.gz" } }));
+    const publishClient = vi.fn<Admin["publishClient"]>((_version, _systems, onstep) => new Promise((resolve) => ([report, finish] = [onstep, resolve])));
     start(boss, { admin: adminWith({ chooseClient, publishClient }), hub: () => sampleHub([app, ...sampleGames], sampleReleases) });
     await press("Admin");
     await press("Client");
     expect(await screen.findByText("0.1.0")).toBeTruthy();
     await press("Choose folder");
-    expect(await screen.findByText(/There is no macOS in this folder/)).toBeTruthy();
+    expect(await screen.findByText("windows.zip")).toBeTruthy();
+    // Single systems can be changed or left as they are.
+    await press("Choose the tar.gz for macOS");
+    expect(await screen.findByText("macos.new")).toBeTruthy();
+    await press("Don't change Linux");
+    expect(screen.queryByText("linux.tar.gz")).toBeNull();
+    expect((screen.getByLabelText("Version") as HTMLInputElement).value).toBe("0.1.1-dev.1");
     await press("Publish for everyone");
+    expect(publishClient).toHaveBeenCalledWith("0.1.1-dev.1", ["windows", "macos"], expect.any(Function));
     report({ step: "uploading", sent: 3e6, size: 6e6 });
     await press("Library");
     expect((await screen.findByRole("progressbar")).getAttribute("aria-valuenow")).toBe("50");
@@ -356,15 +365,14 @@ describe("admin", () => {
   });
 
   test("explains why a client can't be published and keeps the choice", async () => {
-    const chooseClient = vi.fn<Admin["chooseClient"]>().mockRejectedValueOnce(new HubError("client_folder")).mockResolvedValue({ version: "0.1.0", systems: ["windows", "linux", "macos"] });
+    const chooseClient = vi.fn<Admin["chooseClient"]>().mockRejectedValueOnce(new HubError("client_folder")).mockResolvedValue({ version: "0.1.0", files: { windows: "windows.zip", linux: "linux.tar.gz", macos: "macos.tar.gz" } });
     start(boss, { admin: adminWith({ chooseClient, publishClient: () => Promise.reject(new HubError("client_version_rejected")) }) });
     await press("Admin");
     await press("Client");
     await press("Choose folder");
     expect(await screen.findByText(/doesn't contain a finished client/)).toBeTruthy();
     await press("Choose folder");
-    expect(await screen.findByText(/for Windows, Linux, macOS/)).toBeTruthy();
-    expect(screen.queryByText(/There is no/)).toBeNull();
+    expect(await screen.findByText("macos.tar.gz")).toBeTruthy();
     await press("Publish for everyone");
     expect(await screen.findByText(/already had this version/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Publish for everyone" })).toBeTruthy();
@@ -429,8 +437,13 @@ describe("publishing", () => {
     await fill("Title", "Kellerkart: Größer!");
     await fill("Tags separated by commas", "Co-op, party");
     await press("Create game");
+    await fill("Description Markdown", "  ");
+    await press("Create game");
+    expect(createGame, "every game needs a description").not.toHaveBeenCalled();
+    await fill("Description Markdown", "Karts in the cellar.");
+    await press("Create game");
     expect(await screen.findByText(/ID is already used/)).toBeTruthy();
-    expect(createGame).toHaveBeenCalledWith({ gameId: "kellerkart-groesser", title: "Kellerkart: Größer!", description: "", tags: ["co-op", "party"] });
+    expect(createGame).toHaveBeenCalledWith({ gameId: "kellerkart-groesser", title: "Kellerkart: Größer!", description: "Karts in the cellar.", tags: ["co-op", "party"] });
   });
 
   test("shows progress on every page until it is done", async () => {
@@ -442,7 +455,12 @@ describe("publishing", () => {
     await chooseGame("lan-bingo");
     await fill("Version", "0.9");
     await press("Choose folder for Linux");
-    await fireEvent.click((await screen.findAllByRole("button", { name: "Publish" })).at(-1)!);
+    const submit = async () => fireEvent.click((await screen.findAllByRole("button", { name: "Publish" })).at(-1)!);
+    await screen.findByText("Leave out");
+    await submit();
+    expect(screen.queryByRole("progressbar"), "every version needs notes").toBeNull();
+    await fill("What's new Markdown", "- faster");
+    await submit();
     const bars = () => screen.findAllByRole("progressbar", { name: "Publishing LAN Bingo 0.9" });
     report({ step: "packing", done: 6e6, size: 12e6 });
     await screen.findAllByText("Packing 12 MB, 50%");
@@ -560,6 +578,7 @@ describe("editing", () => {
     start(as("member", "user_new_1"), { publisher });
     await press("Publish");
     await fill("Title", "Kellerkart");
+    await fill("Description Markdown", "Karts in the cellar.");
     await choosePicture();
     await screen.findByAltText("How the game will look");
     await press("Create game");

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { describeError, type Game, type Hub } from "../api/hub";
-  import MarkdownPreview from "../components/MarkdownPreview.svelte";
+  import MarkdownField from "../components/MarkdownField.svelte";
   import PictureField from "../components/PictureField.svelte";
   import ProgressBar from "../components/ProgressBar.svelte";
   import { formatSize } from "../format";
@@ -133,8 +133,7 @@
       <input bind:value={gameId} oninput={() => (ownId = true)} required maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="Small letters, digits, and single hyphens" spellcheck="false" />
     </label>
     <PictureField bind:picture />
-    <label>Description <span class="quiet">Markdown</span> <textarea bind:value={description} rows="4" maxlength="65536"></textarea></label>
-    <MarkdownPreview text={description} />
+    <MarkdownField label="Description" help="What the game is, how many can play, and how. Changes in a version belong in What's new." bind:value={description} maxlength={65536} />
     <label>Tags <span class="quiet">separated by commas</span> <input bind:value={tags} placeholder="party, racing" /></label>
     <div class="buttons">
       <button class="btn main">Create game</button>
@@ -159,8 +158,7 @@
       Version {#if game?.latest_release}<span class="quiet">the newest is {game.latest_release.version}</span>{/if}
       <input bind:value={version} required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._+\-]*" title="Letters, digits, and . _ + -" placeholder="1.0" spellcheck="false" />
     </label>
-    <label>What's new <span class="quiet">Markdown</span> <textarea bind:value={notes} rows="6" maxlength="100000" placeholder={"- **New:** a track through the laundry room\n- Fixed: karts no longer fall through the stairs"}></textarea></label>
-    <MarkdownPreview text={notes} />
+    <MarkdownField label="What's new" help="Only what changed in this version. For the first one, say that it is the first." bind:value={notes} maxlength={100000} placeholder={"- **New:** a track through the laundry room\n- Fixed: karts no longer fall through the stairs"} />
 
     <h2 class="label">Finished game for each system</h2>
     <ul>

@@ -21,7 +21,7 @@ use crate::hub::Failure;
 use crate::keys::hex;
 use crate::manifest::{Artifact, Manifest};
 
-const GAME: &str = "@miese-client";
+pub const GAME: &str = "@miese-client";
 /// Holds the unpacked new version and the replaced old one, next to the program, because files
 /// can only be renamed within one disk.
 const WORK: &str = ".miesegg-update";
@@ -180,7 +180,7 @@ impl Client {
 }
 
 /// Returns the ID and number of the release that the hub offers.
-fn offered(game: &Value) -> Option<(&str, u64)> {
+pub fn offered(game: &Value) -> Option<(&str, u64)> {
     let release = if game["selected_release"].is_null() { &game["latest_release"] } else { &game["selected_release"] };
     Some((release["release_id"].as_str()?, release["version_seq"].as_u64()?))
 }

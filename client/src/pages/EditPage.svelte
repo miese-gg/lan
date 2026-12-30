@@ -1,6 +1,6 @@
 <script lang="ts">
   import { describeError, type Game, type Hub } from "../api/hub";
-  import MarkdownPreview from "../components/MarkdownPreview.svelte";
+  import MarkdownField from "../components/MarkdownField.svelte";
   import PictureField from "../components/PictureField.svelte";
   import { parseTags, type Publisher } from "../publisher";
 
@@ -68,8 +68,7 @@
   <form class="form" onsubmit={(event) => { event.preventDefault(); void save(); }}>
     <label>Title <input bind:value={title} required maxlength="80" /></label>
     <PictureField bind:picture />
-    <label>Description <span class="quiet">Markdown</span> <textarea bind:value={description} rows="6" maxlength="65536"></textarea></label>
-    <MarkdownPreview text={description} />
+    <MarkdownField label="Description" help="What the game is, how many can play, and how. Changes in a version belong in What's new." bind:value={description} maxlength={65536} />
     <label>Tags <span class="quiet">separated by commas</span> <input bind:value={tags} placeholder="party, racing" /></label>
     <div class="buttons">
       <button class="btn main" disabled={saving}>{saving ? "Saving…" : "Save"}</button>

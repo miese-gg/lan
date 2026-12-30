@@ -324,6 +324,7 @@ mod tests {
     fn accepts_addresses_people_type() {
         for (text, want) in [
             ("lanbox.local", Some("http://lanbox.local")),
+            ("lanbox.local:80", Some("http://lanbox.local")),
             ("lanbox.local:8080", Some("http://lanbox.local:8080")),
             (" http://LANBOX.local:8080/ ", Some("http://lanbox.local:8080")),
             ("192.168.1.10:80", Some("http://192.168.1.10")),

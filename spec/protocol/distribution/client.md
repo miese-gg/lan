@@ -59,7 +59,8 @@ A hub without a built-in client, or one that needs a fix during the party, can g
 4. It builds and signs the release like that of a built-in client, and commits it with a `release_publish` audit entry
    that names the admin. The answer is the resulting game.
 
-People get only what the newest release contains, so clients should warn if a system is missing.
+People get only what the newest release contains. For systems that the admin doesn't want to change, clients therefore
+name the archive of the current release again. The hub still has it, so nothing is uploaded.
 
 A later hub replaces an uploaded client as soon as its built-in version is higher. Versions such as `0.2.0-dev.1` are
 therefore better than `0.2.0` for builds of one's own.

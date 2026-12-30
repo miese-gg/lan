@@ -67,11 +67,11 @@ export function describeError(error: unknown): string {
     case "update_not_writable":
       return "There is a new version of the client, but it can't change its own folder. Move the client to a folder of your own, then start it again.";
     case "client_folder":
-      return "This folder doesn't contain a finished client. It needs the file VERSION, and windows.zip, linux.tar.gz, or macos.tar.gz.";
+      return "This folder doesn't contain a finished client. It needs windows.zip, linux.tar.gz, or macos.tar.gz.";
     case "client_version_rejected":
       return "This hub already had this version or a higher one. Build the client again with a higher version.";
     case "client_invalid":
-      return "The hub couldn't use one of these archives. Build the client again.";
+      return "The hub couldn't use one of these files. Files from GitHub must be unpacked once first: the client is the windows.zip or tar.gz inside.";
     case "update_wrong_key":
       return "The hub offers a new version of the client that isn't signed with its known key, so it was not installed. Tell an admin: this may be a false hub.";
     case "update_renamed":

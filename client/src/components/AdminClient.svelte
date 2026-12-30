@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Admin, ClientBundle } from "../admin.svelte";
+  import type { Admin, ClientBundle, ClientSystem } from "../admin.svelte";
   import { CLIENT_ID, describeError, type Game, type Hub } from "../api/hub";
   import type { Publishing } from "../publishing.svelte";
   import ProgressBar from "./ProgressBar.svelte";
@@ -11,15 +11,20 @@
   }
   let { hub, admin, publishing }: Props = $props();
 
-  const NAMES: Record<string, string> = { windows: "Windows", linux: "Linux", macos: "macOS" };
-  const list = (systems: string[]) => systems.map((system) => NAMES[system] ?? system).join(", ");
+  const SYSTEMS: { os: ClientSystem; name: string; format: string }[] = [
+    { os: "windows", name: "Windows", format: "zip" },
+    { os: "linux", name: "Linux", format: "tar.gz" },
+    { os: "macos", name: "macOS", format: "tar.gz" },
+  ];
 
   let client = $state.raw<Game | undefined>();
-  let bundle = $state.raw<ClientBundle | null>(null);
+  let files = $state.raw<ClientBundle["files"]>({});
+  let version = $state("");
   let problem = $state("");
 
-  const offered = $derived([...new Set(client?.latest_release?.targets.map((target) => target.os))]);
-  const lost = $derived(bundle ? Object.keys(NAMES).filter((system) => !bundle!.systems.includes(system)) : []);
+  const offered = $derived(new Set<string>(client?.latest_release?.targets.map((target) => target.os)));
+  const names = $derived(SYSTEMS.filter(({ os }) => offered.has(os)).map(({ name }) => name).join(", "));
+  const chosen = $derived(SYSTEMS.map(({ os }) => os).filter((os) => files[os]));
 
   async function attempt(work: () => Promise<void>) {
     problem = "";
@@ -33,12 +38,22 @@
   const load = () => attempt(async () => void (client = await hub.getGame(CLIENT_ID)));
   void load();
 
-  const choose = () => attempt(async () => void (bundle = (await admin.chooseClient()) ?? bundle));
+  const choose = (system?: ClientSystem) =>
+    attempt(async () => {
+      const bundle = await admin.chooseClient(system);
+      if (!bundle) return;
+      // A folder is a complete choice; a single file only changes its own system.
+      files = system ? { ...files, ...bundle.files } : bundle.files;
+      version = bundle.version || version;
+    });
 
-  async function publish() {
-    if (!bundle) return;
+  async function publish(event: SubmitEvent) {
+    event.preventDefault();
     problem = "";
-    if (await publishing.runForClient(bundle.version, (onstep) => admin.publishClient(onstep))) bundle = null;
+    if (await publishing.runForClient(version.trim(), (onstep) => admin.publishClient(version.trim(), chosen, onstep))) {
+      files = {};
+      version = "";
+    }
     await load();
   }
 </script>
@@ -48,7 +63,7 @@
 {#if client}
   <p>
     {#if client.latest_release}
-      Everyone is offered version <b>{client.latest_release.version}</b> <span class="quiet">for {list(offered)}</span>
+      Everyone is offered version <b>{client.latest_release.version}</b> <span class="quiet">for {names}</span>
     {:else}
       This hub doesn't offer the client yet.
     {/if}
@@ -68,20 +83,35 @@
   </div>
 {:else}
   <h2 class="label">New version</h2>
-  {#if bundle}
-    <p>Version <b>{bundle.version}</b> for {list(bundle.systems)}</p>
-    {#if lost.length > 0}
-      <p class="notice error">There is no {list(lost)} in this folder. People get only what the newest version contains, so {list(lost)} will not be offered.</p>
+  <form onsubmit={publish}>
+    <ul>
+      {#each SYSTEMS as { os, name, format } (os)}
+        <li>
+          <b>{name}</b>
+          {#if files[os]}
+            <span class="good">{files[os]}</span>
+          {:else}
+            <span class="quiet">{offered.has(os) ? "Keeps its current file" : "Not offered"}</span>
+          {/if}
+          <span class="buttons">
+            {#if files[os]}
+              <button type="button" class="btn" aria-label={`Don't change ${name}`} onclick={() => (files = { ...files, [os]: undefined })}>Undo</button>
+            {/if}
+            <button type="button" class="btn" aria-label={`Choose the ${format} for ${name}`} onclick={() => choose(os)}>Choose {format}</button>
+          </span>
+        </li>
+      {/each}
+    </ul>
+    <p class="quiet">Or take all of them from one folder, such as <code>client/release/hub</code>: <button type="button" class="btn" onclick={() => choose()}>Choose folder</button></p>
+    {#if chosen.length > 0}
+      <label>
+        Version
+        <input bind:value={version} required pattern="\d+\.\d+\.\d+(-[0-9A-Za-z.\-]+)?" title="Like 0.1.1 or 0.2.0-dev.1" placeholder="0.1.1" spellcheck="false" autocomplete="off" />
+      </label>
+      <p class="quiet">It must be higher than every version this hub has offered. Everyone will be asked to update, so publish only what you have built or checked yourself.</p>
+      <button class="btn main">Publish for everyone</button>
     {/if}
-    <p class="quiet">Everyone on this hub will be asked to update. The new version replaces the client on their computers, so publish only what you have built or checked yourself.</p>
-    <div class="buttons">
-      <button class="btn main" onclick={publish}>Publish for everyone</button>
-      <button class="btn" onclick={choose}>Choose another folder</button>
-    </div>
-  {:else}
-    <p class="quiet">Choose the folder <code>client/release/hub</code>, which <code>make release-linux</code> and the other builds fill.</p>
-    <div class="buttons"><button class="btn" onclick={choose}>Choose folder</button></div>
-  {/if}
+  </form>
 {/if}
 
 <style>
@@ -100,6 +130,36 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  ul {
+    max-width: 640px;
+    margin-bottom: 16px;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--edge);
+    overflow-wrap: anywhere;
+  }
+  li .buttons {
+    margin: 0;
+  }
+  label {
+    display: block;
+    margin: 20px 0 12px;
+  }
+  input {
+    display: block;
+    width: min(220px, 100%);
+    margin-top: 5px;
+    padding: 8px 12px;
+    border: 1px solid var(--edge);
+    background: var(--night);
   }
   code {
     font: inherit;

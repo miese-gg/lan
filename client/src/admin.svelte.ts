@@ -8,10 +8,14 @@ export type User = components["schemas"]["AdminUser"];
 export type UserList = components["schemas"]["AdminUserList"];
 export type Role = Invite["role"];
 
-/** A folder with the finished client, as the release script fills it. */
+export type ClientSystem = "windows" | "linux" | "macos";
+
+/** Finished clients that an admin has just chosen. */
 export interface ClientBundle {
+  /** Empty if there is no file VERSION next to them. */
   version: string;
-  systems: string[];
+  /** Names of the files. */
+  files: Partial<Record<ClientSystem, string>>;
 }
 
 /** What only admins can do. The hub checks that; hiding the page is not enough. */
@@ -26,10 +30,10 @@ export interface Admin {
   withdrawRelease(releaseId: string, reason: string | null): Promise<Game>;
   /** Without a release, everyone is offered the newest one. */
   chooseVersion(gameId: string, releaseId: string | null, required: boolean): Promise<Game>;
-  /** Returns null if the admin closed the window without choosing. */
-  chooseClient(): Promise<ClientBundle | null>;
-  /** Lets the hub publish the client that was chosen last. */
-  publishClient(onstep: (step: PublishStep) => void): Promise<void>;
+  /** Without a system, this chooses a folder with several. Returns null if the admin closed the window. */
+  chooseClient(system?: ClientSystem): Promise<ClientBundle | null>;
+  /** Publishes the files that were chosen last for these systems. The others keep their current file. */
+  publishClient(version: string, systems: ClientSystem[], onstep: (step: PublishStep) => void): Promise<void>;
 }
 
 /** The games as admins see them. Stays while the admin looks at other pages. */

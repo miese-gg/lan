@@ -47,19 +47,46 @@
       <p class="quiet" role="status">Loading game…</p>
     {:then game}
       <GameNote {library} {gameId} {game} />
-      <div class="about">{#if game.description_md}<Markdown text={game.description_md} />{:else}<p class="quiet">No description.</p>{/if}</div>
-      <div class="buttons">
+      <div class="buttons actions">
         <GameActions {library} {gameId} {game} {onplay} />
         {#if onedit && (user.role === "admin" || user.user_id === game.owner?.user_id)}<button class="btn" onclick={onedit}>Edit game</button>{/if}
       </div>
+      {const release = $derived(offeredRelease(game))}
+      <h2 class="visually-hidden">Details</h2>
+      <dl>
+        <dt>Published by</dt>
+        <dd>{game.owner?.nickname ?? "the hub"} {#if game.owner?.active_pubkey}<span class="quiet">(key {shortKey(game.owner.active_pubkey)})</span>{/if}</dd>
+        {#if installed}
+          <dt>Installed</dt>
+          <dd>{installed.version}</dd>
+        {/if}
+        {#if release}
+          <dt>{game.selected_release ? "Chosen by an admin" : "Newest"}</dt>
+          <dd>{release.version} <span class="quiet">from {formatDate(release.published_at)}</span></dd>
+          <dt>Available for</dt>
+          <dd>
+            {#each release.targets as target (`${target.os}/${target.arch}`)}
+              <div>{formatPlatform(target)} <span class="quiet">{formatSize(target.size)}</span></div>
+            {/each}
+          </dd>
+        {/if}
+        {#if game.tags.length > 0}
+          <dt>Tags</dt>
+          <dd class="tags">
+            {#each game.tags as tag (tag)}<button class="open" onclick={() => ontag(tag)}><span class="visually-hidden">Show games tagged </span>#{tag}</button>{/each}
+          </dd>
+        {/if}
+      </dl>
     {:catch}
       <GameNote {library} {gameId} />
-      <div class="about"><GameActions {library} {gameId} {onplay} /></div>
+      <div class="actions"><GameActions {library} {gameId} {onplay} /></div>
     {/await}
   </div>
 </div>
 
 {#await request then game}
+  <h2 class="label">Description</h2>
+  {#if game.description_md}<Markdown text={game.description_md} />{:else}<p class="quiet">No description.</p>{/if}
   {const release = $derived(offeredRelease(game))}
   {#if release}
     <h2 class="label">What's new in {release.version}</h2>
@@ -72,32 +99,6 @@
       <p>The release notes couldn't be loaded.</p>
     {/await}
   {/if}
-
-  <h2 class="label">Details</h2>
-  <dl>
-    <dt>Published by</dt>
-    <dd>{game.owner?.nickname ?? "the hub"} {#if game.owner?.active_pubkey}<span class="quiet">(key {shortKey(game.owner.active_pubkey)})</span>{/if}</dd>
-    {#if installed}
-      <dt>Installed</dt>
-      <dd>{installed.version}</dd>
-    {/if}
-    {#if release}
-      <dt>{game.selected_release ? "Chosen by an admin" : "Newest"}</dt>
-      <dd>{release.version} <span class="quiet">from {formatDate(release.published_at)}</span></dd>
-      <dt>Available for</dt>
-      <dd>
-        {#each release.targets as target (`${target.os}/${target.arch}`)}
-          <div>{formatPlatform(target)} <span class="quiet">{formatSize(target.size)}</span></div>
-        {/each}
-      </dd>
-    {/if}
-    {#if game.tags.length > 0}
-      <dt>Tags</dt>
-      <dd class="tags">
-        {#each game.tags as tag (tag)}<button class="open" onclick={() => ontag(tag)}><span class="visually-hidden">Show games tagged </span>#{tag}</button>{/each}
-      </dd>
-    {/if}
-  </dl>
 {:catch error}
   <div class="notice error" role="alert">
     <p>{describeError(error)}</p>
@@ -146,8 +147,8 @@
     height: 72px;
     font-size: var(--title);
   }
-  .about {
-    margin: 12px 0 18px;
+  .actions {
+    margin: 14px 0 20px;
   }
   .label {
     margin: 28px 0 10px;

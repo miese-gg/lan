@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"fmt"
+	"io"
 	"net/http/httptest"
 	"os"
 	"os/exec"
@@ -81,6 +82,11 @@ func TestInstallScript(t *testing.T) {
 		t.Errorf("without a release: %v, %v", response, err)
 	}
 	publish(1, "first")
+	if response, err := web.Client().Get(web.URL + "/"); err != nil {
+		t.Error(err)
+	} else if page, _ := io.ReadAll(response.Body); !strings.Contains(string(page), `href="/download/macos"`) || !strings.Contains(string(page), "/install.sh | sh") {
+		t.Errorf("start page:\n%s", page)
+	}
 	install("opened", true)
 	installed("first")
 	if details, err := os.Stat(app); err != nil || details.Mode()&0o111 == 0 {
