@@ -38,6 +38,7 @@ func newHandler(s *server) http.Handler {
 	mux.HandleFunc("GET /api/v1/admin/invites", s.admin(s.listInvites))
 	mux.HandleFunc("POST /api/v1/admin/invites", s.admin(s.createInvite))
 	mux.HandleFunc("POST /api/v1/admin/invites/{invite_id}/revoke", s.admin(s.revokeInvite))
+	mux.HandleFunc("POST /api/v1/admin/client", s.admin(s.publishClient))
 	mux.HandleFunc("GET /api/v1/games", s.member("game_unavailable", smallBody, s.listGames))
 	mux.HandleFunc("POST /api/v1/games", s.member("game_unavailable", gameBody, s.createGame))
 	mux.HandleFunc("GET /api/v1/games/{game_id}", s.member("game_unavailable", smallBody, s.getGame))

@@ -36,7 +36,7 @@ def entry_allowed(entry: dict[str, Any]) -> bool:
     details = entry["details"]
     if entry["actor_type"] not in actors or set(details) != fields:
         return False
-    if entry["action"] == "release_publish" and (entry["actor_type"] == HOST) != (details["game_id"] == "@miese-client"):
+    if entry["action"] == "release_publish" and entry["actor_type"] == HOST and details["game_id"] != "@miese-client":
         return False
     if entry["action"] == "version_choose":
         return (details["version_rule"] == "newest") == (details["release_id"] is None)

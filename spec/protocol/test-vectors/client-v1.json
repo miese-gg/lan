@@ -1,6 +1,6 @@
 {
   "vector_version": 1,
-  "description": "A client release signed by a hub, version precedence, publishing at the hub's start, and accepting updates.",
+  "description": "A client release signed by a hub, version precedence, publishing at the hub's start or for an admin, and accepting updates.",
   "hub_secret_key_hex": "4444444444444444444444444444444444444444444444444444444444444444",
   "hub_pubkey": "2c0b7cf95324a07d05398b240174dc0c2be444d96b159aa6c7f7b1e668680991",
   "release": {
@@ -522,6 +522,438 @@
       "final": {
         "offered_version": "0.1.0",
         "audit_events": 0
+      }
+    }
+  ],
+  "upload_requests": [
+    {
+      "name": "valid-all-systems",
+      "valid": true,
+      "request": {
+        "version": "0.1.0",
+        "archives": {
+          "windows": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "linux": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "macos": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "name": "valid-one-system",
+      "valid": true,
+      "request": {
+        "version": "0.1.0-dev.1",
+        "archives": {
+          "macos": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "name": "invalid-no-archive",
+      "valid": false,
+      "request": {
+        "version": "0.1.0",
+        "archives": {}
+      }
+    },
+    {
+      "name": "invalid-unknown-system",
+      "valid": false,
+      "request": {
+        "version": "0.1.0",
+        "archives": {
+          "android": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "name": "invalid-hash",
+      "valid": false,
+      "request": {
+        "version": "0.1.0",
+        "archives": {
+          "linux": "abc"
+        }
+      }
+    },
+    {
+      "name": "invalid-missing-version",
+      "valid": false,
+      "request": {
+        "archives": {
+          "linux": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "name": "invalid-empty-version",
+      "valid": false,
+      "request": {
+        "version": "",
+        "archives": {
+          "linux": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "name": "invalid-extra-field",
+      "valid": false,
+      "request": {
+        "version": "0.1.0",
+        "archives": {
+          "linux": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "signature": "00"
+      }
+    }
+  ],
+  "uploads": [
+    {
+      "name": "admin-publishes-first-client",
+      "releases": [],
+      "requests": [
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "error": null,
+          "published_seq": 1
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "admin-publishes-one-system",
+      "releases": [],
+      "requests": [
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "macos": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "error": null,
+          "published_seq": 1
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "admin-replaces-built-in-client",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "requests": [
+        {
+          "version": "0.1.1-dev.1",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "error": null,
+          "published_seq": 2
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.1-dev.1",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "member-is-refused",
+      "releases": [],
+      "requests": [
+        {
+          "version": "0.1.0",
+          "role": "member",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 403,
+          "error": "admin_required",
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": null,
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "same-version-twice",
+      "releases": [],
+      "requests": [
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        },
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "error": null,
+          "published_seq": 1
+        },
+        {
+          "status": 409,
+          "error": "client_version_rejected",
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "lower-version",
+      "releases": [
+        {
+          "version": "0.2.0",
+          "version_seq": 2,
+          "signer": "hub",
+          "yanked": false
+        }
+      ],
+      "requests": [
+        {
+          "version": "0.2.0-dev.9",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 409,
+          "error": "client_version_rejected",
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": "0.2.0",
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "withdrawn-version-cannot-return",
+      "releases": [
+        {
+          "version": "0.1.0",
+          "version_seq": 1,
+          "signer": "hub",
+          "yanked": true
+        }
+      ],
+      "requests": [
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        },
+        {
+          "version": "0.1.1",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 409,
+          "error": "client_version_rejected",
+          "published_seq": null
+        },
+        {
+          "status": 200,
+          "error": null,
+          "published_seq": 2
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.1",
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "not-a-semantic-version",
+      "releases": [],
+      "requests": [
+        {
+          "version": "lan-2026.3",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 400,
+          "error": "invalid_request",
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": null,
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "archive-was-not-uploaded",
+      "releases": [],
+      "requests": [
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "missing"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "error": "release_artifacts_missing",
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": null,
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "damaged-archive",
+      "releases": [],
+      "requests": [
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "damaged"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 422,
+          "error": "client_invalid",
+          "published_seq": null
+        }
+      ],
+      "final": {
+        "offered_version": null,
+        "audit_events": 0
+      }
+    },
+    {
+      "name": "failed-commit-can-be-repeated",
+      "releases": [],
+      "requests": [
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": false,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        },
+        {
+          "version": "0.1.0",
+          "role": "admin",
+          "commit_ok": true,
+          "archives": {
+            "linux": "good",
+            "windows": "good"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 503,
+          "error": "game_unavailable",
+          "published_seq": null
+        },
+        {
+          "status": 200,
+          "error": null,
+          "published_seq": 1
+        }
+      ],
+      "final": {
+        "offered_version": "0.1.0",
+        "audit_events": 1
       }
     }
   ],

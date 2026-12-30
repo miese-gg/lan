@@ -90,6 +90,45 @@ def main() -> None:
         hub("invalid-version-is-not-published", [first], [start("lan-2026.3"), start("0.2.0+build5")], [None, None], "0.1.0"),
     ]
 
+    def upload(version: str = "0.1.0", role: str = "admin", commit_ok: bool = True, **archives: str) -> dict[str, Any]:
+        return {"version": version, "role": role, "commit_ok": commit_ok, "archives": archives or {"linux": "good", "windows": "good"}}
+
+    def ok(seq: int) -> dict[str, Any]:
+        return {"status": 200, "error": None, "published_seq": seq}
+
+    def no(status: int, error: str) -> dict[str, Any]:
+        return {"status": status, "error": error, "published_seq": None}
+
+    def uploaded(name: str, before: list[dict[str, Any]], requests: list[dict[str, Any]], expected: list[dict[str, Any]], offers: str | None) -> dict[str, Any]:
+        final = {"offered_version": offers, "audit_events": sum(item["status"] == 200 for item in expected)}
+        return {"name": name, "releases": before, "requests": requests, "expected": expected, "final": final}
+
+    rejected = no(409, "client_version_rejected")
+    uploads = [
+        uploaded("admin-publishes-first-client", [], [upload()], [ok(1)], "0.1.0"),
+        uploaded("admin-publishes-one-system", [], [upload(macos="good")], [ok(1)], "0.1.0"),
+        uploaded("admin-replaces-built-in-client", [first], [upload("0.1.1-dev.1")], [ok(2)], "0.1.1-dev.1"),
+        uploaded("member-is-refused", [], [upload(role="member")], [no(403, "admin_required")], None),
+        uploaded("same-version-twice", [], [upload(), upload()], [ok(1), rejected], "0.1.0"),
+        uploaded("lower-version", [second], [upload("0.2.0-dev.9")], [rejected], "0.2.0"),
+        uploaded("withdrawn-version-cannot-return", [release("0.1.0", 1, yanked=True)], [upload(), upload("0.1.1")], [rejected, ok(2)], "0.1.1"),
+        uploaded("not-a-semantic-version", [], [upload("lan-2026.3")], [no(400, "invalid_request")], None),
+        uploaded("archive-was-not-uploaded", [], [upload(linux="good", windows="missing")], [no(422, "release_artifacts_missing")], None),
+        uploaded("damaged-archive", [], [upload(linux="good", windows="damaged")], [no(422, "client_invalid")], None),
+        uploaded("failed-commit-can-be-repeated", [], [upload(commit_ok=False), upload()], [no(503, "game_unavailable"), ok(1)], "0.1.0"),
+    ]
+    digest = "a" * 64
+    upload_requests = [
+        ("valid-all-systems", True, {"version": "0.1.0", "archives": {"windows": digest, "linux": digest, "macos": digest}}),
+        ("valid-one-system", True, {"version": "0.1.0-dev.1", "archives": {"macos": digest}}),
+        ("invalid-no-archive", False, {"version": "0.1.0", "archives": {}}),
+        ("invalid-unknown-system", False, {"version": "0.1.0", "archives": {"android": digest}}),
+        ("invalid-hash", False, {"version": "0.1.0", "archives": {"linux": "abc"}}),
+        ("invalid-missing-version", False, {"archives": {"linux": digest}}),
+        ("invalid-empty-version", False, {"version": "", "archives": {"linux": digest}}),
+        ("invalid-extra-field", False, {"version": "0.1.0", "archives": {"linux": digest}, "signature": "00"}),
+    ]
+
     def update(name: str, result: str, remembered: str | None = HUB, meta: str = HUB, installed: int = 1, system: str = "linux", keeps: str = HUB, **changes: Any) -> dict[str, Any]:
         offered = {"game_id": "@miese-client", "version_seq": 2, "signer_pubkey": HUB, "signature_valid": True, "systems": ["windows", "linux", "macos"]}
         return {
@@ -119,7 +158,7 @@ def main() -> None:
 
     vectors = {
         "vector_version": 1,
-        "description": "A client release signed by a hub, version precedence, publishing at the hub's start, and accepting updates.",
+        "description": "A client release signed by a hub, version precedence, publishing at the hub's start or for an admin, and accepting updates.",
         "hub_secret_key_hex": HUB_SECRET.hex(),
         "hub_pubkey": HUB,
         "release": {"manifest_json": manifest_json, "manifest_sig": manifest_sig},
@@ -129,10 +168,12 @@ def main() -> None:
         ],
         "invalid_versions": ["", "1", "1.0", "v1.0.0", "01.0.0", "1.0.0-", "1.0.0-01", "1.0.0-a..b", "1.0.0+build5", "1.0.0 ", "lan-2026.3"],
         "publishing": publishing,
+        "upload_requests": [{"name": name, "valid": valid, "request": request} for name, valid, request in upload_requests],
+        "uploads": uploads,
         "updates": updates,
     }
     OUTPUT.write_text(json.dumps(vectors, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {OUTPUT.relative_to(ROOT)} with {len(publishing)} hub and {len(updates)} client cases")
+    print(f"wrote {OUTPUT.relative_to(ROOT)} with {len(publishing) + len(uploads)} hub and {len(updates)} client cases")
 
 
 if __name__ == "__main__":

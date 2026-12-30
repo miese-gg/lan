@@ -102,14 +102,14 @@
 
 <h1>Publish</h1>
 
-{#if publishing.published}
+{#if publishing.published && !publishing.forClient}
   {const done = $derived(publishing.published)}
   <div class="notice done" role="status">
     <p>{done.title} is published. Everyone on this hub can install it now.</p>
     <button class="btn" onclick={() => onopen(done.gameId)}>Show it</button>
   </div>
 {/if}
-{#if publishing.problem}<p class="notice error" role="alert">{publishing.problem}</p>{/if}
+{#if publishing.problem && !publishing.forClient}<p class="notice error" role="alert">{publishing.problem}</p>{/if}
 {#if problem}
   <div class="notice error" role="alert">
     <p>{problem}</p>

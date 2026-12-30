@@ -78,7 +78,7 @@ Hub and client are released together. A tag such as `v0.1.0` stands for one hub 
 
 When a hub starts with a new client inside, it signs it with [its own key](#the-hubs-key) and offers it on
 the [start page](#11-landing-page--administration). Installed clients then [update themselves](#7-client-self-update).
-Admins no longer publish the client by hand. Updating the hub also updates everyone's client, without internet at
+Admins then only upload a client themselves for a quick fix. Updating the hub also updates everyone's client, without internet at
 the party.
 
 ## 3. Architecture
@@ -374,7 +374,7 @@ release, chat message, or KB attachment are retained.
 | Normal key rotation | Old-key authorization + new-key proof + persistent client key history |
 | Lost-key recovery | Admin-gated replacement, old-key revocation, prominent client confirmation |
 | First-use catalogue manipulation | Trusted-LAN assumption and trust-on-first-use key storage |
-| Tampered client update | Signed with [the hub's own key](#the-hubs-key), which clients remember when they join. Whoever controls the hub can update every client; accepted for a LAN |
+| Tampered client update | Signed with [the hub's own key](#the-hubs-key), which clients remember when they join. Whoever controls the hub or an admin's key can update every client; accepted for a LAN |
 
 ### Key history and old releases
 
@@ -457,8 +457,8 @@ Client state, device ID, key history, local database, and download cache live in
 
 ## 7. Client self-update
 
-The client is a reserved game (`@miese-client`) without an owner. The hub itself publishes the client it contains.
-It uses the same signed manifests and checks as every other game; there is no separate updater or update feed.
+The client is a reserved game (`@miese-client`) without an owner. The hub publishes the client it contains,
+or one that an admin uploads, and signs it with its own key. It uses the same signed manifests and checks as every other game; there is no separate updater or update feed.
 
 - **First install:** download a zip (Windows) or tar.gz (Linux) from the landing page, unpack it
   into a folder the user can write to, and start the client. There is no installer. On macOS, one line in the
@@ -482,7 +482,7 @@ The binding rules are in [client.md](../protocol/distribution/client.md).
 - A client remembers the hub's public key when it joins, and from then on accepts client updates only with that key.
   Clients that joined earlier remember it at their next connection.
 - A false hub on the network therefore can't send updates to anyone who has already joined the real one.
-- It does not protect against someone who controls the real hub, which this concept
+- It does not protect against someone who controls the real hub or an admin's key, whom this concept
   [trusts](#lan-trust-model). It also does not protect the first download or the first connection.
 - The key is part of the hub's [backup](#backup). If it is lost together with the hub's data, everyone has to
   join again anyway.
@@ -673,6 +673,7 @@ signed with the admin's key, and the hub checks the role each time.
 - Invites: create, copy, and revoke them, also for new admins
 - Games: withdraw a game or a single version with a reason, undo that, and choose the version for
   everyone. Single versions of the client itself can be withdrawn too.
+- Client: upload a new version for everyone, which the hub signs
 - Users: nickname, role, and when they joined and were last seen; later also recovery codes
 - Audit log
 - Later: who is online, voice and disk status, running downloads, announcements with a countdown, and

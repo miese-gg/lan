@@ -39,9 +39,9 @@ docker compose exec hub hub create-admin <your nickname>
 Enter the printed code in the client, with `lanbox.local:8080` as the hub. The hub starts again by itself after a
 reboot.
 
-This hub doesn't contain the client yet, so its start page can't offer it. Until the
-[finished releases](../../spec/design/concept.md#releases-planned) exist,
-[build the client](../../client/README.md#building-a-version-for-everyone) and hand it to the players yourself.
+This hub doesn't contain the client yet; the [finished releases](../../spec/design/concept.md#releases-planned) will.
+Until then, [build the client](../../client/README.md#building-a-version-for-everyone), join with it as an admin, and
+publish it under **Admin → Client**. Then the start page offers it to everyone.
 
 Run all commands below in the folder `lan/hub`.
 

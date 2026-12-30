@@ -96,8 +96,8 @@
         <DownloadsPage {library} onopen={open} />
       {:else if view.page === "publish" && publisher && publishing}
         <PublishPage {hub} {publisher} {publishing} user={session.user} onopen={open} onedit={edit} />
-      {:else if view.page === "admin" && admin}
-        <AdminPage {hub} {admin} {managed} address={session.address} onchange={(game) => library.remember([game])} />
+      {:else if view.page === "admin" && admin && publishing}
+        <AdminPage {hub} {admin} {managed} {publishing} address={session.address} onchange={(game) => library.remember([game])} />
       {:else if view.page === "edit" && publisher}
         {const gameId = $derived(view.gameId)}
         <EditPage {hub} {publisher} {gameId} onclose={(saved) => finishEditing(gameId, saved)} />
@@ -110,7 +110,7 @@
     </main>
   </div>
   {#if updating}<UpdateStrip {updating} publishing={publishing?.step !== undefined} />{/if}
-  <ActivityStrip {library} {publishing} ondownloads={() => (view = { page: "downloads" })} onpublishing={() => (view = { page: "publish" })} />
+  <ActivityStrip {library} {publishing} ondownloads={() => (view = { page: "downloads" })} onpublishing={() => (view = { page: publishing?.forClient ? "admin" : "publish" })} />
 </div>
 <div class="message" role="status">{message}</div>
 

@@ -4,6 +4,7 @@
 mod account;
 mod admin;
 mod commands;
+mod deploy;
 mod games;
 mod hub;
 mod keys;
@@ -44,6 +45,8 @@ fn main() {
             commands::get_picture,
             commands::choose_build,
             commands::publish,
+            commands::choose_client,
+            commands::publish_client,
             commands::check_update,
             commands::restart_update,
             commands::list_users,

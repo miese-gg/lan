@@ -1,11 +1,18 @@
 import type { components } from "./api/schema";
 import { CLIENT_ID, type Game, type Hub } from "./api/hub";
+import type { PublishStep } from "./publisher";
 
 export type Invite = components["schemas"]["Invite"];
 export type InviteList = components["schemas"]["InviteList"];
 export type User = components["schemas"]["AdminUser"];
 export type UserList = components["schemas"]["AdminUserList"];
 export type Role = Invite["role"];
+
+/** A folder with the finished client, as the release script fills it. */
+export interface ClientBundle {
+  version: string;
+  systems: string[];
+}
 
 /** What only admins can do. The hub checks that; hiding the page is not enough. */
 export interface Admin {
@@ -19,6 +26,10 @@ export interface Admin {
   withdrawRelease(releaseId: string, reason: string | null): Promise<Game>;
   /** Without a release, everyone is offered the newest one. */
   chooseVersion(gameId: string, releaseId: string | null, required: boolean): Promise<Game>;
+  /** Returns null if the admin closed the window without choosing. */
+  chooseClient(): Promise<ClientBundle | null>;
+  /** Lets the hub publish the client that was chosen last. */
+  publishClient(onstep: (step: PublishStep) => void): Promise<void>;
 }
 
 /** The games as admins see them. Stays while the admin looks at other pages. */

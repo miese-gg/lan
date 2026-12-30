@@ -1,22 +1,27 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import type { Admin, ManagedGames } from "../admin.svelte";
   import type { Game, Hub } from "../api/hub";
+  import AdminClient from "../components/AdminClient.svelte";
   import AdminGames from "../components/AdminGames.svelte";
   import AdminInvites from "../components/AdminInvites.svelte";
   import AdminUsers from "../components/AdminUsers.svelte";
+  import type { Publishing } from "../publishing.svelte";
 
   interface Props {
     hub: Hub;
     admin: Admin;
     managed: ManagedGames;
+    publishing: Publishing;
     /** The hub's address, for invite links. */
     address: string;
     onchange: (game: Game) => void;
   }
-  let { hub, admin, managed, address, onchange }: Props = $props();
+  let { hub, admin, managed, publishing, address, onchange }: Props = $props();
 
-  const AREAS = { invites: "Invites", games: "Games", users: "Users" } as const;
-  let area = $state<keyof typeof AREAS>("invites");
+  const AREAS = { invites: "Invites", games: "Games", users: "Users", client: "Client" } as const;
+  // Somebody who comes back while the client is being published wants to see that.
+  let area = $state<keyof typeof AREAS>(untrack(() => (publishing.step && publishing.forClient ? "client" : "invites")));
 </script>
 
 <h1>Admin</h1>
@@ -31,6 +36,8 @@
   <AdminInvites {admin} {address} />
 {:else if area === "games"}
   <AdminGames {hub} {admin} {managed} {onchange} />
+{:else if area === "client"}
+  <AdminClient {hub} {admin} {publishing} />
 {:else}
   <AdminUsers {admin} />
 {/if}

@@ -124,6 +124,8 @@ func (s *server) releaseFailed(w http.ResponseWriter, r *http.Request, unavailab
 		{store.ErrReleaseNotFound, http.StatusNotFound, "release_not_found"},
 		{store.ErrGameMismatch, http.StatusConflict, "release_game_mismatch"},
 		{store.ErrWithdrawn, http.StatusConflict, "release_state_rejected"},
+		{store.ErrClientVersion, http.StatusConflict, "client_version_rejected"},
+		{store.ErrClientInvalid, http.StatusUnprocessableEntity, "client_invalid"},
 		{store.ErrArtifactsMissing, http.StatusUnprocessableEntity, "release_artifacts_missing"},
 		{store.ErrArtifactsMismatch, http.StatusUnprocessableEntity, "release_artifacts_mismatch"},
 	} {

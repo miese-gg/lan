@@ -1,10 +1,12 @@
-import { describeError } from "./api/hub";
+import { CLIENT_ID, describeError } from "./api/hub";
 import { formatSize, percent } from "./format";
 import type { NewRelease, Publisher, PublishStep } from "./publisher";
 
 /** The release that is being published. It goes on while the author looks at other pages. */
 export class Publishing {
   title = $state("");
+  /** Whether it is this client itself, which has its own place on the admin page. */
+  forClient = $state(false);
   step = $state.raw<PublishStep | undefined>();
   /** The game that was published last, until the next attempt. */
   published = $state.raw<{ gameId: string; title: string } | undefined>();
@@ -24,16 +26,26 @@ export class Publishing {
     return this.step ? "The hub is checking the files" : "";
   }
 
-  /** Tells whether it worked. */
-  async start(title: string, release: NewRelease): Promise<boolean> {
+  /** Publishes a game and tells whether it worked. */
+  start(title: string, release: NewRelease): Promise<boolean> {
+    return this.run(false, release.gameId, `${title} ${release.version}`, (onstep) => this.publisher.publish(release, onstep));
+  }
+
+  /** Publishes a new version of this client itself and tells whether it worked. */
+  runForClient(version: string, work: (onstep: (step: PublishStep) => void) => Promise<void>): Promise<boolean> {
+    return this.run(true, CLIENT_ID, `miese.gg LAN client ${version}`, work);
+  }
+
+  private async run(forClient: boolean, gameId: string, title: string, work: (onstep: (step: PublishStep) => void) => Promise<void>): Promise<boolean> {
     if (this.step) return false;
-    this.title = `${title} ${release.version}`;
+    this.forClient = forClient;
+    this.title = title;
     this.problem = "";
     this.published = undefined;
     this.step = { step: "packing", done: 0, size: 0 };
     try {
-      await this.publisher.publish(release, (step) => (this.step = step));
-      this.published = { gameId: release.gameId, title: this.title };
+      await work((step) => (this.step = step));
+      this.published = { gameId, title };
       return true;
     } catch (error) {
       this.problem = describeError(error);

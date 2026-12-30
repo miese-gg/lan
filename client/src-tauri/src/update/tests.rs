@@ -249,6 +249,22 @@ fn updates_itself_from_a_real_hub() {
     hub.contains("0.1.0", &program(1));
     assert!(prepare(&key, None).unwrap().is_none());
 
+    // An admin uploads a version, and the hub signs it.
+    let bundle = folder.0.join("bundle");
+    fs::create_dir_all(&bundle).unwrap();
+    hub.contains("0.4.0-dev.1", &program(4));
+    fs::copy(hub.folder.join("client/linux.tar.gz"), bundle.join("linux.tar.gz")).unwrap();
+    hub.contains("0.1.0", &program(1));
+    let publish = |version: &str| {
+        fs::write(bundle.join("VERSION"), version).unwrap();
+        run(crate::deploy::Bundle::read(&bundle).unwrap().publish(&connection, |_| {}))
+    };
+    assert_eq!(publish("0.2.0").err(), Some(Failure::new("client_version_rejected")));
+    let entry = publish("0.5.0-dev.1").unwrap();
+    assert_eq!((&entry["latest_release"]["version"], &entry["owner"]), (&json!("0.5.0-dev.1"), &Value::Null));
+    client.restart(&prepare(&key, None).unwrap().unwrap()).unwrap();
+    assert_eq!(read(&root.join("miesegg")), program(4));
+
     // An account from before hubs had a key remembers it at the next connection, once.
     let file = folder.0.join("account/account.json");
     let mut saved: Value = serde_json::from_str(&read(&file)).unwrap();

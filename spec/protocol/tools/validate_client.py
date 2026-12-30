@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from client_state import CLIENT_GAME_ID, check_update, offered, precedence, start_hub
+from client_state import CLIENT_GAME_ID, check_update, offered, precedence, publish_upload, start_hub
 from embit import ec
 from jsonschema import Draft202012Validator, FormatChecker
 from release_publication_state import parse_and_verify
@@ -57,6 +57,21 @@ def main() -> None:
         assert final == case["final"], (case["name"], final)
         assert all(entry["actor_type"] == "host" for entry in state["audit"]), case["name"]
         print(f"PASS {case['name']}")
+
+    operation = document["paths"]["/api/v1/admin/client"]["post"]
+    assert operation["security"] == [{"NIP98": []}]
+    assert not errors_for("PublishClientRequest", operation["requestBody"]["content"]["application/json"]["example"])
+    assert not errors_for("Game", operation["responses"]["200"]["content"]["application/json"]["example"])
+    for case in vectors["upload_requests"]:
+        assert (not errors_for("PublishClientRequest", case["request"])) == case["valid"], case["name"]
+        print(f"PASS {case['name']}")
+    for case in vectors["uploads"]:
+        state = {"releases": copy.deepcopy(case["releases"]), "audit": []}
+        actual = [publish_upload(state, operation) for operation in case["requests"]]
+        assert actual == case["expected"], (case["name"], actual)
+        final = {"offered_version": offered(state), "audit_events": len(state["audit"])}
+        assert final == case["final"], (case["name"], final)
+        print(f"PASS {case['name']}: {', '.join(str(item['status']) for item in actual)}")
 
     for case in vectors["updates"]:
         actual = check_update(case["client"], case["release"])

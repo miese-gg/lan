@@ -365,21 +365,6 @@
       }
     },
     {
-      "name": "user-cannot-publish-client",
-      "entry": {
-        "seq": 1,
-        "at": "2026-12-27T12:00:00Z",
-        "action": "release_publish",
-        "actor_type": "user",
-        "actor_user_id": "user_anni_1234",
-        "details": {
-          "game_id": "@miese-client",
-          "release_id": "release_test_0001",
-          "version": "1"
-        }
-      }
-    },
-    {
       "name": "registration-by-user",
       "entry": {
         "seq": 1,

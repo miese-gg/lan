@@ -17,6 +17,7 @@ use zeroize::Zeroizing;
 
 use crate::account::{Account, Connection, Session, SystemStore, blocking};
 use crate::admin;
+use crate::deploy::{Bundle, BundleSummary};
 use crate::games::{Games, InstalledGame, PLATFORM, Platform};
 use crate::hub::{Body, Failure};
 use crate::publish::{Build, BuildSummary, NewRelease, Progress, System};
@@ -29,6 +30,8 @@ pub struct App {
     games: OnceCell<Games>,
     /// Folders the author chose for publishing.
     builds: Mutex<HashMap<u64, Build>>,
+    /// The new version of the client that an admin chose for everyone.
+    bundle: Mutex<Option<Bundle>>,
     /// A newer version of the client itself.
     update: Mutex<Option<Ready>>,
 }
@@ -347,6 +350,26 @@ pub async fn choose_version(
     required: bool,
 ) -> Result<Value> {
     admin::choose_version(&connection(&app, &state).await?, segment(&game_id)?, release_id.as_deref(), required).await
+}
+
+/// Lets an admin choose the folder with the finished client for everyone.
+#[tauri::command]
+pub async fn choose_client(app: AppHandle, state: State<'_, App>) -> Result<Option<BundleSummary>> {
+    let dialog = app.dialog().file().set_title("Folder release/hub with the finished client");
+    let folder = blocking(move || dialog.blocking_pick_folder().and_then(|folder| folder.into_path().ok())).await;
+    let Some(folder) = folder else { return Ok(None) };
+    let bundle = Bundle::read(&folder)?;
+    let summary = bundle.summary();
+    *state.bundle.lock().await = Some(bundle);
+    Ok(Some(summary))
+}
+
+/// Publishes what was chosen last.
+#[tauri::command]
+pub async fn publish_client(app: AppHandle, state: State<'_, App>, on_progress: Channel<Progress>) -> Result<Value> {
+    let bundle = state.bundle.lock().await.clone().ok_or_else(|| Failure::new("invalid_request"))?;
+    let connection = connection(&app, &state).await?;
+    bundle.publish(&connection, move |progress| drop(on_progress.send(progress))).await
 }
 
 /// IDs become part of an address, so they must not contain anything with a meaning there.

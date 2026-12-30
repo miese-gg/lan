@@ -32,7 +32,7 @@ separately by their authors' signatures.
 | `game_edit` | `user` | `game_id` | Title, description, or tags changed |
 | `picture_set` | `user` | `game_id`, `sha256` | Picture set or replaced |
 | `picture_remove` | `user` | `game_id` | Picture removed |
-| `release_publish` | `user`, `host` | `game_id`, `release_id`, `version` | Release published; `host` only for [the client itself](../distribution/client.md) |
+| `release_publish` | `user`, `host` | `game_id`, `release_id`, `version` | Release published; `host` if a hub publishes [the client](../distribution/client.md) it contains |
 | `release_yank` | `user` | `game_id`, `release_id`, `reason` | Release withdrawn |
 | `release_unyank` | `user` | `game_id`, `release_id` | Withdrawal of a release undone |
 | `game_yank` | `user` | `game_id`, `reason` | Game withdrawn |

@@ -268,6 +268,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let the hub sign and publish uploaded archives of the client
+         * @description Admins only. The archives must have been uploaded before. See distribution/client.md.
+         */
+        post: operations["publishClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/games/{game_id}/version": {
         parameters: {
             query?: never;
@@ -883,6 +903,16 @@ export interface components {
         YankRequest: {
             reason: components["schemas"]["YankReason"];
         };
+        PublishClientRequest: {
+            /** @description Semantic version without build metadata */
+            version: string;
+            /** @description SHA-256 of the uploaded archive for each system */
+            archives: {
+                windows?: components["schemas"]["Sha256"];
+                linux?: components["schemas"]["Sha256"];
+                macos?: components["schemas"]["Sha256"];
+            };
+        };
         ChooseVersionRequest: {
             /** @description Release to recommend or require, or null for the newest */
             release_id: string | null;
@@ -1275,6 +1305,29 @@ export interface components {
         };
         /** @description Canonicalization, schema, semantic, signature, or artifact validation failure */
         ReleaseInvalid: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description The version is not higher than all versions that this hub has signed */
+        ClientVersionRejected: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "error": "client_version_rejected"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ApiError"];
+            };
+        };
+        /** @description An archive was not uploaded, is damaged, or doesn't contain the client */
+        ClientInvalid: {
             headers: {
                 [name: string]: unknown;
             };
@@ -2339,6 +2392,81 @@ export interface operations {
             403: components["responses"]["AdminRejected"];
             429: components["responses"]["RateLimited"];
             503: components["responses"]["AdminUnavailable"];
+        };
+    };
+    publishClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "version": "0.1.0-dev.2",
+                 *       "archives": {
+                 *         "windows": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                 *         "linux": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["PublishClientRequest"];
+            };
+        };
+        responses: {
+            /** @description The client's entry with the new release */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "game_id": "@miese-client",
+                     *       "title": "miese.gg LAN client",
+                     *       "description_md": "",
+                     *       "tags": [],
+                     *       "owner": null,
+                     *       "created_at": "2026-12-29T12:00:00Z",
+                     *       "yanked_at": null,
+                     *       "yank_reason": null,
+                     *       "version_rule": "newest",
+                     *       "picture": null,
+                     *       "next_version_seq": 2,
+                     *       "latest_release": {
+                     *         "release_id": "release_01J3RELEASE7K2R",
+                     *         "version": "0.1.0-dev.2",
+                     *         "version_seq": 1,
+                     *         "published_at": "2026-12-30T12:00:00Z",
+                     *         "targets": [
+                     *           {
+                     *             "os": "windows",
+                     *             "arch": "x86_64",
+                     *             "size": 3600000
+                     *           },
+                     *           {
+                     *             "os": "linux",
+                     *             "arch": "x86_64",
+                     *             "size": 4300000
+                     *           }
+                     *         ]
+                     *       },
+                     *       "selected_release": null,
+                     *       "yanked_releases": []
+                     *     }
+                     */
+                    "application/json": components["schemas"]["Game"];
+                };
+            };
+            400: components["responses"]["InvalidRequest"];
+            401: components["responses"]["AuthenticationRequired"];
+            403: components["responses"]["AdminRejected"];
+            409: components["responses"]["ClientVersionRejected"];
+            422: components["responses"]["ClientInvalid"];
+            429: components["responses"]["RateLimited"];
+            503: components["responses"]["GameUnavailable"];
         };
     };
     chooseGameVersion: {

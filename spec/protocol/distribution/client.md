@@ -1,8 +1,8 @@
 # Distributing the Client v1
 
 The hub distributes the client itself. A hub contains the client that belongs to it, signs it with its own key, and
-offers it to new players and to installed clients. This document supplements `GET /api/meta` in
-[`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml) and the rules for [games](./game-catalogue.md).
+offers it to new players and to installed clients. This document supplements `GET /api/meta` and
+`POST /api/v1/admin/client` in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml) and the rules for [games](./game-catalogue.md).
 
 ## The entry
 
@@ -11,7 +11,8 @@ without an audit entry.
 
 - Its `owner` is `null`. It is the only game without an owner.
 - It is never listed, and it cannot be edited, withdrawn as a whole, or given a version rule.
-- Nobody can [publish](./release-publication.md) to it, not even an admin. Only the hub does.
+- Nobody can [publish](./release-publication.md) to it with a signature of their own, not even an admin. The hub signs
+  every release of it: the client it contains, or one that [an admin uploaded](#publishing-an-uploaded-client).
 - Admins can [withdraw a release](./release-control.md) of it. Then the release before it is offered.
 
 ## The hub's key
@@ -37,7 +38,7 @@ the hub's own releases; everyone else orders releases by `version_seq`.
 
 The release follows all rules of the [manifest](../validation/release-manifest.md):
 
-- `signer_pubkey` is the hub's key, and `version_seq` is the next number.
+- `signer_pubkey` is the hub's key, and `version_seq` is the next number. `changelog_md` is empty.
 - Windows and Linux use `x86_64`. The macOS archive contains one client for both kinds of processors, so the manifest
   lists it twice, for `aarch64` and `x86_64`.
 - The files, the release, and a `release_publish` [audit entry](../auth/audit-log.md) with the actor `host` commit
@@ -45,6 +46,32 @@ The release follows all rules of the [manifest](../validation/release-manifest.m
 
 If the built-in client is damaged or cannot be saved, the hub publishes nothing, logs the reason, and starts anyway.
 It tries again at the next start.
+
+## Publishing an uploaded client
+
+A hub without a built-in client, or one that needs a fix during the party, can get a client from an admin:
+
+1. The admin [uploads](./artifact-uploads.md) one archive for each system.
+2. `POST /api/v1/admin/client` names the `version` and the SHA-256 of each archive under `archives`, with the keys
+   `windows` (zip), `linux`, and `macos` (both tar.gz). At least one is required.
+3. The hub checks that the user is currently an admin, that the version is valid and higher than all versions it has
+   signed before, and that every archive can be read completely and contains the client.
+4. It builds and signs the release like that of a built-in client, and commits it with a `release_publish` audit entry
+   that names the admin. The answer is the resulting game.
+
+People get only what the newest release contains, so clients should warn if a system is missing.
+
+A later hub replaces an uploaded client as soon as its built-in version is higher. Versions such as `0.2.0-dev.1` are
+therefore better than `0.2.0` for builds of one's own.
+
+| Status | Error | Meaning |
+|---|---|---|
+| `400` | `invalid_request` | Invalid fields, or not a semantic version |
+| `403` | `admin_required` | Not currently an admin |
+| `409` | `client_version_rejected` | The version is not higher than all earlier ones |
+| `422` | `release_artifacts_missing` | An archive was not uploaded |
+| `422` | `client_invalid` | An archive is damaged or doesn't contain the client |
+| `503` | `game_unavailable` | Nothing was published |
 
 ## The first download
 
@@ -76,7 +103,8 @@ What the hub says about itself, such as a new `hub_pubkey`, never decides about 
 
 ### What this protects against
 
-- A false hub on the network, or someone with an admin's account, cannot send updates to clients that have joined.
+- A false hub on the network cannot send updates to clients that have joined.
+- Whoever has an admin's key can: the hub signs what an admin uploads. The audit log shows who it was.
 - It does not protect the first download or the first connection, and not against someone who controls the real hub.
 - If the hub's key is lost, its database is lost too, and everyone has to join again anyway.
 
@@ -89,4 +117,4 @@ uv run python tools/validate_client.py
 ```
 
 [`client-v1.json`](../test-vectors/client-v1.json) covers a release signed by a hub, version precedence, what a hub
-publishes at its start, and which updates a client accepts.
+publishes at its start or for an admin, and which updates a client accepts.

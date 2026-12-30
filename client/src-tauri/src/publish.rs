@@ -80,7 +80,7 @@ impl System {
 
 /// The usual kind of archive for each system. A tar.gz keeps programs executable.
 #[derive(Debug, Clone, Copy, PartialEq)]
-enum Format {
+pub enum Format {
     Zip,
     TarGz,
 }
@@ -235,7 +235,10 @@ pub async fn publish(hub: &Connection, folder: &Path, new: NewRelease<'_>, progr
     let size: u64 = packed.iter().map(|packed| packed.size).sum();
     let mut before = 0;
     for packed in &packed {
-        upload(hub, packed, |sent| progress(Progress::Uploading { sent: before + sent, size })).await?;
+        upload(hub, &packed.archive, packed.format, packed.size, &packed.sha256, |sent| {
+            progress(Progress::Uploading { sent: before + sent, size })
+        })
+        .await?;
         before += packed.size;
     }
 
@@ -315,25 +318,8 @@ impl Packed {
         let target = writer.finish()?.into_inner().map_err(|error| storage(error.into_error()))?;
         target.sync_all().map_err(storage)?;
         drop(target);
-        packed.measure().map_err(storage)?;
+        (packed.size, packed.sha256, packed.pieces) = measure(&packed.archive).map_err(storage)?;
         Ok(packed)
-    }
-
-    fn measure(&mut self) -> io::Result<()> {
-        let mut file = fs::File::open(&self.archive)?;
-        let mut whole = Sha256::new();
-        loop {
-            let mut piece = Vec::new();
-            (&mut file).take(PIECE_SIZE).read_to_end(&mut piece)?;
-            if piece.is_empty() {
-                break;
-            }
-            whole.update(&piece);
-            self.size += piece.len() as u64;
-            self.pieces.push(hex(&Sha256::digest(&piece)));
-        }
-        self.sha256 = hex(&whole.finalize());
-        Ok(())
     }
 
     fn describe(&self, game_id: &str, version: &str) -> Vec<Value> {
@@ -353,13 +339,34 @@ impl Packed {
         self.targets.iter().map(describe).collect()
     }
 
+    #[cfg(test)]
     fn chunk(&self, offset: u64) -> io::Result<Vec<u8>> {
-        let mut file = fs::File::open(&self.archive)?;
-        file.seek(SeekFrom::Start(offset))?;
-        let mut chunk = Vec::new();
-        file.take(CHUNK).read_to_end(&mut chunk)?;
-        Ok(chunk)
+        chunk(&self.archive, offset)
     }
+}
+
+/// Returns the size, the hash, and the hashes of all pieces of an archive.
+pub fn measure(archive: &Path) -> io::Result<(u64, String, Vec<String>)> {
+    let mut file = fs::File::open(archive)?;
+    let (mut size, mut whole, mut pieces) = (0, Sha256::new(), Vec::new());
+    loop {
+        let mut piece = Vec::new();
+        (&mut file).take(PIECE_SIZE).read_to_end(&mut piece)?;
+        if piece.is_empty() {
+            return Ok((size, hex(&whole.finalize()), pieces));
+        }
+        whole.update(&piece);
+        size += piece.len() as u64;
+        pieces.push(hex(&Sha256::digest(&piece)));
+    }
+}
+
+fn chunk(archive: &Path, offset: u64) -> io::Result<Vec<u8>> {
+    let mut file = fs::File::open(archive)?;
+    file.seek(SeekFrom::Start(offset))?;
+    let mut chunk = Vec::new();
+    file.take(CHUNK).read_to_end(&mut chunk)?;
+    Ok(chunk)
 }
 
 enum Writer {
@@ -435,17 +442,17 @@ fn zip_failed(error: zip::result::ZipError) -> Failure {
 }
 
 /// Uploads an archive, or the rest of it if an earlier attempt was interrupted.
-async fn upload(hub: &Connection, packed: &Packed, progress: impl Fn(u64)) -> Result<()> {
+pub async fn upload(hub: &Connection, archive: &Path, format: Format, size: u64, sha256: &str, progress: impl Fn(u64)) -> Result<()> {
     let declaration = json!({
-        "expected_sha256": packed.sha256,
-        "expected_size": packed.size,
+        "expected_sha256": sha256,
+        "expected_size": size,
         // The hub compares this when an upload continues, so it must not depend on the version.
-        "filename": format!("{}.{}", &packed.sha256[..16], packed.format.name()),
-        "mime": packed.format.mime(),
+        "filename": format!("{}.{}", &sha256[..16], format.name()),
+        "mime": format.mime(),
     });
     let mut upload = retry(|| hub.change(Method::POST, "/api/v1/artifact-uploads", Body::Json(&declaration))).await?;
     if upload["status"] == "complete" {
-        progress(packed.size);
+        progress(size);
         return Ok(());
     }
     let id = upload["upload_id"].as_str().filter(|id| id.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c)));
@@ -454,10 +461,10 @@ async fn upload(hub: &Connection, packed: &Packed, progress: impl Fn(u64)) -> Re
     loop {
         let offset = upload["offset"].as_u64().ok_or_else(|| Failure::new(Failure::NOT_A_HUB))?;
         progress(offset);
-        if offset >= packed.size {
+        if offset >= size {
             break;
         }
-        let content = packed.chunk(offset).map_err(storage)?;
+        let content = chunk(archive, offset).map_err(storage)?;
         upload = match hub.change(Method::PATCH, &target, Body::Chunk { offset, content }).await {
             Ok(status) => {
                 failures = 0;

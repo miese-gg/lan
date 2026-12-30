@@ -68,7 +68,6 @@ def main() -> None:
         invalid("missing-reason", entry("release_yank", game_id=GAME, release_id=RELEASE)),
         invalid("missing-release", entry("release_unyank", game_id=GAME, release_id=None)),
         invalid("host-cannot-publish-games", entry("release_publish", "host", game_id=GAME, release_id=RELEASE, version="1")),
-        invalid("user-cannot-publish-client", entry("release_publish", game_id="@miese-client", release_id=RELEASE, version="1")),
         invalid("registration-by-user", entry("invite_redeem", ANNI, user_id=FLO, **create)),
         invalid("user-without-id", revoke, actor_user_id=None),
         invalid("host-with-user-id", entry("invite_create", "host", **create), actor_user_id=ANNI),

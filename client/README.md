@@ -6,7 +6,7 @@ It is built with Tauri (Rust), Svelte, and TypeScript.
 **Status:** early development.
 
 - Everyone can join a hub, and install, play, remove, publish, and edit games. The client updates itself.
-- Admins also manage invites and games, and see all users.
+- Admins also manage invites and games, see all users, and publish new versions of the client.
 - It is used on Linux. The Windows version has only been built, not tried on a real Windows computer. The macOS
   version has not been built yet.
 
@@ -110,7 +110,8 @@ offline hub or a failed download.
 The Linux version is built on Ubuntu 22.04, because a client built on a newer system doesn't start on older ones.
 
 The archives land in `release/hub/`. `make run-hub` in the main folder starts a hub that signs them with its own key and
-offers them on its start page.
+offers them on its start page. For any other hub, an admin opens **Admin → Client** in the client and chooses this
+folder; the hub then signs and offers the new version for everyone.
 
 **Every further build needs a higher version**, because a hub ignores the ones it already knows:
 `VERSION=0.1.0-dev.1 make release-linux`. Without `VERSION`, the one in `package.json` is used. Build all systems with the

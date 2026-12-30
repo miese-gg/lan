@@ -32,6 +32,8 @@ const adminWith = (changes: Partial<Admin>): Admin => ({
   withdrawGame: vi.fn(),
   withdrawRelease: vi.fn(),
   chooseVersion: vi.fn(),
+  chooseClient: vi.fn(),
+  publishClient: vi.fn(),
   ...changes,
 });
 
@@ -326,6 +328,46 @@ describe("admin", () => {
     expect(await screen.findByText(/not an admin anymore/)).toBeTruthy();
     expect(chooseVersion).toHaveBeenLastCalledWith("openarena", null, false);
     await expect.poll(() => menu.value).toBe(`required ${release.release_id}`);
+  });
+
+  test("publishes a new client for everyone, and shows it on every page", async () => {
+    const app = { ...sampleGames[0]!, game_id: "@miese-client", title: "miese.gg", owner: null, selected_release: null, latest_release: { ...sampleGames[0]!.latest_release!, version: "0.1.0" } };
+    let report: (step: PublishStep) => void = () => {};
+    let finish: () => void = () => {};
+    const chooseClient = vi.fn(async () => ({ version: "0.1.1-dev.1", systems: ["windows", "linux"] }));
+    const publishClient: Admin["publishClient"] = (onstep) => new Promise((resolve) => ([report, finish] = [onstep, resolve]));
+    start(boss, { admin: adminWith({ chooseClient, publishClient }), hub: () => sampleHub([app, ...sampleGames], sampleReleases) });
+    await press("Admin");
+    await press("Client");
+    expect(await screen.findByText("0.1.0")).toBeTruthy();
+    await press("Choose folder");
+    expect(await screen.findByText(/There is no macOS in this folder/)).toBeTruthy();
+    await press("Publish for everyone");
+    report({ step: "uploading", sent: 3e6, size: 6e6 });
+    await press("Library");
+    expect((await screen.findByRole("progressbar")).getAttribute("aria-valuenow")).toBe("50");
+    await press("miese.gg LAN client 0.1.1-dev.1");
+    expect(screen.getByRole("heading", { level: 1, name: "Admin" })).toBeTruthy();
+    finish();
+    expect(await screen.findByText(/0\.1\.1-dev\.1 is published/)).toBeTruthy();
+    await press("Publish");
+    expect(await screen.findByRole("heading", { level: 1, name: "Publish" })).toBeTruthy();
+    expect(screen.queryByText(/is published/)).toBeNull();
+  });
+
+  test("explains why a client can't be published and keeps the choice", async () => {
+    const chooseClient = vi.fn<Admin["chooseClient"]>().mockRejectedValueOnce(new HubError("client_folder")).mockResolvedValue({ version: "0.1.0", systems: ["windows", "linux", "macos"] });
+    start(boss, { admin: adminWith({ chooseClient, publishClient: () => Promise.reject(new HubError("client_version_rejected")) }) });
+    await press("Admin");
+    await press("Client");
+    await press("Choose folder");
+    expect(await screen.findByText(/doesn't contain a finished client/)).toBeTruthy();
+    await press("Choose folder");
+    expect(await screen.findByText(/for Windows, Linux, macOS/)).toBeTruthy();
+    expect(screen.queryByText(/There is no/)).toBeNull();
+    await press("Publish for everyone");
+    expect(await screen.findByText(/already had this version/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Publish for everyone" })).toBeTruthy();
   });
 
   test("single versions of the client can be withdrawn, but not all of it", async () => {

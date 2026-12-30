@@ -40,6 +40,31 @@ def start_hub(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any
     return {"published_seq": seq}
 
 
+def publish_upload(state: dict[str, Any], operation: dict[str, Any]) -> dict[str, Any]:
+    """An admin asks the hub to publish uploaded archives."""
+
+    def refused(status: int, error: str) -> dict[str, Any]:
+        return {"status": status, "error": error, "published_seq": None}
+
+    if operation["role"] != "admin":
+        return refused(403, "admin_required")
+    version = precedence(operation["version"])
+    if version is None:
+        return refused(400, "invalid_request")
+    if any(precedence(release["version"]) >= version for release in state["releases"] if release["signer"] == "hub"):
+        return refused(409, "client_version_rejected")
+    if "missing" in operation["archives"].values():
+        return refused(422, "release_artifacts_missing")
+    if "damaged" in operation["archives"].values():
+        return refused(422, "client_invalid")
+    if not operation["commit_ok"]:
+        return refused(503, "game_unavailable")
+    seq = max((release["version_seq"] for release in state["releases"]), default=0) + 1
+    state["releases"].append({"version": operation["version"], "version_seq": seq, "signer": "hub", "yanked": False})
+    state["audit"].append({"action": "release_publish", "actor_type": "user", "version": operation["version"]})
+    return {"status": 200, "error": None, "published_seq": seq}
+
+
 def offered(state: dict[str, Any]) -> str | None:
     """Return the version that new players download."""
     return next((release["version"] for release in reversed(state["releases"]) if not release["yanked"]), None)

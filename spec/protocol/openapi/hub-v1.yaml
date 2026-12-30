@@ -592,6 +592,73 @@ paths:
           $ref: "#/components/responses/RateLimited"
         "503":
           $ref: "#/components/responses/AdminUnavailable"
+  /api/v1/admin/client:
+    post:
+      operationId: publishClient
+      summary: Let the hub sign and publish uploaded archives of the client
+      description: >-
+        Admins only. The archives must have been uploaded before. See
+        distribution/client.md.
+      security:
+        - NIP98: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishClientRequest"
+            example:
+              version: 0.1.0-dev.2
+              archives:
+                windows: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+                linux: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      responses:
+        "200":
+          description: The client's entry with the new release
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Game"
+              example:
+                game_id: "@miese-client"
+                title: miese.gg LAN client
+                description_md: ""
+                tags: []
+                owner: null
+                created_at: "2026-12-29T12:00:00Z"
+                yanked_at: null
+                yank_reason: null
+                version_rule: newest
+                picture: null
+                next_version_seq: 2
+                latest_release:
+                  release_id: release_01J3RELEASE7K2R
+                  version: 0.1.0-dev.2
+                  version_seq: 1
+                  published_at: "2026-12-30T12:00:00Z"
+                  targets:
+                    - os: windows
+                      arch: x86_64
+                      size: 3600000
+                    - os: linux
+                      arch: x86_64
+                      size: 4300000
+                selected_release: null
+                yanked_releases: []
+        "400":
+          $ref: "#/components/responses/InvalidRequest"
+        "401":
+          $ref: "#/components/responses/AuthenticationRequired"
+        "403":
+          $ref: "#/components/responses/AdminRejected"
+        "409":
+          $ref: "#/components/responses/ClientVersionRejected"
+        "422":
+          $ref: "#/components/responses/ClientInvalid"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "503":
+          $ref: "#/components/responses/GameUnavailable"
   /api/v1/admin/games/{game_id}/version:
     put:
       operationId: chooseGameVersion
@@ -2164,6 +2231,27 @@ components:
             artifacts_mismatch:
               value:
                 error: release_artifacts_mismatch
+    ClientVersionRejected:
+      description: The version is not higher than all versions that this hub has signed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          example:
+            error: client_version_rejected
+    ClientInvalid:
+      description: An archive was not uploaded, is damaged, or doesn't contain the client
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiError"
+          examples:
+            missing:
+              value:
+                error: release_artifacts_missing
+            invalid:
+              value:
+                error: client_invalid
     ReleaseUnavailable:
       description: Release publication cannot be committed; no partial release or sequence update is visible
       content:
@@ -3125,6 +3213,30 @@ components:
       properties:
         reason:
           $ref: "#/components/schemas/YankReason"
+    PublishClientRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+        - archives
+      properties:
+        version:
+          type: string
+          minLength: 5
+          maxLength: 64
+          description: Semantic version without build metadata
+        archives:
+          type: object
+          additionalProperties: false
+          minProperties: 1
+          description: SHA-256 of the uploaded archive for each system
+          properties:
+            windows:
+              $ref: "#/components/schemas/Sha256"
+            linux:
+              $ref: "#/components/schemas/Sha256"
+            macos:
+              $ref: "#/components/schemas/Sha256"
     ChooseVersionRequest:
       type: object
       additionalProperties: false

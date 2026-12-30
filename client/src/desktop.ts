@@ -78,6 +78,12 @@ export const desktop: Desktop = {
     withdrawGame: (gameId, reason) => call("withdraw_game", { gameId, reason }),
     withdrawRelease: (releaseId, reason) => call("withdraw_release", { releaseId, reason }),
     chooseVersion: (gameId, releaseId, required) => call("choose_version", { gameId, releaseId, required }),
+    chooseClient: () => call("choose_client"),
+    async publishClient(onstep) {
+      const onProgress = new Channel<PublishStep>();
+      onProgress.onmessage = onstep;
+      await call("publish_client", { onProgress });
+    },
   },
   hub(ononline) {
     async function ask<T>(command: string, args: Record<string, unknown>): Promise<T> {
