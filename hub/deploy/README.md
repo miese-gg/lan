@@ -6,7 +6,7 @@ For Ubuntu Desktop. Do this **before** the party: building the hub needs the int
 
 ```bash
 sudo apt update
-sudo apt install git docker.io docker-buildx docker-compose-v2
+sudo apt install git make docker.io docker-buildx docker-compose-v2
 sudo usermod -aG docker $USER
 sudo hostnamectl set-hostname lanbox
 sudo reboot
@@ -31,9 +31,8 @@ A laptop still sleeps when you close the lid, so leave it open.
 ```bash
 git clone https://github.com/miese-gg/lan.git
 cd lan/hub
-mkdir -p data/hub
-docker compose up -d --build
-docker compose exec hub hub create-admin <your nickname>
+make up
+make docker-admin NAME=<your nickname>
 ```
 
 Enter the printed code in the client, with `lanbox.local` as the hub. The hub starts again by itself after a
@@ -79,10 +78,12 @@ at the party, put the keyboard away.
 | See what the hub is doing | `docker compose logs -f` |
 | Stop, start | `docker compose stop`, `docker compose start` |
 | Another admin | `docker compose exec hub hub create-admin <nickname>` |
-| Update | `git pull`, then `docker compose up -d --build`. Accounts and games stay |
+| Update | Make a [backup](#backup), then `git pull --tags` and `make up`. Accounts and games stay |
+| See the version | `docker compose exec hub hub version` |
 
-If you install `make`, the same tasks have short names: `make up`, `make down`, `make logs`,
-`make docker-admin NAME=<nickname>`, and `make docker-kiosk`.
+Some tasks also have short names: `make down`, `make logs`, `make docker-admin NAME=<nickname>`, and
+`make docker-kiosk`. Build only with `make`: it takes the version from Git and tags the image with it, such as
+`miese-hub:0.1.1`.
 
 ## Backup
 

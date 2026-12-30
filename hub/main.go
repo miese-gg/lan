@@ -24,8 +24,8 @@ import (
 	"github.com/miese-gg/lan/hub/internal/store"
 )
 
-// version is replaced in release builds with -ldflags "-X main.version=...".
-var version = "0.1.0-dev.0"
+// version is replaced by the Makefile, which takes it from the newest Git tag.
+var version = "0.0.0-dev"
 
 const usage = `Usage: hub <command>
 

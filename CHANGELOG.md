@@ -12,6 +12,10 @@ client work together, so update the hub first, then the client.
 
 - `deploy/kiosk.sh stop` closes the kiosk screen, and `uninstall` no longer shows it after login.
 
+### Fixed
+
+- The hub shows its real version instead of `0.1.0-dev.0`, and `make up` tags the Docker image with it.
+
 ## [0.1.1] - 2026-12-30
 
 The hub changes its database at the first start. Make a [backup](hub/deploy/README.md#backup) before you update.
