@@ -8,13 +8,17 @@ client work together, so update the hub first, then the client.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-30
+
 ### Added
 
 - `deploy/kiosk.sh stop` closes the kiosk screen, and `uninstall` no longer shows it after login.
+- The kiosk screen and the start page show the version of the hub.
 
 ### Fixed
 
 - The hub shows its real version instead of `0.1.0-dev.0`, and `make up` tags the Docker image with it.
+- The Windows client built by GitHub no longer crashes at its start.
 
 ## [0.1.1] - 2026-12-30
 
@@ -51,6 +55,7 @@ First version.
 - Administration in the client: invites, users, withdrawing games and versions, and choosing the version for everyone.
 - Client for Windows, Linux, and macOS that updates itself from the hub.
 
-[Unreleased]: https://github.com/miese-gg/lan/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/miese-gg/lan/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/miese-gg/lan/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/miese-gg/lan/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/miese-gg/lan/releases/tag/v0.1.0
