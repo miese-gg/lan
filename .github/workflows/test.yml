@@ -32,6 +32,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # The version comes from the newest tag.
+      - name: A release needs its section in the changelog
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: scripts/changelog.sh "${GITHUB_REF_NAME#v}"
       - uses: actions/setup-go@v7
         with:
           go-version-file: hub/go.mod
@@ -165,3 +168,33 @@ jobs:
             exit 1
           }
           Stop-Process $client
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [everything, other-systems, package, start-on-windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: client-*
+          path: clients
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          mkdir files
+          for file in windows.zip linux.tar.gz macos.tar.gz; do
+            folder=clients/client-${file%%.*}
+            grep -Fx "$version" "$folder/VERSION"
+            mv "$folder/$file" "files/miesegg-$version-$file"
+          done
+          scripts/changelog.sh "$version" >notes.md
+          preview=
+          case $version in *-*) preview=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "$version" --notes-file notes.md $preview

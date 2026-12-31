@@ -8,6 +8,33 @@ client work together, so update the hub first, then the client.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-31
+
+The hub changes its database at the first start. Make a [backup](hub/deploy/README.md#backup) before you update, and
+update the hub before the client.
+
+### Added
+
+- Games tell how many people can play, such as 1–6. Games from before ask for it when you edit them.
+- "Browse local files" on the page of an installed game opens its folder.
+- The library shows the tags of each game. A click shows all games with that tag.
+- The description on a game's page can be folded away.
+- The client shows its version and a link to the source code, at the bottom left.
+- `make install` installs the Linux client for your user.
+- Every version has a [release page](https://github.com/miese-gg/lan/releases) with the clients for all three systems.
+
+### Changed
+
+- The Publish page lists your games, each with a button for a new version. A new game is created and published in one
+  step.
+
+### Fixed
+
+- The client finds the hub again by itself after a lost connection, and loads the open page again. Before, it stayed
+  offline until you clicked something.
+- A single lost request or a connection that died during standby no longer shows the hub as offline.
+- The client still reaches the hub if the network doesn't find the name `lanbox.local` for a moment.
+
 ## [0.1.2] - 2026-12-30
 
 ### Added
@@ -61,7 +88,8 @@ First version.
 - Administration in the client: invites, users, withdrawing games and versions, and choosing the version for everyone.
 - Client for Windows, Linux, and macOS that updates itself from the hub.
 
-[Unreleased]: https://github.com/miese-gg/lan/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/miese-gg/lan/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/miese-gg/lan/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/miese-gg/lan/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/miese-gg/lan/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/miese-gg/lan/releases/tag/v0.1.0

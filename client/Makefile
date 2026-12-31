@@ -1,10 +1,12 @@
 # If your user may not use Docker directly: make release-linux DOCKER="sudo docker"
 DOCKER ?= docker
 APP := src-tauri/target/debug/miesegg
+# What "make install" installs
+ARCHIVE ?= release/hub/linux.tar.gz
 export DOCKER
 
 .DEFAULT_GOAL := help
-.PHONY: help setup run dev web test test-interface test-app test-with-hub check build release-windows release-linux release-macos types
+.PHONY: help setup run dev web test test-interface test-app test-with-hub check build release-windows release-linux release-macos install types
 
 help: ## Show this list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-18s %s\n", $$1, $$2 }'
@@ -47,6 +49,9 @@ release-linux: ## Build the Linux client into release/hub; needs Docker
 
 release-macos: ## Build the macOS client into release/hub; only on a Mac
 	scripts/release.sh macos
+
+install: ## Install the Linux client for your user, without sudo; ARCHIVE=<file> for a download
+	scripts/install.sh "$(ARCHIVE)"
 
 types: ## Generate the interface's types from the API in spec/ again
 	npm run types

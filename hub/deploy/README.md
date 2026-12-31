@@ -40,8 +40,8 @@ Enter the printed code in the client, with `lanbox.local` as the hub. The hub st
 reboot.
 
 This hub doesn't contain the client yet; the [finished releases](../../spec/design/concept.md#releases-planned) will.
-Until then, [build the client](../../client/README.md#building-a-version-for-everyone), join with it as an admin, and
-publish it under **Admin → Client**. Then the start page offers it to everyone.
+Until then, download the three clients of the newest [release](https://github.com/miese-gg/lan/releases), join with one
+of them as an admin, and publish all three under **Admin → Client**. Then the start page offers them to everyone.
 
 Run all commands below in the folder `lan/hub`.
 

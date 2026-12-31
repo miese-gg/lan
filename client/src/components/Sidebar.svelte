@@ -1,8 +1,10 @@
 <script lang="ts">
+  import type { About as AboutClient } from "../desktop";
   import { initials } from "../format";
   import type { AuthIdentity, View } from "../frame";
   import type { Library } from "../library.svelte";
   import { scenarios, type Scenario } from "../sample";
+  import About from "./About.svelte";
 
   interface Props {
     user: AuthIdentity;
@@ -10,12 +12,14 @@
     view: View;
     canPublish: boolean;
     canManage: boolean;
+    /** Only in the desktop app. */
+    about?: AboutClient;
     /** Only with sample data. */
     scenario?: Scenario;
     onnavigate: (view: View) => void;
     onscenario?: (scenario: Scenario) => void;
   }
-  let { user, library, view, canPublish, canManage, scenario, onnavigate, onscenario }: Props = $props();
+  let { user, library, view, canPublish, canManage, about, scenario, onnavigate, onscenario }: Props = $props();
 
   // The pages of a game belong to the library.
   const current = $derived(view.page === "game" || view.page === "edit" ? "library" : view.page);
@@ -45,6 +49,7 @@
     </label>
     {/if}
     <div class="me"><span class="initials" aria-hidden="true">{initials(user.nickname)}</span><span>{user.nickname}</span></div>
+    {#if about}<div class="about"><About {about} /></div>{/if}
   </div>
 </aside>
 
@@ -134,7 +139,8 @@
     select {
       margin: 0;
     }
-    .me {
+    .me,
+    .about {
       display: none;
     }
   }

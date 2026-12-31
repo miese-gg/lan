@@ -7,8 +7,7 @@ It is built with Tauri (Rust), Svelte, and TypeScript.
 
 - Everyone can join a hub, and install, play, remove, publish, and edit games. The client updates itself.
 - Admins also manage invites and games, see all users, and publish new versions of the client.
-- It is used on Linux. The Windows version has only been built, not tried on a real Windows computer. The macOS
-  version has not been built yet.
+- It is used on Linux. GitHub builds the Windows and macOS versions, too, and checks that the Windows version starts.
 
 **For players:** [help with starting](#help-with-starting) and [your account](#your-account).
 **For developers:** [getting started](#getting-started), [structure](#structure), and
@@ -30,6 +29,15 @@ The hub's start page shows the same help. To set up a hub, see [its guide](../hu
 tar xf miesegg-*-linux.tar.gz
 ./miesegg
 ```
+
+Or install it for your user with the source code of this repository, but without sudo, because the client updates itself:
+
+```bash
+make install ARCHIVE="$HOME/Downloads/miesegg-0.1.3-linux.tar.gz"
+```
+
+That puts it into `~/.local/opt/miesegg`, with a link in `~/.local/bin`. Without `ARCHIVE`, it takes the client from
+`make release-linux`.
 
 At every start, the client puts itself into the start menu, so that your desktop also shows the right icon. After
 moving the file, start it once from its new place. To remove the entry, delete
@@ -94,6 +102,7 @@ offline hub or a failed download.
 | `src/library.svelte.ts` | Installed games, downloads, and game states |
 | `src/desktop.ts` | The connection between the interface and the Rust part |
 | `src/api/` | The hub interface that all screens use, and the generated types |
+| `src/reconnect.svelte.ts` | Loads again what failed while the hub could not be reached |
 | `src/sample/` | Pretend hub, installer, and games |
 | `src/theme.css` | Colours, text sizes, and shared styles |
 | `src-tauri/src/` | The Rust part: keys, requests to the hub, installing, publishing, and updating |

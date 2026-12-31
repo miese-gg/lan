@@ -56,6 +56,9 @@ make -C hub admin NAME=<nickname> # print the code to join as the first admin
 `Makefile` with more. GitHub runs the same tests for every push, also builds the client for all three systems, and keeps
 these builds for seven days.
 
+Pushing a tag such as `v0.1.3` also publishes a [release](https://github.com/miese-gg/lan/releases) with the three clients
+and the text from the changelog, but only if all tests and builds work.
+
 Changes that players, authors, or hosts notice also get a line under "Unreleased" in the [changelog](CHANGELOG.md). For a
 new version, that section gets the version's number and date before the commit is tagged.
 

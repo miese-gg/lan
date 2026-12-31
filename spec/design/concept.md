@@ -73,6 +73,9 @@ Hub and client are released together. A tag such as `v0.1.0` stands for one hub 
 
 1. GitHub runs all tests.
 2. It builds the client for Windows, Linux, and macOS.
+
+These two steps work, and lead to a GitHub release with the three clients. Still planned:
+
 3. Only when all three are finished, it builds the hub image with these clients inside.
 4. It publishes the image and a GitHub release with the same client files. If any step fails, nothing is published.
 
