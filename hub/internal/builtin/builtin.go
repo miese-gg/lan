@@ -48,7 +48,11 @@ type File struct {
 
 // Version returns the version in a folder, or "" if there is no client.
 func Version(folder string) (string, error) {
-	if _, err := os.Stat(folder); folder == "" || errors.Is(err, fs.ErrNotExist) {
+	if folder == "" {
+		return "", nil
+	}
+	// The folder is empty in an image that was built without clients.
+	if entries, err := os.ReadDir(folder); errors.Is(err, fs.ErrNotExist) || err == nil && len(entries) == 0 {
 		return "", nil
 	}
 	content, err := os.ReadFile(filepath.Join(folder, "VERSION"))

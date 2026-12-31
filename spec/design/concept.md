@@ -67,17 +67,18 @@ Everything is in one public repository, [`miese-gg/lan`](https://github.com/mies
 The guides are Markdown files next to the code. The runtime knowledge base is hub application data and not part
 of the repository.
 
-### Releases (planned)
+### Releases
 
 Hub and client are released together. A tag such as `v0.1.0` stands for one hub with exactly its client:
 
 1. GitHub runs all tests.
 2. It builds the client for Windows, Linux, and macOS.
+3. Only when all three are finished, it builds the hub image with these clients inside, and checks that a new hub
+   offers them.
+4. It publishes the image as `ghcr.io/miese-gg/lan-hub`, and a GitHub release with the same client files. If a check
+   fails, nothing is published.
 
-These two steps work, and lead to a GitHub release with the three clients. Still planned:
-
-3. Only when all three are finished, it builds the hub image with these clients inside.
-4. It publishes the image and a GitHub release with the same client files. If any step fails, nothing is published.
+The first three steps also run for every pull request and every change of `main`.
 
 When a hub starts with a new client inside, it signs it with [its own key](#the-hubs-key) and offers it on
 the [start page](#11-landing-page--administration). Installed clients then [update themselves](#7-client-self-update).
@@ -809,8 +810,8 @@ in [`spec/protocol`](../protocol/README.md), not by this summary alone.
 ## 14. Deployment, backup & restore
 
 The [`hub/`](../../hub/README.md) folder contains the [`Dockerfile`](../../hub/Dockerfile),
-[`compose.yaml`](../../hub/compose.yaml), and the [setup guide](../../hub/deploy/README.md). For now, the LAN hub builds the
-image itself; the [planned releases](#releases-planned) will contain it ready to run. Voice adds two optional services later:
+[`compose.yaml`](../../hub/compose.yaml), and the [setup guide](../../hub/deploy/README.md). The
+[releases](#releases) contain the finished image. Voice adds two optional services later:
 
 - `murmur`, a pinned Mumble server with `64738/tcp` and `64738/udp`, its data in `data/mumble`, and Ice on port
   6502 that is **not** published.

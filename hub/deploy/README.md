@@ -1,6 +1,6 @@
 # Setting up the LAN hub
 
-For Ubuntu Desktop. Do this **before** the party: building the hub needs the internet, running it does not.
+For Ubuntu Desktop. Do this **before** the party: downloading the hub needs the internet, running it does not.
 
 ## 1. Prepare the computer
 
@@ -32,16 +32,18 @@ A laptop still sleeps when you close the lid, so leave it open.
 git clone https://github.com/miese-gg/lan.git
 cd lan/hub
 mkdir -p data/hub
-docker compose up -d --build
+docker compose up -d
 make docker-admin NAME=<your nickname>
 ```
 
 Enter the printed code in the client, with `lanbox.local` as the hub. The hub starts again by itself after a
 reboot.
 
-This hub doesn't contain the client yet; the [finished releases](../../spec/design/concept.md#releases-planned) will.
-Until then, download the three clients of the newest [release](https://github.com/miese-gg/lan/releases), join with one
-of them as an admin, and publish all three under **Admin → Client**. Then the start page offers them to everyone.
+This downloads the finished hub of the newest release. It contains the clients for Windows, Linux, and macOS, and its
+start page, <http://lanbox.local>, offers them to everyone.
+
+To run your own changes instead, build the hub from the source code: `docker compose up -d --build`. Such a hub has no
+clients inside, so an admin publishes them under **Admin → Client**.
 
 Run all commands below in the folder `lan/hub`.
 
@@ -54,6 +56,7 @@ The defaults fit a LAN hub named `lanbox`. To change them, copy the template wit
 | `MIESE_PORT` | `80` | Port on the LAN hub. Any other port must also be in the address, like `http://lanbox.local:8080` |
 | `MIESE_USER` | `1000:1000` | Owner of the data folder: the output of `id -u` and `id -g` |
 | `MIESE_DATA` | `./data/hub` | Folder for the database and all games |
+| `MIESE_VERSION` | `latest` | Version of the hub, such as `0.1.4`, to stay on it |
 
 ## 3. Show the kiosk screen
 
@@ -79,7 +82,7 @@ at the party, put the keyboard away.
 | See what the hub is doing | `docker compose logs -f` |
 | Stop, start | `docker compose stop`, `docker compose start` |
 | Another admin | `docker compose exec hub hub create-admin <nickname>` |
-| Update | `make backup`, `git pull --tags`, then `docker compose up -d --build`. Accounts and games stay |
+| Update | `make backup`, `git pull`, `docker compose pull`, then `docker compose up -d`. Accounts and games stay, and everyone's client updates itself |
 | See the version | `docker compose exec hub hub version` |
 
 Some tasks also have short names: `make logs`, `make docker-admin NAME=<nickname>`, and `make docker-kiosk`.

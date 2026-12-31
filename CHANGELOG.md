@@ -8,6 +8,15 @@ client work together, so update the hub first, then the client.
 
 ## [Unreleased]
 
+### Added
+
+- Every release has a finished hub for Docker, with the clients for all three systems inside. The LAN hub no longer
+  has to be built, and updating it also updates everyone's client.
+
+### Changed
+
+- Updating the LAN hub is now `git pull`, `docker compose pull`, and `docker compose up -d`.
+
 ## [0.1.3] - 2026-12-31
 
 The hub changes its database at the first start. Make a [backup](hub/deploy/README.md#backup) before you update, and

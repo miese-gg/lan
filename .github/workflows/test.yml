@@ -169,23 +169,75 @@ jobs:
           }
           Stop-Process $client
 
+  # Everyone who updates the hub gets the clients that belong to it, also without internet at the party.
+  image:
+    name: Hub image with the clients
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # The version comes from the newest tag.
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: client-*
+          path: clients
+      - name: Build the image
+        run: |
+          version=$(scripts/version.sh --committed)
+          mkdir hub/client
+          for system in windows linux macos; do
+            grep -Fx "$version" "clients/client-$system/VERSION"
+            cp "clients/client-$system"/* hub/client/
+          done
+          docker build --file hub/Dockerfile --tag lan-hub .
+      - name: A new hub must offer exactly these clients
+        run: |
+          docker run --detach --name hub --publish 8080:8080 --env MIESE_PUBLIC_URL=http://localhost:8080 \
+            --read-only --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 lan-hub
+          curl --retry 10 --retry-all-errors --retry-delay 1 -sf http://localhost:8080/api/meta
+          docker exec hub hub version | grep -Fx "$(cat hub/client/VERSION)"
+          for file in windows.zip linux.tar.gz macos.tar.gz; do
+            curl -sf "http://localhost:8080/download/${file%%.*}" | cmp - "hub/client/$file"
+          done
+      - name: Show the log of the hub
+        if: failure()
+        run: docker logs hub
+      # The release publishes exactly the image that was tested here.
+      - name: Keep the image for the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: docker save lan-hub | gzip >hub-image.tar.gz
+      - uses: actions/upload-artifact@v7
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: hub-image
+          path: hub-image.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
   release:
     name: Publish the release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [everything, other-systems, package, start-on-windows]
+    needs: [everything, other-systems, package, start-on-windows, image]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
+      packages: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           pattern: client-*
           path: clients
-      - name: Create the GitHub release
+      - uses: actions/download-artifact@v8
+        with:
+          name: hub-image
+      - name: Publish the hub image and the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/miese-gg/lan-hub
         run: |
           version=${GITHUB_REF_NAME#v}
           mkdir files
@@ -197,4 +249,11 @@ jobs:
           scripts/changelog.sh "$version" >notes.md
           preview=
           case $version in *-*) preview=--prerelease ;; esac
+          docker load --input hub-image.tar.gz
+          docker tag lan-hub "$IMAGE:$version"
+          docker tag lan-hub "$IMAGE:latest"
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$version"
           gh release create "$GITHUB_REF_NAME" files/* --verify-tag --title "$version" --notes-file notes.md $preview
+          # Hubs follow "latest", so it changes last, and never to a preview.
+          [ -n "$preview" ] || docker push "$IMAGE:latest"

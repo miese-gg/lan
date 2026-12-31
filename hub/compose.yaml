@@ -3,10 +3,11 @@ name: miese
 
 services:
   hub:
+    # The finished hub from GitHub. "docker compose up -d --build" builds it from this folder instead.
+    image: "ghcr.io/miese-gg/lan-hub:${MIESE_VERSION:-latest}"
     build:
       context: ..
       dockerfile: hub/Dockerfile
-    image: miese-hub
     restart: unless-stopped
     ports:
       - "${MIESE_PORT:-80}:8080"

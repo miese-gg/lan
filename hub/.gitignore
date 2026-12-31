@@ -1,4 +1,5 @@
 /hub
 /data/
+/client/
 /.env
 /backup*/
