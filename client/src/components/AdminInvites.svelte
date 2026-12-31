@@ -2,6 +2,7 @@
   import { allInvites, allUsers, inviteLink, type Admin, type Invite, type Role } from "../admin.svelte";
   import { describeError } from "../api/hub";
   import { formatTime } from "../format";
+  import { whenHubIsBack } from "../reconnect.svelte";
 
   let { admin, address }: { admin: Admin; address: string } = $props();
 
@@ -44,6 +45,9 @@
 
   const load = () => attempt(refresh);
   void load();
+  whenHubIsBack(() => {
+    if (!invites && problem) void load();
+  });
 
   const create = () =>
     attempt(async () => {

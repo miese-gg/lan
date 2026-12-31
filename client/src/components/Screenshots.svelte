@@ -1,7 +1,21 @@
 <script lang="ts">
   import type { Game, Hub } from "../api/hub";
+  import { whenHubIsBack } from "../reconnect.svelte";
 
   let { hub, shots }: { hub: Hub; shots: NonNullable<Game["screenshots"]> } = $props();
+
+  let attempt = $state(0);
+  let failed = false;
+  whenHubIsBack(() => {
+    if (failed) attempt++;
+  });
+
+  /** A new attempt asks again; the hub object keeps the pictures that were loaded before. */
+  function load(sha256: string, _attempt: number) {
+    const loading = hub.getPicture(sha256);
+    loading.catch(() => (failed = true));
+    return loading;
+  }
 
   /** The one that is shown large. */
   let large = $state<number | undefined>();
@@ -19,7 +33,7 @@
   {#each shots as shot, index (shot.sha256)}
     <li>
       <button aria-label={`Screenshot ${index + 1}, show large`} onclick={() => (large = index)}>
-        {#await hub.getPicture(shot.sha256) then url}<img src={url} alt="" />{:catch}<span class="quiet">not loaded</span>{/await}
+        {#await load(shot.sha256, attempt) then url}<img src={url} alt="" />{:catch}<span class="quiet">not loaded</span>{/await}
       </button>
     </li>
   {/each}
@@ -27,7 +41,7 @@
 
 {#if large !== undefined}
   <dialog bind:this={dialog} aria-label="Screenshot" onclose={() => (large = undefined)} {onkeydown} {@attach (shown: HTMLDialogElement) => shown.showModal()}>
-    {#await hub.getPicture(shots[large]!.sha256) then url}
+    {#await load(shots[large]!.sha256, attempt) then url}
       <img src={url} alt={`Screenshot ${large + 1} of ${shots.length}`} />
     {:catch}
       <p>This screenshot couldn't be loaded.</p>

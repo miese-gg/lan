@@ -2,6 +2,7 @@
   import { allUsers, type Admin, type User } from "../admin.svelte";
   import { describeError } from "../api/hub";
   import { formatDate, formatTime, shortKey } from "../format";
+  import { whenHubIsBack } from "../reconnect.svelte";
 
   let { admin }: { admin: Admin } = $props();
 
@@ -17,6 +18,9 @@
     }
   }
   void load();
+  whenHubIsBack(() => {
+    if (!users && problem) void load();
+  });
 </script>
 
 {#if problem}

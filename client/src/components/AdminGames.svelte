@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Admin, ManagedGames } from "../admin.svelte";
   import { CLIENT_ID, describeError, type Game, type Hub } from "../api/hub";
+  import { whenHubIsBack } from "../reconnect.svelte";
 
   interface Props {
     hub: Hub;
@@ -32,6 +33,9 @@
 
   const load = () => attempt(() => managed.load(hub));
   void load();
+  whenHubIsBack(() => {
+    if (!managed.games && problem) void load();
+  });
 
   const change = (work: () => Promise<Game>) =>
     attempt(async () => {

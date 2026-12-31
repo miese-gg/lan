@@ -1,6 +1,6 @@
 //! Talking to a hub with signed requests (NIP-98, see auth/nip98.md in the spec).
 
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use base64::prelude::{BASE64_STANDARD, Engine};
 use reqwest::{Method, RequestBuilder, StatusCode, Url};
@@ -10,9 +10,16 @@ use sha2::{Digest, Sha256};
 
 use crate::keys::{Key, hex};
 use crate::manifest::is_hex;
+use crate::names::Names;
 
 /// How far the hub accepts another clock to be off, in seconds.
 const CLOCK_TOLERANCE: i64 = 60;
+
+/// How long the hub may take to answer a question. It needs far less, so the connection is probably dead.
+const ANSWER: Duration = Duration::from_secs(8);
+
+/// Pauses before a question is repeated.
+const PAUSES: [Duration; 2] = [Duration::from_millis(300), Duration::from_secs(1)];
 
 /// The largest picture a hub accepts, in bytes.
 const MAX_PICTURE: u64 = 2 << 20;
@@ -62,24 +69,58 @@ pub struct Address {
 }
 
 #[derive(Clone)]
-pub struct Client(reqwest::Client);
+pub struct Client {
+    http: reqwest::Client,
+    /// Never uses an open connection again, because after standby all of them may be dead.
+    fresh: reqwest::Client,
+}
 
 impl Client {
     pub fn new() -> Self {
-        let client = reqwest::Client::builder()
-            .no_proxy() // The hub is on the same network.
-            .redirect(reqwest::redirect::Policy::none())
-            .connect_timeout(Duration::from_secs(5))
-            .timeout(Duration::from_secs(30))
-            .build()
-            .expect("the settings are valid");
-        Self(client)
+        let names = Names::new();
+        let settings = || {
+            reqwest::Client::builder()
+                .no_proxy() // The hub is on the same network.
+                .redirect(reqwest::redirect::Policy::none())
+                .dns_resolver(names.clone())
+                .connect_timeout(Duration::from_secs(5))
+                .timeout(Duration::from_secs(30))
+        };
+        let build = |builder: reqwest::ClientBuilder| builder.build().expect("the settings are valid");
+        Self { http: build(settings()), fresh: build(settings().pool_max_idle_per_host(0)) }
+    }
+
+    /// Asks the hub something, and asks again on a new connection if there is no answer. Only for
+    /// requests that change nothing, because the first one may have arrived.
+    async fn ask<'a, T, F: Future<Output = Result<T, Failure>>>(
+        &'a self,
+        question: impl Fn(&'a reqwest::Client) -> F,
+    ) -> Result<T, Failure> {
+        let started = Instant::now();
+        let mut result = question(&self.http).await;
+        for pause in PAUSES {
+            let lost = result.as_ref().is_err_and(|failure| failure.code == Failure::OFFLINE);
+            // After a long wait, one more try is enough.
+            if !lost || started.elapsed() > ANSWER + ANSWER / 2 {
+                break;
+            }
+            tokio::time::sleep(pause).await;
+            result = question(&self.fresh).await;
+        }
+        result
+    }
+
+    /// Tells whether the hub answers at all.
+    pub async fn check(&self, address: &Address) -> Result<(), Failure> {
+        let target = format!("{}/api/meta", address.entered);
+        self.ask(|http| async { http.get(&target).timeout(ANSWER).send().await.map(drop).map_err(offline) }).await
     }
 
     /// Asks an address whether it is a hub, and compares the clocks.
     pub async fn discover(&self, entered: &str) -> Result<Address, Failure> {
         let entered = parse_origin(entered)?;
-        let response = self.0.get(format!("{entered}/api/meta")).send().await.map_err(offline)?;
+        let target = format!("{entered}/api/meta");
+        let response = self.ask(|http| async { http.get(&target).timeout(ANSWER).send().await.map_err(offline) }).await?;
         let not_a_hub = || Failure::new(Failure::NOT_A_HUB);
         if !response.status().is_success() {
             return Err(not_a_hub());
@@ -123,13 +164,15 @@ impl Client {
 
     /// Reads something from the hub. `target` is the path with its query.
     pub async fn get(&self, address: &Address, key: &Key, target: &str) -> Result<Value, Failure> {
-        self.send(address, key, Method::GET, target, None).await.map_err(|(_, failure)| failure)
+        self.ask(|http| async {
+            read_answer(signed(http, address, key, Method::GET, target, None).timeout(ANSWER)).await.map_err(|(_, failure)| failure)
+        })
+        .await
     }
 
     /// Reads a part of a file. The caller must compare its content with a signed hash.
     pub async fn get_range(&self, address: &Address, key: &Key, target: &str, start: u64, length: u64) -> Result<Vec<u8>, Failure> {
-        let request = self
-            .signed(address, key, Method::GET, target, None)
+        let request = signed(&self.http, address, key, Method::GET, target, None)
             .header("Range", format!("bytes={start}-{}", start + length - 1))
             .timeout(Duration::from_secs(300));
         let response = request.send().await.map_err(offline)?;
@@ -147,30 +190,7 @@ impl Client {
 
     /// Loads a picture as a data URL and checks that it is the one the hash stands for.
     pub async fn get_picture(&self, address: &Address, key: &Key, hash: &str) -> Result<String, Failure> {
-        let response = self.signed(address, key, Method::GET, &format!("/api/v1/pictures/{hash}"), None).send().await.map_err(offline)?;
-        if !response.status().is_success() {
-            let answer: Value = response.json().await.unwrap_or_default();
-            return Err(Failure::new(answer["error"].as_str().unwrap_or(Failure::NOT_A_HUB)));
-        }
-        let mime = response.headers().get("content-type").and_then(|mime| mime.to_str().ok()).unwrap_or_default().to_owned();
-        let known = ["image/jpeg", "image/png"].contains(&mime.as_str());
-        if !known || response.content_length().is_none_or(|length| length > MAX_PICTURE) {
-            return Err(Failure::new(Failure::NOT_A_HUB));
-        }
-        let content = response.bytes().await.map_err(offline)?;
-        if hex(&Sha256::digest(&content)) != hash {
-            return Err(Failure::new("damaged_download"));
-        }
-        Ok(format!("data:{mime};base64,{}", BASE64_STANDARD.encode(content)))
-    }
-
-    /// Prepares a request with its signature. A body must be added unchanged.
-    fn signed(&self, address: &Address, key: &Key, method: Method, target: &str, body: Option<&[u8]>) -> RequestBuilder {
-        // The URL that is sent and the one that is signed must be spelled the same.
-        let url = Url::parse(&format!("{}{target}", address.entered)).expect("the parts are checked");
-        let signed_url = format!("{}{}", address.public_url, &url[url::Position::BeforePath..url::Position::AfterQuery]);
-        let authorization = authorize(key, method.as_str(), &signed_url, body, now());
-        self.0.request(method, url).header("Authorization", authorization)
+        self.ask(|http| load_picture(http, address, key, hash)).await
     }
 
     /// Sends any request, so that tests can publish games.
@@ -184,7 +204,7 @@ impl Client {
         body: Vec<u8>,
         offset: Option<u64>,
     ) -> (u16, Value) {
-        let mut request = self.signed(address, key, method, target, Some(&body)).header("Content-Length", body.len());
+        let mut request = signed(&self.http, address, key, method, target, Some(&body)).header("Content-Length", body.len());
         if let Some(offset) = offset {
             request = request.header("Upload-Offset", offset);
         }
@@ -201,7 +221,7 @@ impl Client {
         body: Option<&Value>,
     ) -> Result<Value, (Option<u16>, Failure)> {
         let body = body.map(|value| serde_json::to_vec(value).expect("the body is plain data"));
-        let mut request = self.signed(address, key, method, target, body.as_deref());
+        let mut request = signed(&self.http, address, key, method, target, body.as_deref());
         if let Some(body) = body {
             request = request.header("Content-Type", "application/json").body(body);
         }
@@ -216,7 +236,7 @@ impl Client {
             Body::Jpeg(content) => (Some(content), "image/jpeg", None),
             Body::Chunk { offset, content } => (Some(content), "application/octet-stream", Some(offset)),
         };
-        let mut request = self.signed(address, key, method, target, content.as_deref()).timeout(Duration::from_secs(1800));
+        let mut request = signed(&self.http, address, key, method, target, content.as_deref()).timeout(Duration::from_secs(1800));
         if let Some(offset) = offset {
             request = request.header("Upload-Offset", offset);
         }
@@ -225,6 +245,34 @@ impl Client {
         }
         read_answer(request).await.map_err(|(_, failure)| failure)
     }
+}
+
+async fn load_picture(http: &reqwest::Client, address: &Address, key: &Key, hash: &str) -> Result<String, Failure> {
+    let target = format!("/api/v1/pictures/{hash}");
+    let response = signed(http, address, key, Method::GET, &target, None).timeout(ANSWER).send().await.map_err(offline)?;
+    if !response.status().is_success() {
+        let answer: Value = response.json().await.unwrap_or_default();
+        return Err(Failure::new(answer["error"].as_str().unwrap_or(Failure::NOT_A_HUB)));
+    }
+    let mime = response.headers().get("content-type").and_then(|mime| mime.to_str().ok()).unwrap_or_default().to_owned();
+    let known = ["image/jpeg", "image/png"].contains(&mime.as_str());
+    if !known || response.content_length().is_none_or(|length| length > MAX_PICTURE) {
+        return Err(Failure::new(Failure::NOT_A_HUB));
+    }
+    let content = response.bytes().await.map_err(offline)?;
+    if hex(&Sha256::digest(&content)) != hash {
+        return Err(Failure::new("damaged_download"));
+    }
+    Ok(format!("data:{mime};base64,{}", BASE64_STANDARD.encode(content)))
+}
+
+/// Prepares a request with its signature. A body must be added unchanged.
+fn signed(http: &reqwest::Client, address: &Address, key: &Key, method: Method, target: &str, body: Option<&[u8]>) -> RequestBuilder {
+    // The URL that is sent and the one that is signed must be spelled the same.
+    let url = Url::parse(&format!("{}{target}", address.entered)).expect("the parts are checked");
+    let signed_url = format!("{}{}", address.public_url, &url[url::Position::BeforePath..url::Position::AfterQuery]);
+    let authorization = authorize(key, method.as_str(), &signed_url, body, now());
+    http.request(method, url).header("Authorization", authorization)
 }
 
 /// What a request to change something carries.
@@ -318,7 +366,12 @@ fn parse_http_date(text: &str) -> Option<i64> {
 
 #[cfg(test)]
 mod tests {
+    use std::io::{Read, Write};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
     use super::*;
+    use crate::account::tests::run;
 
     #[test]
     fn accepts_addresses_people_type() {
@@ -376,5 +429,57 @@ mod tests {
         );
         assert_eq!(event["id"], hex(&Sha256::digest(serialized)));
         assert!(!authorize(&key, "GET", "http://x", None, 0).is_empty());
+    }
+
+    /// Accepts connections and hands each one with its number to `serve`.
+    fn listen(serve: fn(usize, std::net::TcpStream)) -> (Address, Arc<AtomicUsize>) {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let entered = format!("http://{}", listener.local_addr().unwrap());
+        let count = Arc::new(AtomicUsize::new(0));
+        let accepted = count.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let number = accepted.fetch_add(1, Ordering::SeqCst);
+                std::thread::spawn(move || serve(number, stream.unwrap()));
+            }
+        });
+        (Address { public_url: entered.clone(), entered, hub_pubkey: None }, count)
+    }
+
+    fn answer(stream: &mut std::net::TcpStream) {
+        let _ = stream.read(&mut [0; 4096]);
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}");
+    }
+
+    #[test]
+    fn repeats_questions_but_never_changes() {
+        // The first two connections break after the request has arrived.
+        let serve = |number, mut stream: std::net::TcpStream| {
+            if number < 2 { drop(stream.read(&mut [0; 4096])) } else { answer(&mut stream) }
+        };
+        let (client, key) = (Client::new(), Key::generate());
+        let (address, count) = listen(serve);
+        assert_eq!(run(client.get(&address, &key, "/x")), Ok(json!({})));
+        assert_eq!(count.load(Ordering::SeqCst), 3);
+
+        let (address, count) = listen(serve);
+        let changed = run(client.change(&address, &key, Method::POST, "/x", Body::Nothing));
+        assert_eq!(changed, Err(Failure::new(Failure::OFFLINE)));
+        assert_eq!(count.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn notices_a_dead_connection_and_opens_a_new_one() {
+        // Each connection answers once and is silent afterwards, like after a pulled cable.
+        let (address, count) = listen(|_, mut stream| {
+            answer(&mut stream);
+            std::thread::sleep(ANSWER * 4);
+        });
+        let (client, key) = (Client::new(), Key::generate());
+        assert_eq!(run(client.get(&address, &key, "/x")), Ok(json!({})));
+        let started = Instant::now();
+        assert_eq!(run(client.get(&address, &key, "/x")), Ok(json!({})));
+        assert!(started.elapsed() < ANSWER + Duration::from_secs(2), "{:?}", started.elapsed());
+        assert_eq!(count.load(Ordering::SeqCst), 2);
     }
 }

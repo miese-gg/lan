@@ -3,6 +3,7 @@
   import { CLIENT_ID, describeError, type Game, type Hub } from "../api/hub";
   import type { Publishing } from "../publishing.svelte";
   import ProgressBar from "./ProgressBar.svelte";
+  import { whenHubIsBack } from "../reconnect.svelte";
 
   interface Props {
     hub: Hub;
@@ -37,6 +38,9 @@
 
   const load = () => attempt(async () => void (client = await hub.getGame(CLIENT_ID)));
   void load();
+  whenHubIsBack(() => {
+    if (!client && problem) void load();
+  });
 
   const choose = (system?: ClientSystem) =>
     attempt(async () => {

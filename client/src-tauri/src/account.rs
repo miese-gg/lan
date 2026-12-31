@@ -210,6 +210,11 @@ pub struct Connection {
 }
 
 impl Connection {
+    /// Tells whether the hub answers at all.
+    pub async fn check(&self) -> Result<(), Failure> {
+        self.client.check(&self.address).await
+    }
+
     pub async fn get(&self, target: &str) -> Result<Value, Failure> {
         self.client.get(&self.address, &self.key, target).await
     }

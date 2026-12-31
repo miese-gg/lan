@@ -1,6 +1,7 @@
 <script lang="ts">
   import { describeError, HubError, releaseNotes, type Hub, type ReleaseHistory } from "../api/hub";
   import { formatDate } from "../format";
+  import { whenHubIsBack } from "../reconnect.svelte";
   import Markdown from "./Markdown.svelte";
 
   interface Props {
@@ -39,6 +40,9 @@
     }
   }
   void load();
+  whenHubIsBack(() => {
+    if (problem) void load();
+  });
 </script>
 
 <h2 class="label">What's new</h2>
