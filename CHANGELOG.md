@@ -19,6 +19,7 @@ client work together, so update the hub first, then the client.
 
 ### Fixed
 
+- The dashes of an invite code appear by themselves while you type it.
 - On a game's page, screenshots no longer squeeze the details in a window of normal size.
 
 ## [0.1.3] - 2026-12-31

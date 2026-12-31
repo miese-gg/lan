@@ -1,6 +1,6 @@
 <script lang="ts">
   import AccountForm from "../components/AccountForm.svelte";
-  import { parseInvite, type JoinRequest } from "../desktop";
+  import { formatCode, parseInvite, type JoinRequest } from "../desktop";
 
   let { onjoin }: { onjoin: (request: JoinRequest) => Promise<void> } = $props();
 
@@ -16,10 +16,19 @@
     if (invite) ({ hub, code: inviteCode } = invite);
   }
 
-  /** Codes have only capital letters, but people type them in small ones. */
-  function readCode() {
-    readLink(inviteCode);
-    if (!inviteCode.includes(":")) inviteCode = inviteCode.toUpperCase();
+  /** People type codes in small letters and without dashes. */
+  function readCode(event: Event & { currentTarget: HTMLInputElement }) {
+    const field = event.currentTarget;
+    readLink(field.value);
+    if (field.value.includes(":")) return;
+    const cursor = field.selectionStart ?? field.value.length;
+    const atEnd = cursor === field.value.length;
+    const deleting = event instanceof InputEvent && event.inputType.startsWith("delete");
+    const before = formatCode(field.value.slice(0, cursor), !deleting);
+    inviteCode = formatCode(field.value, atEnd && !deleting);
+    // Writing into the field moves the cursor to the end, which would disturb corrections.
+    field.value = inviteCode;
+    field.setSelectionRange(before.length, before.length);
   }
 
   function check(): string {

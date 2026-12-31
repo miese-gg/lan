@@ -131,6 +131,13 @@ export const desktop: Desktop = {
   },
 };
 
+/** Writes an invite code as the hub shows it: "7k2q9fxm" becomes "7K2Q-9FXM". While typing, a dash also follows a full group. */
+export function formatCode(text: string, typing: boolean): string {
+  const groups = text.toUpperCase().replace(/[^A-Z0-9]/g, "").match(/.{1,4}/g) ?? [];
+  const more = typing && groups.length < 3 && groups.at(-1)?.length === 4;
+  return groups.join("-") + (more ? "-" : "");
+}
+
 /** Reads an invite link such as miesegg://join?hub=...&code=..., which people may paste as a whole. */
 export function parseInvite(text: string): { hub: string; code: string } | null {
   const match = /^\s*miesegg:\/\/join\/?\?(.*?)\s*$/i.exec(text);

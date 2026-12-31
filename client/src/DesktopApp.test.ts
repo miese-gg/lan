@@ -99,10 +99,35 @@ test("explains a taken nickname and keeps what was typed", async () => {
   expect((screen.getByLabelText("Invite code or link") as HTMLInputElement).value).toBe("7K2Q-9FXM-3BCD");
 });
 
+test("writes the dashes of an invite code, and lets people correct it", async () => {
+  start({ status: "none" });
+  const field = (await screen.findByLabelText("Invite code or link")) as HTMLInputElement;
+  /** Does what a browser does: changes the text around the cursor, then tells about it. */
+  const edit = async (from: number, to: number, text: string) => {
+    field.setRangeText(text, from, to, "end");
+    await fireEvent(field, new InputEvent("input", { bubbles: true, inputType: text ? "insertText" : "deleteContentBackward" }));
+    return [field.value, field.selectionStart];
+  };
+  const steps: unknown[] = [];
+  for (const letter of "7k2q9fxm3bcd") steps.push((await edit(field.value.length, field.value.length, letter))[0]);
+  expect(steps).toEqual(["7", "7K", "7K2", "7K2Q-", "7K2Q-9", "7K2Q-9F", "7K2Q-9FX", "7K2Q-9FXM-", "7K2Q-9FXM-3", "7K2Q-9FXM-3B", "7K2Q-9FXM-3BC", "7K2Q-9FXM-3BCD"]);
+  // Somebody who types the dashes too gets no second one.
+  await edit(0, 14, "7k2q");
+  expect(await edit(5, 5, "-")).toEqual(["7K2Q-", 5]);
+  // Deleting goes through a dash, and it stays away until the next letter.
+  expect(await edit(4, 5, "")).toEqual(["7K2Q", 4]);
+  expect(await edit(3, 4, "")).toEqual(["7K2", 3]);
+  // A correction in the middle keeps the cursor there.
+  await edit(0, 3, "7k2q 9fxm 3bcd");
+  expect(field.value).toBe("7K2Q-9FXM-3BCD");
+  expect(await edit(1, 2, "")).toEqual(["72Q9-FXM3-BCD", 1]);
+  expect(await edit(1, 1, "x")).toEqual(["7X2Q-9FXM-3BCD", 2]);
+});
+
 test("accepts a pasted invite link, and codes in small letters", async () => {
   start({ status: "none" });
-  await fill("Invite code or link", "7k2q-9fxm");
-  expect((screen.getByLabelText("Invite code or link") as HTMLInputElement).value).toBe("7K2Q-9FXM");
+  await fill("Invite code or link", "7k2q-9fxm-3bcd");
+  expect((screen.getByLabelText("Invite code or link") as HTMLInputElement).value).toBe("7K2Q-9FXM-3BCD");
   await fill("Invite code or link", "miesegg://join?code=7K2Q-9FXM-3BCD&hub=http%3A%2F%2Fbox.local%3A8080");
   expect((screen.getByLabelText("Invite code or link") as HTMLInputElement).value).toBe("7K2Q-9FXM-3BCD");
   expect((screen.getByLabelText("Hub") as HTMLInputElement).value).toBe("box.local:8080");
