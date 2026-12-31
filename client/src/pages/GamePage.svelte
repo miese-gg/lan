@@ -197,7 +197,7 @@
     align-items: start;
     gap: 8px;
   }
-  @media (min-width: 1180px) {
+  @media (min-width: 1360px) {
     .hero:has(.shots) {
       grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr);
     }

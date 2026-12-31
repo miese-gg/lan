@@ -17,6 +17,10 @@ client work together, so update the hub first, then the client.
 
 - Updating the LAN hub is now `git pull`, `docker compose pull`, and `docker compose up -d`.
 
+### Fixed
+
+- On a game's page, screenshots no longer squeeze the details in a window of normal size.
+
 ## [0.1.3] - 2026-12-31
 
 The hub changes its database at the first start. Make a [backup](hub/deploy/README.md#backup) before you update, and
