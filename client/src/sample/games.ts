@@ -7,6 +7,7 @@ interface SampleGame {
   owner: "flo" | "anni" | "jan";
   description: string;
   tags: string[];
+  players?: [min: number, max: number];
   picture?: boolean;
   screenshots?: number;
   /** Notes of older versions, from the first one on. */
@@ -31,6 +32,7 @@ const SAMPLES: SampleGame[] = [
     owner: "jan",
     description: "Turn-based artillery with hedgehogs.",
     tags: ["party"],
+    players: [2, 8],
     required: { version: "1.0.3-lan", seq: 4 },
     release: { version: "1.1.0-beta", seq: 5, date: "2026-12-23T12:00:00Z", notes: "- new weapons, still being tested", targets: [["linux", 231e6], ["windows", 240e6]] },
   },
@@ -40,6 +42,7 @@ const SAMPLES: SampleGame[] = [
     owner: "jan",
     description: "Kart racing through the cellar we actually play in.\n\nUp to 8 players. Gamepad recommended.",
     tags: ["clan-made", "racing"],
+    players: [1, 8],
     picture: true,
     screenshots: 4,
     older: ["- first version", "- a second track", "- gamepads work"],
@@ -74,6 +77,7 @@ const SAMPLES: SampleGame[] = [
     owner: "flo",
     description: "Free arena shooter for late-night brackets.",
     tags: ["arena", "shooter"],
+    players: [2, 16],
     release: { version: "0.8.8-miese", seq: 2, date: "2026-12-10T19:30:00Z", notes: "- tournament settings included", targets: [["linux", 912e6], ["windows", 918e6], ["macos", 915e6]] },
   },
   {
@@ -91,6 +95,7 @@ const SAMPLES: SampleGame[] = [
     owner: "flo",
     description: "Free kart racer with a big track collection.",
     tags: ["party", "racing"],
+    players: [1, 8],
     release: { version: "lan-2026.3", seq: 3, date: "2026-12-20T12:00:00Z", notes: "- LAN server list prepared\n- all extra tracks included", targets: [["linux", 684e6], ["windows", 690e6]] },
   },
 ];
@@ -135,6 +140,7 @@ export const sampleGames: Game[] = SAMPLES.map((sample) => {
     title: sample.title,
     description_md: sample.description,
     tags: sample.tags,
+    players: sample.players ? { min: sample.players[0], max: sample.players[1] } : null,
     owner: OWNERS[sample.owner],
     created_at: "2026-11-01T18:00:00Z",
     yanked_at: null,

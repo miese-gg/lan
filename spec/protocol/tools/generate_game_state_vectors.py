@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "test-vectors" / "game-state-v1.json"
 FLO_KEY, FLO_OLD_KEY, ANNI_KEY, UNKNOWN_KEY = "11" * 32, "12" * 32, "22" * 32, "33" * 32
 FLO, ANNI = "user_flo_1234", "user_anni_1234"
-NEW = {"game_id": "new-game", "title": "New Game", "description_md": "Clan-made.", "tags": ["racing", "arcade"]}
+NEW = {"game_id": "new-game", "title": "New Game", "description_md": "Clan-made.", "tags": ["racing", "arcade"], "players": {"min": 1, "max": 6}}
 NEW_TAGS = ["arcade", "racing"]
-QUAKE = {"game_id": "quake-iii", "title": "Quake III", "description_md": "Clan maps.", "tags": ["arena", "shooter"]}
+QUAKE = {"game_id": "quake-iii", "title": "Quake III", "description_md": "Clan maps.", "tags": ["arena", "shooter"], "players": {"min": 2, "max": 16}}
 RACER = {"game_id": "uber-racer", "title": "Über Racer 100%", "description_md": "", "tags": ["racing"]}
 YANKED = {"game_id": "yanked-game", "title": "Yanked", "description_md": "", "tags": []}
 CLIENT = {"game_id": "@miese-client", "title": "miese.gg client", "description_md": "", "tags": []}
@@ -37,6 +37,7 @@ def rejected(status: int, reason: str) -> dict[str, Any]:
 
 def game(status: int, request: dict[str, Any], owner: str, next_seq: int, latest: int | None, **changes: Any) -> dict[str, Any]:
     view = {
+        "players": None,
         **request,
         "owner_user_id": owner,
         "yanked": False,
@@ -53,7 +54,7 @@ def page(ids: list[str], next_after: str | None = None) -> dict[str, Any]:
 
 def stored(request: dict[str, Any], owner: str, releases: list[dict[str, Any]], yanked: bool = False) -> dict[str, Any]:
     metadata = {key: value for key, value in request.items() if key != "game_id"}
-    return {**metadata, "owner_user_id": owner, "yanked": yanked, "releases": releases}
+    return {"players": None, **metadata, "owner_user_id": owner, "yanked": yanked, "releases": releases}
 
 
 def release(version_seq: int, yanked: bool = False) -> dict[str, Any]:
@@ -111,6 +112,7 @@ def main() -> None:
         case("invalid-retry-different-title", [create(), create(title="Other")], [created, conflict], flo_added),
         case("invalid-retry-different-description", [create(), create(description_md="Other")], [created, conflict], flo_added),
         case("invalid-retry-different-tags", [create(), create(tags=["racing"])], [created, conflict], flo_added),
+        case("invalid-retry-different-players", [create(), create(players={"min": 1, "max": 7})], [created, conflict], flo_added),
         case("invalid-yanked-id-stays-claimed", [create(request=YANKED), create(ANNI_KEY, YANKED)], [conflict, conflict]),
         case("invalid-create-revoked-key", [create(FLO_OLD_KEY)], [unauthenticated]),
         case("invalid-create-unknown-key", [create(UNKNOWN_KEY)], [unauthenticated]),

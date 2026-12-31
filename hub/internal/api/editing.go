@@ -26,7 +26,7 @@ const (
 )
 
 func parseEdit(body []byte) (store.NewGame, bool) {
-	object, err := strictjson.Object(body, []string{"title", "description_md", "tags"}, nil)
+	object, err := strictjson.Object(body, []string{"title", "description_md", "tags"}, []string{"players"})
 	if err != nil {
 		return store.NewGame{}, false
 	}

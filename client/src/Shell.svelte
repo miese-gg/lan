@@ -6,6 +6,7 @@
   import Sidebar from "./components/Sidebar.svelte";
   import TitleBar from "./components/TitleBar.svelte";
   import UpdateStrip from "./components/UpdateStrip.svelte";
+  import type { About } from "./desktop";
   import type { Session, View } from "./frame";
   import type { InstalledGame, Library } from "./library.svelte";
   import AdminPage from "./pages/AdminPage.svelte";
@@ -16,6 +17,7 @@
   import PublishPage from "./pages/PublishPage.svelte";
   import type { Publisher } from "./publisher";
   import { Publishing } from "./publishing.svelte";
+  import { whenHubIsBack } from "./reconnect.svelte";
   import type { Scenario } from "./sample";
   import { Updating, type Updater } from "./updating.svelte";
 
@@ -30,10 +32,11 @@
     publisher?: Publisher;
     updater?: Updater;
     admin?: Admin;
+    about?: About;
     scenario?: Scenario;
     onscenario?: (scenario: Scenario) => void;
   }
-  let { session, hub, library, publisher, updater, admin, scenario, onscenario }: Props = $props();
+  let { session, hub, library, publisher, updater, admin, about, scenario, onscenario }: Props = $props();
 
   // A Shell belongs to one account, so its publisher and updater never change.
   const publishing = untrack(() => publisher && new Publishing(publisher));
@@ -54,6 +57,11 @@
       clearTimeout(messageTimer);
       clearInterval(updateTimer);
     };
+  });
+
+  whenHubIsBack(() => {
+    void library.checkForUpdates(hub);
+    void updating?.check();
   });
 
   const open = (gameId: string) => (view = { page: "game", gameId });
@@ -81,6 +89,11 @@
   const play = (game: InstalledGame) =>
     tell(library.play(game).then(() => (scenario ? `Simulated: ${game.title} would start now.` : `${game.title} is starting.`)));
 
+  async function browse(game: InstalledGame) {
+    // The window of the file manager says enough if it worked.
+    await library.browse(game).catch((error: unknown) => tell(Promise.reject(error)));
+  }
+
   const uninstall = (game: InstalledGame) =>
     tell(library.uninstall(game).then((kept) => `${game.title} was removed.${kept ? " Your own files, such as saved games, are still in its folder." : ""}`));
 </script>
@@ -88,7 +101,7 @@
 <div class="app">
   <TitleBar online={session.online} address={session.address} />
   <div class="workspace">
-    <Sidebar user={session.user} {library} {view} canPublish={publisher !== undefined} canManage={admin !== undefined && session.user.role === "admin"} {scenario} {onscenario} onnavigate={(next) => (view = next)} />
+    <Sidebar user={session.user} {library} {view} canPublish={publisher !== undefined} canManage={admin !== undefined && session.user.role === "admin"} {about} {scenario} {onscenario} onnavigate={(next) => (view = next)} />
     <main>
       {#if view.page === "library"}
         <LibraryPage {hub} {library} bind:filter onopen={open} onplay={play} />
@@ -104,7 +117,7 @@
       {:else if view.page === "game"}
         {#key view.gameId}
           {const gameId = $derived(view.gameId)}
-          <GamePage {hub} {library} {gameId} user={session.user} onedit={publisher && (() => edit(gameId))} onback={() => (view = { page: "library" })} ontag={showTag} onplay={play} onuninstall={uninstall} />
+          <GamePage {hub} {library} {gameId} user={session.user} onedit={publisher && (() => edit(gameId))} onback={() => (view = { page: "library" })} ontag={showTag} onplay={play} onuninstall={uninstall} onbrowse={browse} />
         {/key}
       {/if}
     </main>

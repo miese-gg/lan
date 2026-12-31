@@ -140,3 +140,15 @@ test("switches to the empty library", async () => {
   await fireEvent.change(screen.getByRole("combobox"), { target: { value: "empty" } });
   expect(await screen.findByText("Nobody has published a game on this hub yet.")).toBeTruthy();
 });
+
+test("filters by a tag from the library, and folds the description away", async () => {
+  start();
+  await fireEvent.click((await entry("Kellerkart")).getByRole("button", { name: "Show games tagged #racing" }));
+  await expect.poll(() => screen.queryByRole("heading", { name: "OpenArena" })).toBeNull();
+  expect(screen.getByRole("button", { name: /#racing.*remove filter/ })).toBeTruthy();
+  await click("button", "Kellerkart");
+  const description = (await screen.findByRole("heading", { level: 2, name: "Description" })).closest("details")!;
+  expect(description.open).toBe(true);
+  await fireEvent.click(description.querySelector("summary")!);
+  expect(description.open).toBe(false);
+});

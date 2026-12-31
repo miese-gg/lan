@@ -280,11 +280,17 @@ impl Games {
         })
     }
 
+    /// Where the files of an installed game are.
+    pub fn folder(&self, id: &str) -> Result<PathBuf> {
+        let Some(game) = lock(&self.0.installed).get(id).cloned() else { return fail(NOT_INSTALLED) };
+        Ok(self.0.folder.join(folder_name(id)).join(&game.folder))
+    }
+
     /// Starts a game and returns at once.
     pub fn play(&self, id: &str) -> Result<()> {
         let busy = self.occupy(id)?;
+        let folder = self.folder(id)?;
         let Some(game) = lock(&self.0.installed).get(id).cloned() else { return fail(NOT_INSTALLED) };
-        let folder = self.0.folder.join(folder_name(id)).join(&game.folder);
         let working_dir = if game.launch.working_dir == "." { folder.clone() } else { join(&folder, &game.launch.working_dir) };
         let mut child = Command::new(join(&folder, &game.launch.path))
             .args(&game.launch.args)

@@ -19,6 +19,13 @@ export interface JoinRequest {
   password: string;
 }
 
+/** This program itself. */
+export interface About {
+  version(): Promise<string>;
+  /** Opens the source code in the browser. */
+  openSource(): Promise<void>;
+}
+
 export interface Desktop {
   session(): Promise<SessionState>;
   join(request: JoinRequest): Promise<SessionState>;
@@ -28,6 +35,7 @@ export interface Desktop {
   publisher: Publisher;
   updater: Updater;
   admin: Admin;
+  about: About;
   /** `ononline` hears after every request whether the hub could be reached. */
   hub(ononline: (online: boolean) => void): Hub;
 }
@@ -53,6 +61,7 @@ export const desktop: Desktop = {
       await call("install", { gameId: game.game_id, releaseId: offeredRelease(game)?.release_id, onProgress });
     },
     play: (game) => call("play", { gameId: game.gameId }),
+    browse: (game) => call("browse_game", { gameId: game.gameId }),
     uninstall: (game) => call("uninstall", { gameId: game.gameId }),
   },
   publisher: {
@@ -67,6 +76,10 @@ export const desktop: Desktop = {
       onProgress.onmessage = onstep;
       await call("publish", { ...release, onProgress });
     },
+  },
+  about: {
+    version: () => call("version"),
+    openSource: () => call("open_source"),
   },
   updater: {
     check: () => call("check_update"),
@@ -101,6 +114,7 @@ export const desktop: Desktop = {
     // A hash always stands for the same picture, so each one is loaded only once.
     const pictures = new Map<string, Promise<string>>();
     return {
+      check: () => ask("check_hub", {}),
       getPicture(sha256) {
         const known = pictures.get(sha256);
         if (known) return known;

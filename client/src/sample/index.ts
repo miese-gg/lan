@@ -32,6 +32,7 @@ export function sampleHub(games: Game[], releases: Release[], delay = 0): Hub {
     return item;
   };
   return {
+    check: async () => {},
     async listGames({ q, tag, after, limit = 50 }) {
       await wait(delay);
       const matches = games
@@ -60,7 +61,7 @@ export function sampleHub(games: Game[], releases: Release[], delay = 0): Hub {
 const offline = async (): Promise<never> => {
   throw new HubError("offline");
 };
-const offlineHub: Hub = { listGames: offline, getGame: offline, getRelease: offline, listReleases: offline, getPicture: offline };
+const offlineHub: Hub = { check: offline, listGames: offline, getGame: offline, getRelease: offline, listReleases: offline, getPicture: offline };
 
 export function sampleInstaller(fails: boolean, tick = 120): Installer {
   return {
@@ -72,6 +73,7 @@ export function sampleInstaller(fails: boolean, tick = 120): Installer {
       }
     },
     play: async () => {},
+    browse: async () => {},
     uninstall: async () => false,
   };
 }

@@ -77,6 +77,35 @@
       }
     },
     {
+      "name": "valid-players",
+      "valid": true,
+      "request": {
+        "title": "Quake III",
+        "description_md": "",
+        "tags": [
+          "arena"
+        ],
+        "players": {
+          "min": 1,
+          "max": 6
+        }
+      }
+    },
+    {
+      "name": "invalid-players",
+      "valid": false,
+      "request": {
+        "title": "Quake III",
+        "description_md": "",
+        "tags": [
+          "arena"
+        ],
+        "players": {
+          "min": 1
+        }
+      }
+    },
+    {
       "name": "invalid-duplicate-tag",
       "valid": false,
       "request": {
@@ -206,7 +235,8 @@
           "arena"
         ],
         "picture": null,
-        "screenshots": []
+        "screenshots": [],
+        "players": null
       },
       "withdrawn-game": {
         "owner": "user_flo_1234",
@@ -216,7 +246,8 @@
           "arena"
         ],
         "picture": null,
-        "screenshots": []
+        "screenshots": [],
+        "players": null
       },
       "other-game": {
         "owner": "user_ben_1234",
@@ -224,7 +255,8 @@
         "description_md": "",
         "tags": [],
         "picture": null,
-        "screenshots": []
+        "screenshots": [],
+        "players": null
       }
     },
     "audit": []
@@ -259,7 +291,8 @@
               "shooter"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         }
       ],
@@ -300,7 +333,8 @@
               "shooter"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         }
       ],
@@ -402,7 +436,8 @@
               "shooter"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -415,11 +450,172 @@
               "shooter"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         }
       ],
       "audit": [
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        }
+      ]
+    },
+    {
+      "name": "players-stay-unless-they-are-given",
+      "operations": [
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
+          }
+        },
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Two",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ]
+          }
+        },
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Two",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ],
+            "players": {
+              "min": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "action": "edit",
+          "user_id": "user_flo_1234",
+          "game_id": "quake-iii",
+          "commit_ok": true,
+          "request": {
+            "title": "Two",
+            "description_md": "**New**",
+            "tags": [
+              "shooter",
+              "arena"
+            ],
+            "players": {
+              "min": 2,
+              "max": 2
+            }
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 200,
+          "game": {
+            "title": "Quake",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null,
+            "screenshots": [],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Two",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null,
+            "screenshots": [],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Two",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null,
+            "screenshots": [],
+            "players": {
+              "min": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "status": 200,
+          "game": {
+            "title": "Two",
+            "description_md": "**New**",
+            "tags": [
+              "arena",
+              "shooter"
+            ],
+            "picture": null,
+            "screenshots": [],
+            "players": {
+              "min": 2,
+              "max": 2
+            }
+          }
+        }
+      ],
+      "audit": [
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        },
+        {
+          "action": "game_edit",
+          "actor": "user_flo_1234",
+          "game_id": "quake-iii"
+        },
         {
           "action": "game_edit",
           "actor": "user_flo_1234",
@@ -470,7 +666,8 @@
               "shooter"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -483,7 +680,8 @@
               "shooter"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         }
       ],
@@ -529,7 +727,8 @@
               "shooter"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         }
       ],
@@ -625,7 +824,8 @@
               "shooter"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         }
       ],
@@ -670,7 +870,8 @@
               "arena"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -714,7 +915,8 @@
               "arena"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -726,7 +928,8 @@
               "arena"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         }
       ],
@@ -775,7 +978,8 @@
               "arena"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -787,7 +991,8 @@
               "arena"
             ],
             "picture": "e5d4714aedc246b193161232c08b2a8a66e21cc938d71d01d92644ec3fb8c65a",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -850,7 +1055,8 @@
               "arena"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -862,7 +1068,8 @@
               "arena"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -874,7 +1081,8 @@
               "arena"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -934,7 +1142,8 @@
               "arena"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -944,7 +1153,8 @@
             "description_md": "",
             "tags": [],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -956,7 +1166,8 @@
               "arena"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -1015,7 +1226,8 @@
               "arena"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -1070,7 +1282,8 @@
               "arena"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -1083,7 +1296,8 @@
               "shooter"
             ],
             "picture": "b53ac95f4c680f0e335f5c1fff9448764a6bae5d1e3fae70d60901ad0c7cc346",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         }
       ],
@@ -1135,7 +1349,8 @@
             "picture": null,
             "screenshots": [
               "aca0c9b478811c71d848f7a9401d22459d6ea77580f71a997abe5780a5c396b6"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1150,7 +1365,8 @@
             "screenshots": [
               "aca0c9b478811c71d848f7a9401d22459d6ea77580f71a997abe5780a5c396b6",
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1202,7 +1418,8 @@
             "picture": null,
             "screenshots": [
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1216,7 +1433,8 @@
             "picture": null,
             "screenshots": [
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459"
-            ]
+            ],
+            "players": null
           }
         }
       ],
@@ -1315,7 +1533,8 @@
             "picture": null,
             "screenshots": [
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1330,7 +1549,8 @@
             "screenshots": [
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459",
               "aca0c9b478811c71d848f7a9401d22459d6ea77580f71a997abe5780a5c396b6"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1346,7 +1566,8 @@
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459",
               "aca0c9b478811c71d848f7a9401d22459d6ea77580f71a997abe5780a5c396b6",
               "555e1d9a28afef3b13c1a919ad6a7099955776bf9c223132ef6a4af6bda7c30f"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1363,7 +1584,8 @@
               "aca0c9b478811c71d848f7a9401d22459d6ea77580f71a997abe5780a5c396b6",
               "555e1d9a28afef3b13c1a919ad6a7099955776bf9c223132ef6a4af6bda7c30f",
               "95227e7530acc6a344b660834d5b62f427e999ee88ce9da7ee8a8648e89941bc"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1381,7 +1603,8 @@
               "555e1d9a28afef3b13c1a919ad6a7099955776bf9c223132ef6a4af6bda7c30f",
               "95227e7530acc6a344b660834d5b62f427e999ee88ce9da7ee8a8648e89941bc",
               "4e790070479b76a59f8223b45d5c3bb81c267b8657df7adb644096192618f1e4"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1400,7 +1623,8 @@
               "95227e7530acc6a344b660834d5b62f427e999ee88ce9da7ee8a8648e89941bc",
               "4e790070479b76a59f8223b45d5c3bb81c267b8657df7adb644096192618f1e4",
               "215c465cb845e991fc31caa9e2da7e6fe22888468ffe546db2e21ef9c717f838"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1423,7 +1647,8 @@
               "95227e7530acc6a344b660834d5b62f427e999ee88ce9da7ee8a8648e89941bc",
               "4e790070479b76a59f8223b45d5c3bb81c267b8657df7adb644096192618f1e4",
               "215c465cb845e991fc31caa9e2da7e6fe22888468ffe546db2e21ef9c717f838"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1441,7 +1666,8 @@
               "95227e7530acc6a344b660834d5b62f427e999ee88ce9da7ee8a8648e89941bc",
               "4e790070479b76a59f8223b45d5c3bb81c267b8657df7adb644096192618f1e4",
               "215c465cb845e991fc31caa9e2da7e6fe22888468ffe546db2e21ef9c717f838"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1460,7 +1686,8 @@
               "4e790070479b76a59f8223b45d5c3bb81c267b8657df7adb644096192618f1e4",
               "215c465cb845e991fc31caa9e2da7e6fe22888468ffe546db2e21ef9c717f838",
               "87d51968bd36326bafbaf228001edab499c175560ea470106b1584ab03e768f0"
-            ]
+            ],
+            "players": null
           }
         }
       ],
@@ -1556,7 +1783,8 @@
             "picture": null,
             "screenshots": [
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1568,7 +1796,8 @@
               "arena"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -1580,7 +1809,8 @@
               "arena"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -1652,7 +1882,8 @@
               "arena"
             ],
             "picture": "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459",
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -1666,7 +1897,8 @@
             "picture": "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459",
             "screenshots": [
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1680,7 +1912,8 @@
             "picture": null,
             "screenshots": [
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459"
-            ]
+            ],
+            "players": null
           }
         },
         {
@@ -1695,7 +1928,8 @@
               "arena"
             ],
             "picture": null,
-            "screenshots": []
+            "screenshots": [],
+            "players": null
           }
         },
         {
@@ -1766,7 +2000,8 @@
             "picture": null,
             "screenshots": [
               "3b35068f09f18bb7f23785a646d7ab178b2fc196f287d17959a02979a8928459"
-            ]
+            ],
+            "players": null
           }
         },
         {

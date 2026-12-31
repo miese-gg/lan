@@ -299,6 +299,8 @@ fn installs_and_plays_from_a_real_hub() {
 
     #[cfg(unix)]
     {
+        assert!(games.folder("test-game").unwrap().is_dir());
+        assert_eq!(games.folder("other"), fail(NOT_INSTALLED));
         games.play("test-game").unwrap();
         assert_eq!(games.play("test-game"), fail(BUSY));
         assert_eq!(games.uninstall("test-game"), fail(BUSY));

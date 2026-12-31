@@ -77,6 +77,8 @@ def evaluate(state: dict[str, Any], operation: dict[str, Any], pictures: dict[st
     if action == "edit":
         request = operation["request"]
         changes = {"title": request["title"], "description_md": request["description_md"], "tags": sorted(request["tags"])}
+        if "players" in request:
+            changes["players"] = request["players"]
         event: dict[str, Any] = {"action": "game_edit"}
     elif action in {"set_picture", "add_screenshot"}:
         source = pictures[operation["picture"]]
@@ -106,4 +108,4 @@ def evaluate(state: dict[str, Any], operation: dict[str, Any], pictures: dict[st
             return rejection(503, "game_unavailable")
         game.update(changes)
         state["audit"].append({**event, "actor": operation["user_id"], "game_id": operation["game_id"]})
-    return {"status": 200, "game": {name: game[name] for name in ("title", "description_md", "tags", "picture", "screenshots")}}
+    return {"status": 200, "game": {name: game[name] for name in ("title", "description_md", "tags", "picture", "screenshots", "players")}}

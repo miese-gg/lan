@@ -13,7 +13,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -23,7 +27,11 @@
         "game_id": "quake-iii",
         "title": "Quake III",
         "description_md": "",
-        "tags": []
+        "tags": [],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -36,7 +44,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -57,7 +69,58 @@
           "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa7",
           "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa8",
           "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa9"
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
+      }
+    },
+    {
+      "name": "valid-missing-players",
+      "valid": true,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
         ]
+      }
+    },
+    {
+      "name": "valid-exactly-two-players",
+      "valid": true,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": 2,
+          "max": 2
+        }
+      }
+    },
+    {
+      "name": "valid-most-players",
+      "valid": true,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": 1,
+          "max": 999
+        }
       }
     },
     {
@@ -69,7 +132,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -81,7 +148,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -93,7 +164,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -102,7 +177,144 @@
       "request": {
         "game_id": "quake-iii",
         "title": "Quake III",
-        "description_md": "ioquake3 with the clan map pack."
+        "description_md": "ioquake3 with the clan map pack.",
+        "players": {
+          "min": 1,
+          "max": 16
+        }
+      }
+    },
+    {
+      "name": "invalid-players-reversed",
+      "valid": false,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": 6,
+          "max": 1
+        }
+      }
+    },
+    {
+      "name": "invalid-no-players",
+      "valid": false,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": 0,
+          "max": 4
+        }
+      }
+    },
+    {
+      "name": "invalid-too-many-players",
+      "valid": false,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": 1,
+          "max": 1000
+        }
+      }
+    },
+    {
+      "name": "invalid-players-text",
+      "valid": false,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": "1",
+          "max": 4
+        }
+      }
+    },
+    {
+      "name": "invalid-players-fraction",
+      "valid": false,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": 1.5,
+          "max": 4
+        }
+      }
+    },
+    {
+      "name": "invalid-players-without-max",
+      "valid": false,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": 1
+        }
+      }
+    },
+    {
+      "name": "invalid-players-extra-field",
+      "valid": false,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": {
+          "min": 1,
+          "max": 4,
+          "teams": 2
+        }
+      }
+    },
+    {
+      "name": "invalid-null-players",
+      "valid": false,
+      "request": {
+        "game_id": "quake-iii",
+        "title": "Quake III",
+        "description_md": "ioquake3 with the clan map pack.",
+        "tags": [
+          "arena",
+          "shooter"
+        ],
+        "players": null
       }
     },
     {
@@ -115,7 +327,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -128,7 +344,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -141,7 +361,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -154,7 +378,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -167,7 +395,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -180,7 +412,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -193,7 +429,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -206,7 +446,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -219,7 +463,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -232,7 +480,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -245,7 +497,11 @@
         "tags": [
           "arena",
           "shooter"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -258,7 +514,11 @@
         "tags": [
           "arena",
           "arena"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -270,7 +530,11 @@
         "description_md": "ioquake3 with the clan map pack.",
         "tags": [
           "First Person"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -282,7 +546,11 @@
         "description_md": "ioquake3 with the clan map pack.",
         "tags": [
           "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -304,7 +572,11 @@
           "tag-8",
           "tag-9",
           "tag-10"
-        ]
+        ],
+        "players": {
+          "min": 1,
+          "max": 16
+        }
       }
     },
     {
@@ -318,6 +590,10 @@
           "arena",
           "shooter"
         ],
+        "players": {
+          "min": 1,
+          "max": 16
+        },
         "owner_user_id": "user_anni_1234"
       }
     }

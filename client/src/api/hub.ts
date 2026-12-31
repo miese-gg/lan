@@ -2,6 +2,7 @@ import type { components, operations } from "./schema";
 
 export type Game = components["schemas"]["Game"];
 export type GameList = components["schemas"]["GameList"];
+export type Players = components["schemas"]["GamePlayers"];
 export type Release = components["schemas"]["Release"];
 export type ReleaseHistory = components["schemas"]["ReleaseHistory"];
 export type GameQuery = NonNullable<operations["listGames"]["parameters"]["query"]>;
@@ -11,6 +12,8 @@ export const CLIENT_ID = "@miese-client";
 
 /** Every call the interface makes to a hub. Screens must not reach a hub in any other way. */
 export interface Hub {
+  /** Fails if the hub can't be reached. */
+  check(): Promise<void>;
   listGames(query: GameQuery): Promise<GameList>;
   getGame(gameId: string): Promise<Game>;
   getRelease(releaseId: string): Promise<Release>;
@@ -61,6 +64,8 @@ export function describeError(error: unknown): string {
       return "This version has just been withdrawn.";
     case "unsupported_system":
       return "This version is not available for your system.";
+    case "not_opened":
+      return "This computer has no program that can open it.";
     case "game_busy":
       return "The game is running or being changed. Close it first, then try again.";
     case "update_busy":

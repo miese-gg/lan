@@ -11,7 +11,7 @@ are defined in [release-control.md](./release-control.md), editing and pictures 
 ## Creation
 
 Any registered user, member or admin, may create a game by sending `game_id`, `title`,
-`description_md`, and `tags`.
+`description_md`, `tags`, and `players`.
 
 - `game_id` is the public slug used in URLs and signed manifests.
 - The owner is the stable user behind the NIP-98 key. A body naming an owner is invalid.
@@ -22,6 +22,8 @@ Any registered user, member or admin, may create a game by sending `game_id`, `t
 - Titles are not unique. Clients show the owner and `game_id` so that similar titles can be told
   apart.
 - `tags` is a set. The hub stores and returns it sorted ascending by ASCII bytes.
+- `players` tells how many people can play together, from `min` to `max`. `min` is never higher than `max`; both are the
+  same if exactly that many are needed. It may be missing, and is then `null` in responses. Clients should ask for it.
 - `title` and `description_md` are untrusted. Clients must render them without executing embedded
   HTML or scripts.
 
@@ -40,7 +42,7 @@ A request for a claimed ID returns the existing game with `200` when all of thes
 
 - The authenticated user is the current owner.
 - The game is not yanked.
-- `title`, `description_md`, and the `tags` set equal the stored values exactly.
+- `title`, `description_md`, `players`, and the `tags` set equal the stored values exactly.
 
 The response shows current state, which may already include releases. A retry writes no second
 audit event. Every other request for a claimed ID receives `409 game_id_conflict` and leaves the

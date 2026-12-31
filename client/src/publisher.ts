@@ -1,4 +1,4 @@
-import type { Game } from "./api/hub";
+import type { Game, Players } from "./api/hub";
 
 export type System = "linux" | "windows" | "macos";
 
@@ -17,6 +17,7 @@ export interface NewGame {
   title: string;
   description: string;
   tags: string[];
+  players: Players;
 }
 
 export const MAX_SCREENSHOTS = 6;
@@ -32,7 +33,7 @@ export type PublishStep = { step: "packing"; done: number; size: number } | { st
 
 export interface Publisher {
   createGame(game: NewGame): Promise<Game>;
-  /** Replaces title, description, and tags. The ID says which game it is and never changes. */
+  /** Replaces title, description, tags, and players. The ID says which game it is and never changes. */
   editGame(game: NewGame): Promise<Game>;
   /** Takes the data URL of a JPEG image, or null to remove the picture. */
   setPicture(gameId: string, picture: string | null): Promise<Game>;

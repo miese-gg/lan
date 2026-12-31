@@ -1,3 +1,5 @@
+import type { Players } from "./api/hub";
+
 const OS_NAMES: Record<string, string> = { windows: "Windows", linux: "Linux", macos: "macOS" };
 
 export function formatSize(bytes: number): string {
@@ -21,6 +23,13 @@ export function formatPlatform(platform: { os: string; arch: string }): string {
 
 export function percent(received: number, size: number): number {
   return size > 0 ? Math.min(100, Math.floor((received / size) * 100)) : 0;
+}
+
+/** How many people can play, such as "1–6 players", or nothing if that is unknown. */
+export function formatPlayers(players: Players | null | undefined): string {
+  if (!players) return "";
+  const { min, max } = players;
+  return `${min === max ? min : `${min}–${max}`} ${max === 1 ? "player" : "players"}`;
 }
 
 /** Two letters that stand for a name: the first of its first two words, or its first two. */

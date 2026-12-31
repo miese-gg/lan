@@ -25,6 +25,32 @@ type NewGame struct {
 	Title         string
 	DescriptionMD string
 	Tags          []string
+	Players       *Players // nil if unknown
+}
+
+// Players is how many people can play together.
+type Players struct {
+	Min int64 `json:"min"`
+	Max int64 `json:"max"`
+}
+
+// columns returns the values for the database.
+func (p *Players) columns() (least, most any) {
+	if p == nil {
+		return nil, nil
+	}
+	return p.Min, p.Max
+}
+
+func playersOf(least, most sql.NullInt64) *Players {
+	if !least.Valid || !most.Valid {
+		return nil
+	}
+	return &Players{least.Int64, most.Int64}
+}
+
+func samePlayers(a, b *Players) bool {
+	return a == b || a != nil && b != nil && *a == *b
 }
 
 type Target struct {
@@ -75,10 +101,11 @@ func (s *Store) CreateGame(ctx context.Context, owner string, game NewGame, now 
 	if err != nil {
 		return Game{}, false, err
 	}
+	least, most := game.Players.columns()
 	inserted, err := tx.ExecContext(ctx, `
-		INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at)
-		VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
-		game.ID, game.Title, game.DescriptionMD, encoded, owner, now.UnixMilli())
+		INSERT INTO games (id, title, description_md, tags_json, players_min, players_max, owner_user_id, created_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+		game.ID, game.Title, game.DescriptionMD, encoded, least, most, owner, now.UnixMilli())
 	if err != nil {
 		return Game{}, false, err
 	}
@@ -99,7 +126,8 @@ func (s *Store) CreateGame(ctx context.Context, owner string, game NewGame, now 
 		return Game{}, false, err
 	}
 	same := result.Owner.ID == owner && result.YankedAt == nil && result.Title == game.Title &&
-		result.DescriptionMD == game.DescriptionMD && slices.Equal(result.Tags, tags)
+		result.DescriptionMD == game.DescriptionMD && slices.Equal(result.Tags, tags) &&
+		samePlayers(result.Players, game.Players)
 	if added == 0 && !same {
 		return Game{}, false, ErrGameIDConflict
 	}
@@ -121,8 +149,9 @@ func (s *Store) Game(ctx context.Context, id string) (Game, error) {
 	game := Game{NewGame: NewGame{ID: id}}
 	var tags string
 	var picture Picture
+	var least, most sql.NullInt64
 	err := s.db.QueryRowContext(ctx, `
-		SELECT title, description_md, tags_json, games.created_at, yanked_at, coalesce(yank_reason, ''),
+		SELECT title, description_md, tags_json, players_min, players_max, games.created_at, yanked_at, coalesce(yank_reason, ''),
 			coalesce(selected_release_id, ''), required,
 			coalesce(users.id, ''), coalesce(users.nickname, ''), coalesce(users.role, ''), coalesce(user_keys.pubkey, ''),
 			coalesce(pictures.sha256, ''), coalesce(pictures.mime, ''), coalesce(length(pictures.content), 0)
@@ -130,7 +159,7 @@ func (s *Store) Game(ctx context.Context, id string) (Game, error) {
 		LEFT JOIN pictures ON pictures.sha256 = picture_sha256
 		LEFT JOIN user_keys ON user_keys.user_id = users.id AND user_keys.revoked_at IS NULL
 		WHERE games.id = ?`, id,
-	).Scan(&game.Title, &game.DescriptionMD, &tags, &game.CreatedAt, &game.YankedAt, &game.YankReason,
+	).Scan(&game.Title, &game.DescriptionMD, &tags, &least, &most, &game.CreatedAt, &game.YankedAt, &game.YankReason,
 		&game.SelectedID, &game.Required, &game.Owner.ID, &game.Owner.Nickname, &game.Owner.Role, &game.Owner.PubKey,
 		&picture.SHA256, &picture.MIME, &picture.Size)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -142,6 +171,7 @@ func (s *Store) Game(ctx context.Context, id string) (Game, error) {
 	if err := json.Unmarshal([]byte(tags), &game.Tags); err != nil {
 		return Game{}, err
 	}
+	game.Players = playersOf(least, most)
 	if picture.SHA256 != "" {
 		game.Picture = &picture
 	}

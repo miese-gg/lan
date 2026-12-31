@@ -18,6 +18,7 @@
     },
     "games": {
       "@miese-client": {
+        "players": null,
         "title": "miese.gg client",
         "description_md": "",
         "tags": [],
@@ -31,6 +32,10 @@
         ]
       },
       "quake-iii": {
+        "players": {
+          "min": 2,
+          "max": 16
+        },
         "title": "Quake III",
         "description_md": "Clan maps.",
         "tags": [
@@ -55,6 +60,7 @@
         ]
       },
       "uber-racer": {
+        "players": null,
         "title": "\u00dcber Racer 100%",
         "description_md": "",
         "tags": [
@@ -65,6 +71,7 @@
         "releases": []
       },
       "yanked-game": {
+        "players": null,
         "title": "Yanked",
         "description_md": "",
         "tags": [],
@@ -96,7 +103,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -105,6 +116,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -145,7 +160,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -164,6 +183,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -181,6 +204,10 @@
           "status": 200,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -231,7 +258,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -245,7 +276,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -254,6 +289,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -271,6 +310,10 @@
           "status": 200,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -311,7 +354,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -325,7 +372,11 @@
             "tags": [
               "arcade",
               "racing"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -334,6 +385,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -351,6 +406,10 @@
           "status": 200,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -391,7 +450,11 @@
             "tags": [
               "arena",
               "shooter"
-            ]
+            ],
+            "players": {
+              "min": 2,
+              "max": 16
+            }
           }
         }
       ],
@@ -400,6 +463,10 @@
           "status": 200,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 2,
+              "max": 16
+            },
             "game_id": "quake-iii",
             "title": "Quake III",
             "description_md": "Clan maps.",
@@ -439,7 +506,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -448,6 +519,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "Quake III",
             "description_md": "Clan-made.",
@@ -488,7 +563,11 @@
             "tags": [
               "arena",
               "shooter"
-            ]
+            ],
+            "players": {
+              "min": 2,
+              "max": 16
+            }
           }
         }
       ],
@@ -523,7 +602,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -537,7 +620,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -546,6 +633,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -590,7 +681,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -604,7 +699,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -613,6 +712,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -657,7 +760,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -670,7 +777,11 @@
             "description_md": "Clan-made.",
             "tags": [
               "racing"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -679,6 +790,89 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "arcade",
+              "racing"
+            ],
+            "owner_user_id": "user_flo_1234",
+            "yanked": false,
+            "next_version_seq": 1,
+            "latest_version_seq": null
+          }
+        },
+        {
+          "status": 409,
+          "reason": "game_id_conflict"
+        }
+      ],
+      "final": {
+        "game_owners": {
+          "@miese-client": null,
+          "quake-iii": "user_flo_1234",
+          "uber-racer": "user_anni_1234",
+          "yanked-game": "user_flo_1234",
+          "new-game": "user_flo_1234"
+        },
+        "audit_events": 1
+      }
+    },
+    {
+      "name": "invalid-retry-different-players",
+      "mode": "sequence",
+      "operations": [
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
+          }
+        },
+        {
+          "action": "create",
+          "auth_pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+          "commit_ok": true,
+          "request": {
+            "game_id": "new-game",
+            "title": "New Game",
+            "description_md": "Clan-made.",
+            "tags": [
+              "racing",
+              "arcade"
+            ],
+            "players": {
+              "min": 1,
+              "max": 7
+            }
+          }
+        }
+      ],
+      "expected": [
+        {
+          "status": 201,
+          "reason": "ok",
+          "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -770,7 +964,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -805,7 +1003,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -840,7 +1042,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -859,7 +1065,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -876,6 +1086,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -916,7 +1130,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -930,7 +1148,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -939,6 +1161,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -983,7 +1209,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         },
         {
@@ -997,7 +1227,11 @@
             "tags": [
               "racing",
               "arcade"
-            ]
+            ],
+            "players": {
+              "min": 1,
+              "max": 6
+            }
           }
         }
       ],
@@ -1006,6 +1240,10 @@
           "status": 201,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -1023,6 +1261,10 @@
           "status": 200,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 1,
+              "max": 6
+            },
             "game_id": "new-game",
             "title": "New Game",
             "description_md": "Clan-made.",
@@ -1063,6 +1305,10 @@
           "status": 200,
           "reason": "ok",
           "game": {
+            "players": {
+              "min": 2,
+              "max": 16
+            },
             "game_id": "quake-iii",
             "title": "Quake III",
             "description_md": "Clan maps.",
@@ -1102,6 +1348,7 @@
           "status": 200,
           "reason": "ok",
           "game": {
+            "players": null,
             "game_id": "yanked-game",
             "title": "Yanked",
             "description_md": "",
@@ -1138,6 +1385,7 @@
           "status": 200,
           "reason": "ok",
           "game": {
+            "players": null,
             "game_id": "@miese-client",
             "title": "miese.gg client",
             "description_md": "",

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"errors"
 	"math"
 	"net/http"
@@ -50,6 +51,7 @@ type game struct {
 	Title           string          `json:"title"`
 	DescriptionMD   string          `json:"description_md"`
 	Tags            []string        `json:"tags"`
+	Players         *store.Players  `json:"players"`
 	Owner           *gameOwner      `json:"owner"`
 	CreatedAt       string          `json:"created_at"`
 	YankedAt        *string         `json:"yanked_at"`
@@ -70,7 +72,7 @@ type gameList struct {
 
 func gameOf(g store.Game) game {
 	result := game{
-		GameID: g.ID, Title: g.Title, DescriptionMD: g.DescriptionMD, Tags: g.Tags,
+		GameID: g.ID, Title: g.Title, DescriptionMD: g.DescriptionMD, Tags: g.Tags, Players: g.Players,
 		CreatedAt: timestamp(g.CreatedAt), YankedAt: timestampOrNull(g.YankedAt), YankReason: orNull(g.YankReason),
 		VersionRule: "newest", Screenshots: []gamePicture{}, YankedReleases: []yankedRelease{}, NextVersionSeq: 1,
 	}
@@ -122,13 +124,25 @@ func validTitle(title string) bool {
 }
 
 func parseNewGame(body []byte) (store.NewGame, bool) {
-	object, err := strictjson.Object(body, []string{"game_id", "title", "description_md", "tags"}, nil)
+	object, err := strictjson.Object(body, []string{"game_id", "title", "description_md", "tags"}, []string{"players"})
 	if err != nil {
 		return store.NewGame{}, false
 	}
 	result, ok := parseGameTexts(object)
 	result.ID, _ = object["game_id"].(string)
 	return result, ok && validSlug(result.ID, 64)
+}
+
+func parsePlayers(value any) (*store.Players, bool) {
+	object, _ := value.(map[string]any)
+	number := func(name string) (int64, bool) {
+		given, _ := object[name].(json.Number)
+		result, err := given.Int64()
+		return result, err == nil && result >= 1 && result <= 999
+	}
+	least, leastOK := number("min")
+	most, mostOK := number("max")
+	return &store.Players{Min: least, Max: most}, len(object) == 2 && leastOK && mostOK && least <= most
 }
 
 // parseGameTexts reads the fields that can be edited later.
@@ -147,7 +161,11 @@ func parseGameTexts(object map[string]any) (store.NewGame, bool) {
 		seen[tag] = true
 		result.Tags = append(result.Tags, tag)
 	}
-	return result, tagsOK && len(tags) <= 10 && validTitle(result.Title) &&
+	playersOK := true
+	if given, exists := object["players"]; exists {
+		result.Players, playersOK = parsePlayers(given)
+	}
+	return result, playersOK && tagsOK && len(tags) <= 10 && validTitle(result.Title) &&
 		descriptionOK && utf8.RuneCountInString(result.DescriptionMD) <= 65536
 }
 

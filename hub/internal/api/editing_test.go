@@ -163,7 +163,7 @@ func TestSharedEditingCases(t *testing.T) {
 					}
 					continue
 				}
-				got := map[string]any{"title": answer["title"], "description_md": answer["description_md"], "tags": answer["tags"], "picture": nil, "screenshots": []any{}}
+				got := map[string]any{"title": answer["title"], "description_md": answer["description_md"], "tags": answer["tags"], "picture": nil, "screenshots": []any{}, "players": answer["players"]}
 				if shown, ok := answer["picture"].(map[string]any); ok {
 					got["picture"] = shown["sha256"]
 					if len(shown) != 3 || shown["size"] == 0.0 || shown["mime"] == "" {

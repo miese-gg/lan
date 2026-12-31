@@ -23,14 +23,19 @@ type Picture struct {
 	Content []byte
 }
 
-type editableGame struct{ title, description, tags, picture string }
+type editableGame struct {
+	title, description, tags, picture string
+	players                           *Players
+}
 
 // editable returns the current values if the user may change them.
 func editable(ctx context.Context, tx *sql.Tx, user User, id string) (editableGame, error) {
 	var game editableGame
 	var owner string
-	err := tx.QueryRowContext(ctx, "SELECT title, description_md, tags_json, coalesce(picture_sha256, ''), coalesce(owner_user_id, '') FROM games WHERE id = ?", id).
-		Scan(&game.title, &game.description, &game.tags, &game.picture, &owner)
+	var least, most sql.NullInt64
+	err := tx.QueryRowContext(ctx, "SELECT title, description_md, tags_json, coalesce(picture_sha256, ''), coalesce(owner_user_id, ''), players_min, players_max FROM games WHERE id = ?", id).
+		Scan(&game.title, &game.description, &game.tags, &game.picture, &owner, &least, &most)
+	game.players = playersOf(least, most)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		return game, ErrGameNotFound
@@ -42,7 +47,8 @@ func editable(ctx context.Context, tx *sql.Tx, user User, id string) (editableGa
 	return game, nil
 }
 
-// EditGame replaces title, description, and tags of the game with the given ID.
+// EditGame replaces title, description, and tags of the game with the given ID, and the players if
+// they are given.
 func (s *Store) EditGame(ctx context.Context, user User, game NewGame, now time.Time) (Game, error) {
 	_, tags, err := sortTags(game.Tags)
 	if err != nil {
@@ -50,11 +56,16 @@ func (s *Store) EditGame(ctx context.Context, user User, game NewGame, now time.
 	}
 	return s.controlGame(ctx, user, "game_edit", now, func(tx *sql.Tx) (string, []change, details, error) {
 		current, err := editable(ctx, tx, user, game.ID)
-		if err != nil || current.title == game.Title && current.description == game.DescriptionMD && current.tags == tags {
+		players := game.Players
+		if players == nil {
+			players = current.players
+		}
+		if err != nil || current.title == game.Title && current.description == game.DescriptionMD && current.tags == tags && samePlayers(current.players, players) {
 			return game.ID, nil, nil, err
 		}
-		return game.ID, []change{{"UPDATE games SET title = ?, description_md = ?, tags_json = ? WHERE id = ?",
-			[]any{game.Title, game.DescriptionMD, tags, game.ID}}}, details{"game_id": game.ID}, nil
+		least, most := players.columns()
+		return game.ID, []change{{"UPDATE games SET title = ?, description_md = ?, tags_json = ?, players_min = ?, players_max = ? WHERE id = ?",
+			[]any{game.Title, game.DescriptionMD, tags, least, most, game.ID}}}, details{"game_id": game.ID}, nil
 	})
 }
 

@@ -4,10 +4,12 @@
   import GameNote from "../components/GameNote.svelte";
   import Markdown from "../components/Markdown.svelte";
   import Screenshots from "../components/Screenshots.svelte";
+  import Tags from "../components/Tags.svelte";
   import VersionHistory from "../components/VersionHistory.svelte";
-  import { formatDate, formatPlatform, formatSize, initials, shortKey } from "../format";
+  import { formatDate, formatPlatform, formatPlayers, formatSize, initials, shortKey } from "../format";
   import type { AuthIdentity } from "../frame";
   import { offeredRelease, type InstalledGame, type Library } from "../library.svelte";
+  import { whenHubIsBack } from "../reconnect.svelte";
   import { ShownPicture } from "../shown.svelte";
 
   interface Props {
@@ -18,20 +20,28 @@
     ontag: (tag: string) => void;
     onplay: (game: InstalledGame) => void;
     onuninstall: (game: InstalledGame) => void;
+    onbrowse: (game: InstalledGame) => void;
     /** Missing where games can't be edited. */
     onedit?: () => void;
     /** The user, who may edit own games, and as an admin every game. */
     user: AuthIdentity;
   }
-  let { hub, library, gameId, onback, ontag, onplay, onuninstall, onedit, user }: Props = $props();
+  let { hub, library, gameId, onback, ontag, onplay, onuninstall, onbrowse, onedit, user }: Props = $props();
 
   let attempt = $state(0);
+  let failed = false;
   const request = $derived.by(() => {
     void attempt; // "Try again" starts a new request.
-    return hub.getGame(gameId).then((game) => {
+    failed = false;
+    const asked = hub.getGame(gameId).then((game) => {
       library.remember([game]);
       return game;
     });
+    asked.catch(() => (failed = true));
+    return asked;
+  });
+  whenHubIsBack(() => {
+    if (failed) attempt++;
   });
   const title = $derived(library.known[gameId]?.title ?? library.installed[gameId]?.title ?? gameId);
   const installed = $derived(library.installed[gameId]);
@@ -57,6 +67,10 @@
       {const release = $derived(offeredRelease(game))}
       <h2 class="visually-hidden">Details</h2>
       <dl>
+        {#if game.players}
+          <dt>Players</dt>
+          <dd>{formatPlayers(game.players).replace(/ .*/, "")}</dd>
+        {/if}
         <dt>Published by</dt>
         <dd>{game.owner?.nickname ?? "the hub"} {#if game.owner?.active_pubkey}<span class="quiet">(key {shortKey(game.owner.active_pubkey)})</span>{/if}</dd>
         {#if installed}
@@ -75,9 +89,7 @@
         {/if}
         {#if game.tags.length > 0}
           <dt>Tags</dt>
-          <dd class="tags">
-            {#each game.tags as tag (tag)}<button class="open" onclick={() => ontag(tag)}><span class="visually-hidden">Show games tagged </span>#{tag}</button>{/each}
-          </dd>
+          <dd><Tags tags={game.tags} {ontag} /></dd>
         {/if}
       </dl>
     {:catch}
@@ -89,8 +101,10 @@
 </div>
 
 {#await request then game}
-  <h2 class="label">Description</h2>
-  {#if game.description_md}<Markdown text={game.description_md} />{:else}<p class="quiet">No description.</p>{/if}
+  <details open>
+    <summary><h2 class="label">Description</h2></summary>
+    {#if game.description_md}<Markdown text={game.description_md} />{:else}<p class="quiet">No description.</p>{/if}
+  </details>
   {const release = $derived(offeredRelease(game))}
   {#if release}<VersionHistory {hub} {gameId} offered={release.release_id} />{/if}
 {:catch error}
@@ -112,7 +126,10 @@
       </div>
     </div>
   {:else}
-    <button class="btn" onclick={() => (removing = true)}>Remove from this computer</button>
+    <div class="buttons">
+      <button class="btn" onclick={() => onbrowse(installed)}>Browse local files</button>
+      <button class="btn" onclick={() => (removing = true)}>Remove from this computer</button>
+    </div>
   {/if}
 {/if}
 
@@ -150,6 +167,19 @@
   .label {
     margin: 28px 0 10px;
   }
+  summary {
+    width: fit-content;
+    margin: 28px 0 10px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  summary:hover {
+    color: var(--amber);
+  }
+  summary .label {
+    display: inline;
+    color: inherit;
+  }
   dl {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -166,14 +196,6 @@
     flex-wrap: wrap;
     align-items: start;
     gap: 8px;
-  }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-  }
-  .tags button {
-    color: var(--amber-soft);
   }
   @media (min-width: 1180px) {
     .hero:has(.shots) {

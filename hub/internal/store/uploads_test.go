@@ -480,6 +480,7 @@ func TestSharedGameVectors(t *testing.T) {
 		Title       string
 		Description string `json:"description_md"`
 		Tags        []string
+		Players     *Players
 		Owner       string `json:"owner_user_id"`
 		Yanked      bool
 		Releases    []struct {
@@ -552,7 +553,9 @@ cases:
 				if g.Yanked {
 					at, reason = 5, "broken"
 				}
-				store.mustExec(t, "INSERT INTO games VALUES (?, ?, ?, ?, ?, 1, ?, ?, NULL, 0, NULL)", id, g.Title, g.Description, string(tags), nullable(g.Owner), at, reason)
+				least, most := g.Players.columns()
+				store.mustExec(t, "INSERT INTO games (id, title, description_md, tags_json, owner_user_id, created_at, yanked_at, yank_reason, players_min, players_max) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)",
+					id, g.Title, g.Description, string(tags), nullable(g.Owner), at, reason, least, most)
 				for _, r := range g.Releases {
 					store.addRelease(t, id, fmt.Sprint(id, r.Seq), r.Seq, r.Yanked)
 				}
@@ -565,7 +568,7 @@ cases:
 				switch o.Action {
 				case "create":
 					var created bool
-					got, created, err = store.CreateGame(ctx, file.Fixtures.Keys[o.Key].UserID, NewGame{o.Request.GameID, o.Request.Title, o.Request.Description, o.Request.Tags}, start)
+					got, created, err = store.CreateGame(ctx, file.Fixtures.Keys[o.Key].UserID, NewGame{o.Request.GameID, o.Request.Title, o.Request.Description, o.Request.Tags, o.Request.Players}, start)
 					if created {
 						status = 201
 					}
@@ -612,7 +615,7 @@ cases:
 				if want.Game.Latest != nil {
 					wantLatest = *want.Game.Latest
 				}
-				if got.ID != want.Game.GameID || got.Title != want.Game.Title || got.DescriptionMD != want.Game.Description || !reflect.DeepEqual(got.Tags, want.Game.Tags) ||
+				if got.ID != want.Game.GameID || got.Title != want.Game.Title || got.DescriptionMD != want.Game.Description || !reflect.DeepEqual(got.Tags, want.Game.Tags) || !samePlayers(got.Players, want.Game.Players) ||
 					got.Owner.ID != want.Game.Owner || (got.YankedAt != nil) != want.Game.Yanked || last+1 != want.Game.Next || latest != wantLatest {
 					t.Errorf("operation %d: got %+v, want %+v", index+1, got, *want.Game)
 				}

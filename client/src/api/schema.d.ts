@@ -919,16 +919,23 @@ export interface components {
         GameDescription: string;
         /** @description Unordered set in requests; always sorted ascending in responses */
         GameTags: components["schemas"]["GameTag"][];
+        /** @description How many people can play together; min is never higher than max */
+        GamePlayers: {
+            min: number;
+            max: number;
+        };
         CreateGameRequest: {
             game_id: components["schemas"]["GameSlug"];
             title: components["schemas"]["GameTitle"];
             description_md: components["schemas"]["GameDescription"];
             tags: components["schemas"]["GameTags"];
+            players?: components["schemas"]["GamePlayers"];
         };
         EditGameRequest: {
             title: components["schemas"]["GameTitle"];
             description_md: components["schemas"]["GameDescription"];
             tags: components["schemas"]["GameTags"];
+            players?: components["schemas"]["GamePlayers"];
         };
         GamePicture: {
             sha256: components["schemas"]["Sha256"];
@@ -1000,6 +1007,8 @@ export interface components {
             version_rule: "newest" | "recommended" | "required";
             /** @description Unsigned picture, or null; clients then show the initials */
             picture: components["schemas"]["GamePicture"] | null;
+            /** @description Null if the owner has not told; missing on hubs from before this field */
+            players?: components["schemas"]["GamePlayers"] | null;
             /** @description Unsigned, in the order in which they were added; missing on hubs from before this field */
             screenshots?: components["schemas"]["GamePicture"][];
             /** @description Release chosen by an admin, or null */
@@ -3086,7 +3095,11 @@ export interface operations {
                  *       "tags": [
                  *         "arena",
                  *         "shooter"
-                 *       ]
+                 *       ],
+                 *       "players": {
+                 *         "min": 1,
+                 *         "max": 16
+                 *       }
                  *     }
                  */
                 "application/json": components["schemas"]["CreateGameRequest"];
@@ -3117,6 +3130,10 @@ export interface operations {
                      *         "arena",
                      *         "shooter"
                      *       ],
+                     *       "players": {
+                     *         "min": 1,
+                     *         "max": 16
+                     *       },
                      *       "owner": {
                      *         "user_id": "user_01J3MIESE7K2Q9F4",
                      *         "nickname": "flo",
@@ -3233,7 +3250,11 @@ export interface operations {
                  *       "tags": [
                  *         "arena",
                  *         "shooter"
-                 *       ]
+                 *       ],
+                 *       "players": {
+                 *         "min": 1,
+                 *         "max": 16
+                 *       }
                  *     }
                  */
                 "application/json": components["schemas"]["EditGameRequest"];
@@ -3255,6 +3276,10 @@ export interface operations {
                      *         "arena",
                      *         "shooter"
                      *       ],
+                     *       "players": {
+                     *         "min": 1,
+                     *         "max": 16
+                     *       },
                      *       "owner": {
                      *         "user_id": "user_01J3MIESE7K2Q9F4",
                      *         "nickname": "flo",

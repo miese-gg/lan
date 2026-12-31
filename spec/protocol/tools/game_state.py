@@ -29,6 +29,7 @@ def view(state: dict[str, Any], game_id: str) -> dict[str, Any]:
         "title": game["title"],
         "description_md": game["description_md"],
         "tags": game["tags"],
+        "players": game["players"],
         "owner_user_id": game["owner_user_id"],
         "yanked": game["yanked"],
         "next_version_seq": max(sequences, default=0) + 1,
@@ -48,6 +49,7 @@ def create(state: dict[str, Any], operation: dict[str, Any], user_id: str) -> di
             and existing["title"] == request["title"]
             and existing["description_md"] == request["description_md"]
             and existing["tags"] == tags
+            and existing["players"] == request.get("players")
         )
         if same:
             return success(200, game=view(state, game_id))
@@ -58,6 +60,7 @@ def create(state: dict[str, Any], operation: dict[str, Any], user_id: str) -> di
         "title": request["title"],
         "description_md": request["description_md"],
         "tags": tags,
+        "players": request.get("players"),
         "owner_user_id": user_id,
         "yanked": False,
         "releases": [],

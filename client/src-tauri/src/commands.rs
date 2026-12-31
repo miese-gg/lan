@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::process::Command;
 use std::sync::Arc;
 
 use base64::prelude::{BASE64_STANDARD, Engine};
@@ -67,6 +68,12 @@ pub async fn session(app: AppHandle, state: State<'_, App>) -> Result<Session> {
     update::confirm();
     let mut account = state.account.lock().await;
     Ok(opened(&app, &mut account).await?.session().await)
+}
+
+/// Tells whether the hub can be reached.
+#[tauri::command]
+pub async fn check_hub(app: AppHandle, state: State<'_, App>) -> Result<()> {
+    connection(&app, &state).await?.check().await
 }
 
 #[tauri::command]
@@ -179,6 +186,22 @@ pub async fn uninstall(app: AppHandle, state: State<'_, App>, game_id: String) -
     blocking(move || games.uninstall(&game_id)).await
 }
 
+/// Shows the folder of an installed game in the file manager.
+#[tauri::command]
+pub async fn browse_game(app: AppHandle, state: State<'_, App>, game_id: String) -> Result<()> {
+    let folder = opened_games(&app, &state).await?.folder(&game_id)?;
+    let mut opener = Command::new(if cfg!(windows) { "explorer" } else { OPENER });
+    opener.arg(folder);
+    start(opener)
+}
+
+/// How many people can play together.
+#[derive(Deserialize, Serialize)]
+pub struct Players {
+    min: u32,
+    max: u32,
+}
+
 #[tauri::command]
 pub async fn create_game(
     app: AppHandle,
@@ -187,8 +210,9 @@ pub async fn create_game(
     title: String,
     description: String,
     tags: Vec<String>,
+    players: Players,
 ) -> Result<Value> {
-    let game = json!({ "game_id": game_id, "title": title, "description_md": description, "tags": tags });
+    let game = json!({ "game_id": game_id, "title": title, "description_md": description, "tags": tags, "players": players });
     change(&app, &state, Method::POST, "/api/v1/games", Body::Json(&game)).await
 }
 
@@ -205,8 +229,9 @@ pub async fn edit_game(
     title: String,
     description: String,
     tags: Vec<String>,
+    players: Players,
 ) -> Result<Value> {
-    let edited = json!({ "title": title, "description_md": description, "tags": tags });
+    let edited = json!({ "title": title, "description_md": description, "tags": tags, "players": players });
     change(&app, &state, Method::PUT, &format!("/api/v1/games/{}", segment(&game_id)?), Body::Json(&edited)).await
 }
 
@@ -410,6 +435,33 @@ pub async fn publish_client(
     let bundle = state.bundle.lock().await.clone();
     let connection = connection(&app, &state).await?;
     bundle.publish(&version, &systems, &connection, move |progress| drop(on_progress.send(progress))).await
+}
+
+#[tauri::command]
+pub fn version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+/// Opens the source code in the browser. The interface can't choose the address.
+#[tauri::command]
+pub fn open_source() -> Result<()> {
+    const ADDRESS: &str = "https://github.com/miese-gg/lan";
+    let mut opener = Command::new(if cfg!(windows) { "rundll32" } else { OPENER });
+    if cfg!(windows) {
+        opener.arg("url.dll,FileProtocolHandler");
+    }
+    opener.arg(ADDRESS);
+    start(opener)
+}
+
+/// Opens files, folders, and addresses with the program that the user prefers.
+const OPENER: &str = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+
+fn start(mut program: Command) -> Result<()> {
+    // The setting is only meant for the client's own window.
+    let mut child = program.env_remove(crate::WEBKIT_SETTING).spawn().map_err(|_| Failure::new("not_opened"))?;
+    std::thread::spawn(move || drop(child.wait()));
+    Ok(())
 }
 
 /// IDs become part of an address, so they must not contain anything with a meaning there.

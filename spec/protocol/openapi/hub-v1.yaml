@@ -1150,6 +1150,7 @@ paths:
               title: Quake III
               description_md: ioquake3 with the clan map pack.
               tags: [arena, shooter]
+              players: { min: 1, max: 16 }
       responses:
         "201":
           description: Game created without any release
@@ -1162,6 +1163,7 @@ paths:
                 title: Quake III
                 description_md: ioquake3 with the clan map pack.
                 tags: [arena, shooter]
+                players: { min: 1, max: 16 }
                 owner:
                   user_id: user_01J3MIESE7K2Q9F4
                   nickname: flo
@@ -1260,6 +1262,7 @@ paths:
               title: Quake III Arena
               description_md: "**ioquake3** with the clan map pack."
               tags: [arena, shooter]
+              players: { min: 1, max: 16 }
       responses:
         "200":
           description: Resulting game
@@ -1272,6 +1275,7 @@ paths:
                 title: Quake III Arena
                 description_md: "**ioquake3** with the clan map pack."
                 tags: [arena, shooter]
+                players: { min: 1, max: 16 }
                 owner:
                   user_id: user_01J3MIESE7K2Q9F4
                   nickname: flo
@@ -3321,6 +3325,22 @@ components:
       items:
         $ref: "#/components/schemas/GameTag"
       description: Unordered set in requests; always sorted ascending in responses
+    GamePlayers:
+      type: object
+      additionalProperties: false
+      required:
+        - min
+        - max
+      properties:
+        min:
+          type: integer
+          minimum: 1
+          maximum: 999
+        max:
+          type: integer
+          minimum: 1
+          maximum: 999
+      description: How many people can play together; min is never higher than max
     CreateGameRequest:
       type: object
       additionalProperties: false
@@ -3338,6 +3358,8 @@ components:
           $ref: "#/components/schemas/GameDescription"
         tags:
           $ref: "#/components/schemas/GameTags"
+        players:
+          $ref: "#/components/schemas/GamePlayers"
     EditGameRequest:
       type: object
       additionalProperties: false
@@ -3352,6 +3374,8 @@ components:
           $ref: "#/components/schemas/GameDescription"
         tags:
           $ref: "#/components/schemas/GameTags"
+        players:
+          $ref: "#/components/schemas/GamePlayers"
     GamePicture:
       type: object
       required:
@@ -3569,6 +3593,11 @@ components:
             - $ref: "#/components/schemas/GamePicture"
             - type: 'null'
           description: Unsigned picture, or null; clients then show the initials
+        players:
+          oneOf:
+            - $ref: "#/components/schemas/GamePlayers"
+            - type: 'null'
+          description: Null if the owner has not told; missing on hubs from before this field
         screenshots:
           type: array
           maxItems: 6

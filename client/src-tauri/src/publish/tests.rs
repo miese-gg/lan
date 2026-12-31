@@ -134,11 +134,11 @@ fn publishes_to_a_real_hub_and_installs_from_it() {
         (0..text.len()).step_by(2).map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap()).collect::<Vec<u8>>()
     };
     let (page, place) = ("/api/v1/games/my-game", "/api/v1/games/my-game/picture");
-    let edited = json!({"title": "My Better Game", "description_md": "**ü**", "tags": []});
+    let edited = json!({"title": "My Better Game", "description_md": "**ü**", "tags": [], "players": {"min": 1, "max": 6}});
     let refused = Some(Failure::new("game_ownership_rejected"));
     assert_eq!(run(player.change(Method::PUT, page, Body::Json(&edited))).err(), refused);
     assert_eq!(run(player.change(Method::PUT, place, Body::Jpeg(picture("jpeg")))).err(), refused);
-    assert_eq!(run(author.change(Method::PUT, page, Body::Json(&edited))).unwrap()["title"], "My Better Game");
+    assert_eq!(run(author.change(Method::PUT, page, Body::Json(&edited))).unwrap()["players"], json!({"min": 1, "max": 6}));
     let invalid = run(author.change(Method::PUT, place, Body::Jpeg(picture("cut-off-jpeg"))));
     assert_eq!(invalid.err(), Some(Failure::new("picture_invalid")));
     let shown = run(author.change(Method::PUT, place, Body::Jpeg(picture("jpeg")))).unwrap();

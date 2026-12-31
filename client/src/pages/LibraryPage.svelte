@@ -4,6 +4,8 @@
   import GameTile from "../components/GameTile.svelte";
   import type { InstalledGame, Library } from "../library.svelte";
 
+  import { whenHubIsBack } from "../reconnect.svelte";
+
   interface Props {
     hub: Hub;
     library: Library;
@@ -29,6 +31,8 @@
   );
   const others = $derived(status === "failed" ? [] : games.filter((game) => !library.installed[game.game_id]));
 
+  const ontag = (tag: string) => (filter = { q: "", tag });
+
   async function load(q: string, tag: string, after?: string) {
     const request = ++latestRequest;
     status = "loading";
@@ -53,6 +57,10 @@
     const timer = setTimeout(() => load(q, tag), latestRequest === 0 ? 0 : 150);
     return () => clearTimeout(timer);
   });
+
+  whenHubIsBack(() => {
+    if (status === "failed") void load(filter.q.trim(), filter.tag);
+  });
 </script>
 
 <header>
@@ -76,7 +84,7 @@
   <div class="tiles">
     {#each tiles as installed (installed.gameId)}
       <!-- Without the hub, older information must not keep anyone from playing. -->
-      <GameTile {hub} {installed} game={status === "failed" ? undefined : library.known[installed.gameId]} {library} {onopen} {onplay} />
+      <GameTile {hub} {installed} game={status === "failed" ? undefined : library.known[installed.gameId]} {library} {onopen} {onplay} {ontag} />
     {/each}
   </div>
 {/if}
@@ -84,7 +92,7 @@
 {#if others.length > 0}
   <h2 class="label">{tiles.length > 0 ? "More on this hub" : "On this hub"}</h2>
   <div class="rows" aria-busy={status === "loading"}>
-    {#each others as game (game.game_id)}<GameRow {hub} {game} {library} {onopen} {onplay} />{/each}
+    {#each others as game (game.game_id)}<GameRow {hub} {game} {library} {onopen} {onplay} {ontag} />{/each}
   </div>
 {/if}
 

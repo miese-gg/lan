@@ -60,8 +60,11 @@ def main() -> None:
     def op(action: str, user: str = OWNER, game_id: str = "quake-iii", commit_ok: bool = True, **values: Any) -> dict[str, Any]:
         return {"action": action, "user_id": user, "game_id": game_id, "commit_ok": commit_ok, **values}
 
-    def edit(user: str = OWNER, title: str = "Quake", **options: Any) -> dict[str, Any]:
-        return op("edit", user, request={"title": title, "description_md": "**New**", "tags": ["shooter", "arena"]}, **options)
+    def edit(user: str = OWNER, title: str = "Quake", players: tuple[int, int] | None = None, **options: Any) -> dict[str, Any]:
+        request: dict[str, Any] = {"title": title, "description_md": "**New**", "tags": ["shooter", "arena"]}
+        if players:
+            request["players"] = dict(zip(("min", "max"), players))
+        return op("edit", user, request=request, **options)
 
     def picture(name: str, user: str = OWNER, **options: Any) -> dict[str, Any]:
         return op("set_picture", user, picture=name, **options)
@@ -75,9 +78,9 @@ def main() -> None:
     def load(data: bytes) -> dict[str, Any]:
         return {"action": "get_picture", "sha256": sha(data)}
 
-    def shown(edited: str | None = None, image: bytes | None = None, shots: tuple[int, ...] = ()) -> dict[str, Any]:
+    def shown(edited: str | None = None, image: bytes | None = None, shots: tuple[int, ...] = (), players: tuple[int, int] | None = None) -> dict[str, Any]:
         text = ("Quake III", "Clan maps.", ["arena"]) if edited is None else (edited, "**New**", ["arena", "shooter"])
-        return {"status": 200, "game": {"title": text[0], "description_md": text[1], "tags": text[2], "picture": image and sha(image), "screenshots": [hashes[number] for number in shots]}}
+        return {"status": 200, "game": {"title": text[0], "description_md": text[1], "tags": text[2], "picture": image and sha(image), "screenshots": [hashes[number] for number in shots], "players": players and dict(zip(("min", "max"), players))}}
 
     def no(status: int, error: str) -> dict[str, Any]:
         return {"status": status, "error": error}
@@ -94,12 +97,18 @@ def main() -> None:
     set_png, set_jpeg = event("picture_set", sha256=sha(small)), event("picture_set", sha256=sha(JPEG))
     other = {"game_id": "other-game", "user": MEMBER}
     other_set = event("picture_set", MEMBER, "other-game", sha256=sha(small))
-    other_shown = {"status": 200, "game": {"title": "Other", "description_md": "", "tags": [], "picture": sha(small), "screenshots": []}}
+    other_shown = {"status": 200, "game": {"title": "Other", "description_md": "", "tags": [], "picture": sha(small), "screenshots": [], "players": None}}
     cases = [
         case("owner-edits", [edit()], [shown("Quake")], [event("game_edit")]),
         case("admin-edits", [edit(ADMIN)], [shown("Quake")], [event("game_edit", ADMIN)]),
         case("other-member-cannot-edit", [edit(MEMBER), picture("png", MEMBER), op("remove_picture", MEMBER)], [denied] * 3),
         case("same-values-are-no-change", [edit(), edit()], [shown("Quake")] * 2, [event("game_edit")]),
+        case(
+            "players-stay-unless-they-are-given",
+            [edit(players=(1, 6)), edit(title="Two"), edit(title="Two", players=(2, 2)), edit(title="Two", players=(2, 2))],
+            [shown("Quake", players=(1, 6)), shown("Two", players=(1, 6)), shown("Two", players=(2, 2)), shown("Two", players=(2, 2))],
+            [event("game_edit")] * 3,
+        ),
         case("last-edit-wins", [edit(title="One"), edit(ADMIN, "Two")], [shown("One"), shown("Two")], [event("game_edit"), event("game_edit", ADMIN)]),
         case("withdrawn-game-can-be-edited", [edit(game_id="withdrawn-game")], [shown("Quake")], [event("game_edit", game_id="withdrawn-game")]),
         case("unknown-game", [edit(game_id="missing"), picture("png", game_id="missing")], [no(404, "game_not_found")] * 2),
@@ -163,11 +172,13 @@ def main() -> None:
         ("invalid-owner", False, {**valid, "owner": MEMBER}),
         ("invalid-empty-title", False, {**valid, "title": ""}),
         ("invalid-tag", False, {**valid, "tags": ["Not Valid"]}),
+        ("valid-players", True, {**valid, "players": {"min": 1, "max": 6}}),
+        ("invalid-players", False, {**valid, "players": {"min": 1}}),
         ("invalid-duplicate-tag", False, {**valid, "tags": ["a", "a"]}),
     ]
 
     def game(owner: str, title: str = "Quake III", description: str = "Clan maps.", tags: tuple[str, ...] = ("arena",)) -> dict[str, Any]:
-        return {"owner": owner, "title": title, "description_md": description, "tags": list(tags), "picture": None, "screenshots": []}
+        return {"owner": owner, "title": title, "description_md": description, "tags": list(tags), "picture": None, "screenshots": [], "players": None}
 
     output = {
         "vector_version": 1,

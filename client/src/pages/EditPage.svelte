@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { describeError, type Game, type Hub } from "../api/hub";
+  import { describeError, type Game, type Hub, type Players } from "../api/hub";
   import MarkdownField from "../components/MarkdownField.svelte";
   import PictureField from "../components/PictureField.svelte";
+  import PlayersField from "../components/PlayersField.svelte";
   import ScreenshotsField, { type Shot } from "../components/ScreenshotsField.svelte";
   import { parseTags, type Publisher } from "../publisher";
+  import { whenHubIsBack } from "../reconnect.svelte";
 
   interface Props {
     hub: Hub;
@@ -20,6 +22,7 @@
   let title = $state("");
   let description = $state("");
   let tags = $state("");
+  let players = $state.raw<Partial<Players>>({});
   let picture = $state("");
   /** The picture on the hub, to tell whether it was changed. */
   let before = "";
@@ -34,6 +37,7 @@
       // A picture that can't be loaded looks like none here. It stays unless another one is chosen.
       before = game.picture ? await hub.getPicture(game.picture.sha256).catch(() => "") : "";
       [title, description, tags, picture] = [game.title, game.description_md, game.tags.join(", "), before];
+      players = game.players ?? {};
       shotsBefore = (game.screenshots ?? []).map(({ sha256 }) => sha256);
       shots = await Promise.all(shotsBefore.map(async (sha256) => ({ sha256, url: await hub.getPicture(sha256).catch(() => "") })));
       loaded = true;
@@ -42,12 +46,15 @@
     }
   }
   void load();
+  whenHubIsBack(() => {
+    if (!loaded && problem) void load();
+  });
 
   async function save() {
     problem = "";
     saving = true;
     try {
-      let game = await publisher.editGame({ gameId, title: title.trim(), description: description.trim(), tags: parseTags(tags) });
+      let game = await publisher.editGame({ gameId, title: title.trim(), description: description.trim(), tags: parseTags(tags), players: players as Players });
       if (picture !== before) game = await publisher.setPicture(gameId, picture || null);
       // Trying again after a problem is harmless: the hub ignores what is already done.
       for (const sha256 of shotsBefore) {
@@ -78,9 +85,10 @@
 {#if loaded}
   <form class="form" onsubmit={(event) => { event.preventDefault(); void save(); }}>
     <label>Title <input bind:value={title} required maxlength="80" /></label>
+    <PlayersField bind:players />
     <PictureField bind:picture />
     <ScreenshotsField bind:shots />
-    <MarkdownField label="Description" help="What the game is, how many can play, and how. Changes in a version belong in What's new." bind:value={description} maxlength={65536} />
+    <MarkdownField label="Description" help="What the game is and how to play it. Changes in a version belong in What's new." bind:value={description} maxlength={65536} />
     <label>Tags <span class="quiet">separated by commas</span> <input bind:value={tags} placeholder="party, racing" /></label>
     <div class="buttons">
       <button class="btn main" disabled={saving}>{saving ? "Saving…" : "Save"}</button>

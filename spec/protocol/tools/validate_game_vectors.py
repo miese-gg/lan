@@ -64,7 +64,10 @@ def main() -> None:
     vectors = json.loads((ROOT / "test-vectors" / "game-v1.json").read_text(encoding="utf-8"))
     validator = validator_for("CreateGameRequest")
     for case in vectors["cases"]:
-        errors = list(validator.iter_errors(case["request"]))
+        errors: list[Any] = list(validator.iter_errors(case["request"]))
+        players = case["request"].get("players", {"min": 1, "max": 1})
+        if not errors and players["min"] > players["max"]:
+            errors.append("a JSON schema cannot compare min and max")
         assert (not errors) == case["valid"], f"{case['name']}: expected valid={case['valid']}"
         print(f"PASS {case['name']}: {'rejected as required' if errors else 'accepted'}")
 

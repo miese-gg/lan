@@ -11,6 +11,7 @@ mod keys;
 mod manifest;
 #[cfg(target_os = "linux")]
 mod menu;
+mod names;
 mod publish;
 mod update;
 
@@ -29,7 +30,10 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(commands::App::default())
         .invoke_handler(tauri::generate_handler![
+            commands::version,
+            commands::open_source,
             commands::session,
+            commands::check_hub,
             commands::join,
             commands::unlock,
             commands::list_games,
@@ -39,6 +43,7 @@ fn main() {
             commands::install,
             commands::play,
             commands::uninstall,
+            commands::browse_game,
             commands::create_game,
             commands::edit_game,
             commands::set_picture,

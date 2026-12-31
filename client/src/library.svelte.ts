@@ -28,6 +28,8 @@ export interface Installer {
   /** Resolves only after the game is completely installed. */
   install(game: Game, size: number, onprogress: (received: number) => void): Promise<void>;
   play(game: InstalledGame): Promise<void>;
+  /** Shows the game's folder in the file manager. */
+  browse(game: InstalledGame): Promise<void>;
   /** Tells whether files that did not come with the game were kept. */
   uninstall(game: InstalledGame): Promise<boolean>;
 }
@@ -156,5 +158,9 @@ export class Library {
 
   play(game: InstalledGame): Promise<void> {
     return this.installer.play(game);
+  }
+
+  browse(game: InstalledGame): Promise<void> {
+    return this.installer.browse(game);
   }
 }

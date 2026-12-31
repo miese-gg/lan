@@ -2,7 +2,7 @@
 
 This document supplements these operations in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml):
 
-- `PUT /api/v1/games/{game_id}`: change title, description, and tags.
+- `PUT /api/v1/games/{game_id}`: change title, description, tags, and players.
 - `PUT` and `DELETE /api/v1/games/{game_id}/picture`: set or remove the picture.
 - `POST /api/v1/games/{game_id}/screenshots` and `DELETE /api/v1/games/{game_id}/screenshots/{sha256}`: add or remove
   a screenshot.
@@ -16,9 +16,10 @@ another game. The `game_id`, the owner, and published releases cannot be edited.
 The game's current owner may edit it, and admins may edit every game. Requests use strict NIP-98. Every active
 member may load pictures. `@miese-client` cannot be edited. Withdrawn games can be edited, for example to explain what happened.
 
-## Title, description, and tags
+## Title, description, tags, and players
 
-The request always contains all three fields and replaces the old values. The rules for each field are the same
+The request always contains the first three fields and replaces the old values. `players` keeps its value if it is
+missing. The rules for each field are the same
 as for [creation](./game-catalogue.md#creation), and `tags` is sorted in the same way. If nothing changes, the
 hub returns `200` without an audit event.
 
