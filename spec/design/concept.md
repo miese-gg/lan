@@ -421,8 +421,9 @@ Client state, device ID, key history, local database, and download cache live in
 ### Client flow
 
 1. **Unlock** — nickname + password → local key unlock → NIP-98.
-2. **Browse** — catalogue from hub: title, tags, author, signer/key status, current version,
-   platform, size, last updated, installed version.
+2. **Browse** — catalogue from hub: title, players, tags, author, signer/key status, current version,
+   platform, size, last updated, installed version. A game page adds the description, screenshots, and what is new in
+   each version.
 3. **Download** — resumable, parallel, bandwidth-capped, from the hub and from other players on
    the LAN who share the game (on by default, can be switched off); progress shown in the client only.
 4. **Verify archive** — SHA-256 and manifest signature before installation.
@@ -666,21 +667,19 @@ runs all weekend, and nothing can be changed there.
 
 - Hub address and three steps to join
 - The current member invite code; the next one appears when it is used
-- Newest games, numbers of members and games, free disk space, and whether the hub is running
+- Newest games, numbers of members and games, free disk space, the version of the hub, and whether it is running
 
 ### Admin page in the client
 
 Admins manage the hub on a page of their desktop client, which members do not see. Every request is
 signed with the admin's key, and the hub checks the role each time.
 
-- Overview: members, games, free disk space, and the version of the hub
 - Invites: create, copy, and revoke them, also for new admins
 - Games: withdraw a game or a single version with a reason, undo that, and choose the version for
   everyone. Single versions of the client itself can be withdrawn too.
-- Client: upload a new version for everyone, which the hub signs
+- Client: upload a new version for everyone, which the hub signs. Systems that are left out keep their current file
 - Users: nickname, role, and when they joined and were last seen; later also recovery codes
-- Audit log
-- Later: who is online, voice and disk status, running downloads, announcements with a countdown, and
+- Later: the audit log, an overview of members, games, and free disk space, who is online, voice and disk status, running downloads, announcements with a countdown, and
   restarting the hub by ending its process, which Docker starts again
 
 ### Admin security
@@ -714,7 +713,9 @@ recovery_codes(id, code_hash TEXT UNIQUE, user_id, kind, created_by,
                created_at, used_at, expires_at, revoked_at)
   -- kind: fetch-backup | replace-key
 games(id, slug TEXT UNIQUE, title, description_md, owner_user_id, tags,
-      created_at, yanked_at, pinned_release_id, forced_release_id)
+      players_min, players_max, picture_sha256, created_at, yanked_at, pinned_release_id, forced_release_id)
+pictures(sha256 TEXT UNIQUE, mime, content)
+screenshots(number, game_id, sha256)
 releases(id, game_id, version, version_seq, signer_pubkey,
          manifest_json, manifest_sig, changelog_md, created_at, created_by,
          yanked_at, yank_reason, yanked_by)
@@ -754,8 +755,14 @@ PATCH  /api/v1/artifact-uploads/{id}     raw chunk + Upload-Offset
 POST   /api/v1/artifact-uploads/{id}/complete
 GET    /api/v1/artifacts/{sha256}        Range supported
 GET    /api/v1/games                     ?tag=&q=
-POST   /api/v1/games                     {slug, title, description_md}
+POST   /api/v1/games                     {slug, title, description_md, tags, players}
 GET    /api/v1/games/{slug}
+PUT    /api/v1/games/{slug}              {title, description_md, tags, players}; owner or admin
+PUT    /api/v1/games/{slug}/picture      JPEG or PNG; DELETE removes it
+POST   /api/v1/games/{slug}/screenshots  JPEG or PNG, up to 6
+DELETE /api/v1/games/{slug}/screenshots/{sha256}
+GET    /api/v1/pictures/{sha256}
+GET    /api/v1/games/{slug}/releases     ?before=&limit=; what is new in each version
 POST   /api/v1/games/{slug}/releases     canonical manifest + detached sig
 GET    /api/v1/releases/{id}
 POST   /api/v1/releases/{id}/yank        {reason}; owner or admin
@@ -796,6 +803,7 @@ POST   /api/v1/admin/invites/{id}/revoke
 POST   /api/v1/admin/recovery-codes      {user_id, kind}
 POST   /api/v1/admin/recovery-codes/{id}/revoke
 PUT    /api/v1/admin/games/{game_id}/version {release_id|null, required}
+POST   /api/v1/admin/client              {version, archives}; the hub signs the uploaded client
 POST   /api/v1/admin/announcements       {text}
 GET    /api/v1/admin/audit               ?before=&action=&user_id=&limit=
 GET    /api/v1/admin/status              disk, Mumble, bridge, downloads
@@ -824,15 +832,15 @@ The hub never depends on them.
   matches. RFC 6762/mDNS must work on the wired network.
 - Containers start again on boot by themselves (`restart: unless-stopped`).
 - Hub reconnects to voicebridge in the background. Voice health does not gate hub startup.
-- Release automation pins versions/digests and records them in the release notes; `latest` is
-  not used for reproducible deployments.
+- `compose.yaml` follows the newest release (`latest`). `MIESE_VERSION` stays on one version instead.
 - The hub container never receives `/var/run/docker.sock`.
 
 ### Backup
 
 A normal `tar` of live SQLite database/WAL files is not a valid backup strategy.
 
-v1 uses a short maintenance window:
+`make backup` stops the hub for a moment and copies its data folder; see the
+[setup guide](../../hub/deploy/README.md#backup). Once voice exists, a backup needs a short maintenance window:
 
 1. Announce the maintenance window and stop writes.
 2. `docker compose stop hub voicebridge murmur`.
@@ -873,9 +881,9 @@ expectations, not guarantees that unsigned/ad-hoc binaries bypass every OS secur
   macOS version, quarantine state, signature, and local policy; "no quarantine attribute" is
   not treated as a universal clean-launch guarantee.
 - Delivery is the hub's `install.sh`. Files loaded with `curl` carry no quarantine mark, so Gatekeeper normally does
-  not block the client. The script checks the archive against the hash in the release.
-- The build runs on a member's Mac, later on GitHub, and makes one client for Apple and Intel processors.
-- Self-update must keep the app bundle's signature valid; this is tested before macOS is offered.
+  not block the client. The archive can also be downloaded, but then the user must allow it in the system settings. The script checks the archive against the hash in the release.
+- The build runs on GitHub, or on a member's Mac, and makes one client for Apple and Intel processors.
+- Self-update must keep the app bundle's signature valid. This still has to be tried on a real Mac.
 - Notarization requires a proper **Developer ID** signing/notarization pipeline, not ad-hoc
   signing. If a clan member provides that identity, the project must define a controlled build,
   hardened-runtime, signing, and notarization process rather than treating notarization as an

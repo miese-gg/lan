@@ -1,10 +1,10 @@
 # Game Creation and Catalogue v1
 
-This document supplements `POST /api/v1/games`, `GET /api/v1/games`, and
-`GET /api/v1/games/{game_id}` in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml). A game must exist before
+This document supplements `POST /api/v1/games`, `GET /api/v1/games`, `GET /api/v1/games/{game_id}`, and
+`GET /api/v1/games/{game_id}/releases` in [`openapi/hub-v1.yaml`](../openapi/hub-v1.yaml). A game must exist before
 [its first release](./release-publication.md) can be published.
 
-All three endpoints require strict NIP-98 with an active key. Withdrawing (yanking) and choosing versions
+All four endpoints require strict NIP-98 with an active key. Withdrawing (yanking) and choosing versions
 are defined in [release-control.md](./release-control.md), editing and pictures in
 [game-editing.md](./game-editing.md). Transferring ownership is a separate contract.
 

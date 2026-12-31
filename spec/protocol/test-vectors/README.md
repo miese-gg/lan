@@ -51,10 +51,10 @@ the initial fixtures. Internal reasons are test labels; public error bodies stay
 | `artifact-upload-state-v1.json` | Durable offsets, real content hashes, retries, races, expiry, hash mismatch, deduplication, commit failures, and deletion of unused artifacts |
 | `artifact-download-state-v1.json` | Full/ranged downloads, suffixes, clamping, malformed/multiple/unsatisfiable ranges, ETags, and Content-Range |
 | `lan-sharing-v1.json` | Private addresses, registrations, expiry, peer lists, and grants with real HMACs |
-| `game-v1.json` | Game-creation request structure, IDs, titles, tags, and invalid fields |
+| `game-v1.json` | Game-creation request structure, IDs, titles, tags, players, and invalid fields |
 | `game-state-v1.json` | Ownership, permanent ID claims, retries, races, commit failure, lookup, filtering, and pagination |
 | `client-v1.json` | A client release signed by a hub, version precedence, what a hub publishes at its start or for an admin, and which updates a client accepts |
-| `game-editing-v1.json` | Editing rights, unchanged values, real and damaged image files, picture deletion, and audit events |
+| `game-editing-v1.json` | Editing rights, unchanged values, players, real and damaged image files, screenshots, picture deletion, and audit events |
 | `release-publication-v1.json` | Canonical manifest/signature wrapper structure, encodings, and invalid fields |
 | `release-publication-state-v1.json` | Signed publication, ownership, artifact links, sequencing, retries, races, and immutable lookup |
 | `release-control-v1.json` | Withdrawal and undo rights, version rules, audit events, and decisions for installed games |

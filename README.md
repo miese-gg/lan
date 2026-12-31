@@ -11,7 +11,7 @@ install, play, and publish games. It needs no internet during the party.
 
 **Status:** early development. Accounts, games, publishing, client updates, and managing the hub work. Recovering a
 lost password, voice, chat, and a knowledge base will follow; see the [concept](spec/design/concept.md). The client
-is used on Linux; Windows and macOS still have to be tried on real computers.
+is used on Linux and Windows; macOS still has to be tried on a real Mac.
 
 ## Where to start
 
@@ -53,12 +53,12 @@ make -C hub admin NAME=<nickname> # print the code to join as the first admin
 ```
 
 `make` lists all targets, such as `make test-together`, which tests the client with a real hub. Each folder has its own
-`Makefile` with more. GitHub runs the same tests for every push, also builds the client for all three systems, and keeps
-these builds for seven days.
+`Makefile` with more. GitHub runs the same tests for every pull request and every change of `main`. It also builds
+and tries the client for all three systems and the hub image, and keeps the clients for seven days.
 
-Pushing a tag such as `v0.1.3` also publishes a [release](https://github.com/miese-gg/lan/releases) with the three clients
-and the text from the changelog, and the hub with these clients inside as `ghcr.io/miese-gg/lan-hub`, but only if all
-tests and builds work.
+Only pushing a tag such as `v0.1.4` publishes something, and only if all tests and builds work: a
+[release](https://github.com/miese-gg/lan/releases) with the three clients and the text from the changelog, and the hub
+with these clients inside as `ghcr.io/miese-gg/lan-hub`.
 
 Changes that players, authors, or hosts notice also get a line under "Unreleased" in the [changelog](CHANGELOG.md). For a
 new version, that section gets the version's number and date before the commit is tagged.

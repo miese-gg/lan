@@ -7,7 +7,7 @@ It is built with Tauri (Rust), Svelte, and TypeScript.
 
 - Everyone can join a hub, and install, play, remove, publish, and edit games. The client updates itself.
 - Admins also manage invites and games, see all users, and publish new versions of the client.
-- It is used on Linux. GitHub builds the Windows and macOS versions, too, and checks that the Windows version starts.
+- It is used on Linux and Windows. The macOS version is built, too, but still has to be tried on a real Mac.
 
 **For players:** [help with starting](#help-with-starting) and [your account](#your-account).
 **For developers:** [getting started](#getting-started), [structure](#structure), and
@@ -116,6 +116,9 @@ offline hub or a failed download.
 | `make release-linux` | Docker. With `sudo`: `make release-linux DOCKER="sudo docker"` |
 | `make release-macos` | [A Mac](#on-the-mac) |
 
+For a release, GitHub does all of this, and the [hub image](../hub/deploy/README.md) contains the result. Building by
+hand is only for trying out changes.
+
 The Linux version is built on Ubuntu 22.04, because a client built on a newer system doesn't start on older ones.
 
 The MinGW in Ubuntu 24.04 makes Windows programs that crash at their start. The build notices that and stops. GitHub
@@ -127,8 +130,8 @@ folder, or a single file for each system; the hub then signs and offers the new 
 
 The version comes from the newest Git tag: `0.1.2` for exactly that commit, and `0.1.3-dev.5` five commits later. **Every
 further build needs a higher version**, because a hub ignores the ones it already knows. Commit first, or choose one
-yourself: `VERSION=0.1.3-dev.6 make release-linux`. A folder contains only one version: a build with another one clears it first. When an admin publishes only some systems, the
-others keep their current file.
+yourself: `VERSION=0.1.3-dev.6 make release-linux`. A folder contains only one version: a build with another one clears
+it first. When an admin publishes only some systems, the others keep their current file.
 
 ### How clients update
 
@@ -159,8 +162,9 @@ make release-macos
 
 Copy `release/hub/macos.tar.gz` to the computer with the other archives, into its folder `client/release/hub/`.
 
-The client is not signed by a registered developer, only "ad hoc" as Apple's processors require. It therefore must not
-be downloaded with a browser; the start page shows a line for the Terminal instead.
+The client is not signed by a registered developer, only "ad hoc" as Apple's processors require. macOS therefore
+blocks it if a browser downloaded it. The start page shows a line for the Terminal that avoids this, and explains how to
+open a downloaded client anyway.
 
 ## Protocol
 

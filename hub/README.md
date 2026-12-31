@@ -45,7 +45,7 @@ use `MIESE_DATA_DIR=/tmp/hub make kiosk`. The commands print the folder they use
 | `MIESE_MUMBLE_URL` | public host, port 64738 | Host and port of the voice server, which clients don't use yet |
 | `MIESE_LISTEN` | `:8080` | Local address and port |
 | `MIESE_DATA_DIR` | `data/hub` | Folder for the database and game files |
-| `MIESE_CLIENT_DIR` | none | Folder with the client that the hub signs and offers: a file `VERSION`, and `windows.zip`, `linux.tar.gz`, `macos.tar.gz`, or some of them |
+| `MIESE_CLIENT_DIR` | none; `/client` in the Docker image | Folder with the client that the hub signs and offers: a file `VERSION`, and `windows.zip`, `linux.tar.gz`, `macos.tar.gz`, or some of them |
 
 Signed requests contain the public address. If it differs from what clients use, they cannot sign in.
 
